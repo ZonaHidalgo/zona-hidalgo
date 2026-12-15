@@ -1,11 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import grafica from '../../mantenimiento/radio-hidalgo.svg';
+import portada from '../assets/portada.jpeg';
 import Icono from './Icono.astro';
 import { estacion } from '../lib/estacion';
 
-const archivos = import.meta.glob<{default: ImageMetadata}>('../assets/portada.{jpg,jpeg,png,webp}', {eager: true});
-const portada = Object.values(archivos)[0]?.default;
 ---
 <section class="hero" aria-labelledby="identidad">
   <div class="ancho portada">
@@ -25,17 +23,11 @@ const portada = Object.values(archivos)[0]?.default;
       </div>
       <div class="resultado" role="status"></div>
     </div>
-    <div class:list={['arte', { oficial: !!portada }]}>
+    <div class="arte">
       <div class="disco" aria-hidden="true"></div>
-      {portada ? (
-        <Image src={portada} class="funda" alt="Zona Hidalgo Radio y el quiosco de Tepeapulco" widths={[400, 640, 960, 1280, 1600]} sizes="(max-width: 800px) 85vw, 46vw" quality={85} format="webp" priority />
-      ) : (
-        <div class="funda impresa" aria-hidden="true">
-          <div class="sello flex items-center justify-between">ZONA HIDALGO <span>RADIO</span></div>
-          <img src={grafica.src} width="668" height="550" alt=""/>
-          <div class="pie-funda flex justify-between"><span>TEPEAPULCO</span><Icono nombre="sonido"/><span>MÉXICO</span></div>
-        </div>
-      )}
+      <Image src={portada} class="funda" alt="Zona Hidalgo Radio y el quiosco de Tepeapulco"
+        widths={[400, 640, 960, 1280, 1600]} sizes="(max-width: 800px) 82vw, (min-width: 1416px) 586px, 42vw"
+        quality={85} format="webp" priority />
     </div>
   </div>
   <canvas id="nieve" aria-hidden="true" hidden></canvas>
