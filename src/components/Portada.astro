@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import portada from '../assets/portada.jpeg';
+import Cielo from './Cielo.astro';
 import Icono from './Icono.astro';
 import { estacion } from '../lib/estacion';
 ---
@@ -49,6 +50,7 @@ import { estacion } from '../lib/estacion';
       <div class="resultado" role="status"></div>
     </div>
     <div class="arte">
+      <Cielo />
       <div class="disco" aria-hidden="true"></div>
       <Image
         src={portada}

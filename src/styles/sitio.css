@@ -215,9 +215,15 @@ h1 span,
   background: #d82e1b;
   color: white;
 }
-.boton svg { width: 26px; height: 26px; }
-.presentacion p { max-width: min(94%, 45ch); }
-.radio-fija, .radio-portada {
+.boton svg {
+  width: 26px;
+  height: 26px;
+}
+.presentacion p {
+  max-width: min(94%, 45ch);
+}
+.radio-fija,
+.radio-portada {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -225,10 +231,22 @@ h1 span,
   font-weight: 650;
   min-height: 44px;
 }
-.radio-fija svg { color: #ff7866; }
-.radio-portada { padding: 12px 20px; border-radius: 40px; border: 1px solid #fff9; min-height: 58px; }
-.radio-portada:hover, .radio-fija:hover { color: #ffbc9a; }
-.nosotros p + p { margin-top: 1rem; }
+.radio-fija svg {
+  color: #ff7866;
+}
+.radio-portada {
+  padding: 12px 20px;
+  border-radius: 40px;
+  border: 1px solid #fff9;
+  min-height: 58px;
+}
+.radio-portada:hover,
+.radio-fija:hover {
+  color: #ffbc9a;
+}
+.nosotros p + p {
+  margin-top: 1rem;
+}
 .canal-video {
   background: #f2ebde;
   border-bottom: 1px solid var(--linea);
@@ -240,9 +258,17 @@ h1 span,
   padding-block: clamp(40px, 4vw, 64px);
   gap: 6%;
 }
-.canal-video .etiqueta { color: var(--tinta); }
-.canal-video h2 { margin-block: 12px 16px; font-size: clamp(2.3rem, 3.7vw, 3.6rem); }
-.canal-video p:last-child { max-width: 54ch; font-size: 1.07rem; }
+.canal-video .etiqueta {
+  color: var(--tinta);
+}
+.canal-video h2 {
+  margin-block: 12px 16px;
+  font-size: clamp(2.3rem, 3.7vw, 3.6rem);
+}
+.canal-video p:last-child {
+  max-width: 54ch;
+  font-size: 1.07rem;
+}
 .tira {
   position: relative;
   display: flex;
@@ -254,40 +280,88 @@ h1 span,
   padding: 48px 8px;
   font-size: clamp(1rem, 1.45vw, 1.38rem);
   font-weight: 740;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   transform: rotate(-2deg);
 }
-.tira:hover { background: #941b0e; }
-.tira::after, .tira::before {
+.tira:hover {
+  background: #941b0e;
+}
+.tira::after,
+.tira::before {
   content: '';
   position: absolute;
   inset: 9px 6px auto;
   height: 9px;
   background: repeating-linear-gradient(to right, #f2ebde 0 12px, transparent 12px 22px);
 }
-.tira::after { top: auto; bottom: 9px; }
-.tira svg:first-child { width: 36px; height: 36px; }
+.tira::after {
+  top: auto;
+  bottom: 9px;
+}
+.tira svg:first-child {
+  width: 36px;
+  height: 36px;
+}
 @media (max-width: 1120px) {
-  .acciones { gap: 10px; }
-  .acciones a { font-size: .95rem; gap: 7px; padding: 10px 14px; min-height: 50px; }
-  .acciones .compartir { height: 48px; width: 48px; }
+  .acciones {
+    gap: 10px;
+  }
+  .acciones a {
+    font-size: 0.95rem;
+    gap: 7px;
+    padding: 10px 14px;
+    min-height: 50px;
+  }
+  .acciones .compartir {
+    height: 48px;
+    width: 48px;
+  }
 }
 @media (max-width: 800px) {
-  .presentacion p { margin-inline: auto; }
-  .canal-video .ancho { grid-template-columns: 100%; gap: 30px; }
-  .tira { width: min(410px, 100%); margin-inline: auto; padding-block: 32px; }
+  .presentacion p {
+    margin-inline: auto;
+  }
+  .canal-video .ancho {
+    grid-template-columns: 100%;
+    gap: 30px;
+  }
+  .tira {
+    width: min(410px, 100%);
+    margin-inline: auto;
+    padding-block: 32px;
+  }
 }
 @media (max-width: 560px) {
-  .cabecera { width: 95%; gap: 4px; }
-  .cabecera .utilidades { gap: 5px; }
-  .radio-fija { font-size: .9rem; gap: 4px; }
-  .radio-fija svg { width: 16px; }
-  .acciones a { padding-inline: 10px; font-size: .9rem; }
+  .cabecera {
+    width: 95%;
+    gap: 4px;
+  }
+  .cabecera .utilidades {
+    gap: 5px;
+  }
+  .radio-fija {
+    font-size: 0.9rem;
+    gap: 4px;
+  }
+  .radio-fija svg {
+    width: 16px;
+  }
+  .acciones a {
+    padding-inline: 10px;
+    font-size: 0.9rem;
+  }
 }
 @media (max-width: 380px) {
-  .cabecera .marca span { display: none; }
-  .acciones { max-width: 260px; margin-inline: auto; }
-  .acciones .boton { width: 100%; }
+  .cabecera .marca span {
+    display: none;
+  }
+  .acciones {
+    max-width: 260px;
+    margin-inline: auto;
+  }
+  .acciones .boton {
+    width: 100%;
+  }
 }
 .boton:hover {
   background: #b92416;
@@ -775,8 +849,100 @@ footer .bloque {
   }
 }
 @media (min-width: 381px) and (max-width: 460px) {
-  .acciones { gap: 6px; }
-  .acciones a { padding-inline: 8px; gap: 5px; min-height: 44px; }
-  .acciones a svg { width: 18px; }
-  .acciones .compartir { width: 42px; height: 42px; }
+  .acciones {
+    gap: 6px;
+  }
+  .acciones a {
+    padding-inline: 8px;
+    gap: 5px;
+    min-height: 44px;
+  }
+  .acciones a svg {
+    width: 18px;
+  }
+  .acciones .compartir {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Noche en Tepeapulco */
+.cielo,
+.manto {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+}
+.navidad {
+  background:
+    radial-gradient(ellipse at 77% 42%, #254977, transparent 48%),
+    radial-gradient(1px 1px at 29px 52px, #fff9, transparent) 0 0 / 94px 101px,
+    radial-gradient(1.8px 1.8px at 104px 33px, #fff9, transparent) 0 0 / 147px 154px,
+    #08142e;
+}
+.navidad h1 span,
+.navidad .onda,
+.navidad .etiqueta svg {
+  color: #ffbc69;
+}
+.navidad .arte::before {
+  background: radial-gradient(ellipse closest-side, #efa34e66, transparent);
+}
+.navidad .portada {
+  padding-top: clamp(118px, 11.5vw, 165px);
+}
+.navidad .cielo {
+  display: block;
+  overflow: visible;
+  top: -29%;
+  width: 93%;
+  z-index: -2;
+}
+.navidad .manto {
+  display: block;
+  top: -5%;
+  width: 93%;
+  transform: rotate(-3deg);
+  z-index: 1;
+}
+.trineo {
+  transform: translate(410px, 38px);
+  filter: drop-shadow(0 0 3px #ffcb7766);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trineo {
+    animation: vuelo 44s linear infinite;
+  }
+  .pausada .trineo {
+    animation-play-state: paused;
+  }
+}
+@media (max-width: 800px) {
+  .navidad .portada {
+    padding-top: 54px;
+    gap: clamp(110px, 23vw, 160px);
+  }
+}
+@keyframes vuelo {
+  0% {
+    transform: translate(22px, 70px);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  9% {
+    transform: translate(246px, 25px) rotate(-6deg);
+  }
+  15% {
+    transform: translate(465px, 35px) rotate(3deg);
+  }
+  19% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    transform: translate(661px, 7px) rotate(-6deg);
+    opacity: 0;
+  }
 }

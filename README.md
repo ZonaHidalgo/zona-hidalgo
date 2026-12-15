@@ -1,6 +1,6 @@
 # Zona Hidalgo Radio 2.0
 
-Sitio público de la estación independiente de Tepeapulco, Hidalgo. Astro genera HTML estático para GitHub Pages con la base `/zona-hidalgo/`. El navegador resuelve las interacciones, el calendario y la decoración. No se requiere un servidor de aplicación, una suscripción ni una base de datos.
+Sitio de Zona Hidalgo Radio, plataforma de contenido digital y radio independiente de Tepeapulco, Hidalgo. El canal de YouTube es el destino principal. La cabecera conserva el acceso a la radio durante el recorrido. Astro genera HTML estático para GitHub Pages con la base `/zona-hidalgo/`. El navegador resuelve las interacciones, el calendario y la decoración. No se requiere un servidor de aplicación, una suscripción ni una base de datos.
 
 ## Desarrollo
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Abrir la ruta `/zona-hidalgo/` del servidor anunciado por Astro. En desarrollo el puerto predeterminado es 4321. Para verificar la salida usar `npm run build` y después `npm run preview`. El servidor de vista previa lee únicamente `dist/`. El archivo `mantenimiento.html` es independiente y se revisa desde la raíz del repositorio con `python3 -m http.server 3000 --bind 127.0.0.1` en la ruta `/mantenimiento.html`. No publicar la raíz de este repositorio.
+Abrir la ruta `/zona-hidalgo/` del servidor anunciado por Astro. En desarrollo el puerto predeterminado es 4321. Para verificar la salida usar `npm run build` y después `npm run preview`. El servidor de vista previa lee únicamente `dist/`. El archivo histórico `mantenimiento.html` de esta rama no es la portada actualizada. La nueva versión temporal se revisa en `feature/identidad-digital-mantenimiento`, desde `index.html`. El archivo histórico es independiente y se revisa desde la raíz del repositorio con `python3 -m http.server 3000 --bind 127.0.0.1` en la ruta `/mantenimiento.html`. No publicar la raíz de este repositorio.
 
 ## Organización
 
@@ -47,7 +47,7 @@ La composición recuerda una funda de disco. El marco contiene la portada comple
 
 `src/lib/temporadas.ts` contiene el calendario por mes y día. Navidad abarca del 1 de diciembre al 6 de enero inclusive como configuración inicial. Se usa `America/Mexico_City` y se revisa cada 30 segundos y al recuperar visibilidad. En caso de solapamiento se aplica la primera coincidencia. Al finalizar se desmonta el efecto y se oculta el botón. Para añadir una celebración, declarar su ID, intervalo y etiqueta, implementar una función que reciba el lienzo y devuelva la limpieza de sus recursos, y registrarla en `src/scripts/temporada.ts`. Añadir pruebas de inicio, fin y cambio de año si corresponde.
 
-El control del copo guarda la preferencia en `zona-hidalgo:temporadas`. Si el navegador restringe almacenamiento, funciona mientras se mantenga abierta la página. Se conservan las luces y una composición estática con movimiento reducido. El lienzo se pausa al ocultar la pestaña o salir la portada del área visible. En móvil se reducen los copos de 78 a 24. No hay audio automático. Para revisar fuera de temporada se puede usar el reloj de Playwright como en las pruebas, sin modificar el calendario del sitio.
+La escena de invierno combina el cielo de `Cielo.astro`, la cubierta nevada y las luces y partículas de `navidad.ts`. El puntero y los toques desplazan la nieve sin interceptar la navegación. El control del copo guarda la preferencia en `zona-hidalgo:temporadas`. Si el navegador restringe almacenamiento, funciona mientras se mantenga abierta la página. Se conservan las luces y una composición estática con movimiento reducido. El lienzo se pausa al ocultar la pestaña o salir la portada del área visible. En móvil se reducen los copos de 78 a 24. No hay audio automático. Para revisar fuera de temporada se puede usar el reloj de Playwright como en las pruebas, sin modificar el calendario del sitio.
 
 ## Pruebas y seguridad
 
