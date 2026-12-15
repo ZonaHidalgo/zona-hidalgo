@@ -45,7 +45,7 @@ nav { margin-left: auto; }
 nav span { font-size: .95rem; margin-right: 12px; }
 nav a { justify-content: center; width: 46px; height: 46px; border-radius: 50%; }
 
-svg {
+a svg, .ubicacion svg {
   width: 22px;
   height: 22px;
   stroke: currentColor;
@@ -97,21 +97,23 @@ h1 {
 }
 
 em { display: block; font-style: normal; color: var(--rojo); }
-.descripcion { max-width: min(92%, 48ch); font-size: clamp(1rem, 1.34vw, 1.19rem); font-weight: 420; line-height: 1.56; color: #4c4038; }
-.escuchar {
-  width: fit-content;
-  padding: 17px 25px;
-  margin-top: 33px;
-  border-radius: 100px;
-  background: var(--rojo);
-  color: white;
-  font-size: 1.12rem;
+.descripcion { max-width: min(92%, 50ch); font-size: clamp(1rem, 1.34vw, 1.19rem); font-weight: 420; line-height: 1.56; color: #4c4038; }
+.acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.acciones a {
+  justify-content: center;
+  padding: 14px clamp(14px, 1.25vw, 22px);
+  border: 2px solid transparent;
+  border-radius: 50px;
   font-weight: 700;
-  gap: 13px;
+  line-height: 1.3;
+  font-size: clamp(.95rem, 1.15vw, 1.05rem);
 }
-
-.escuchar svg:last-of-type { width: 17px; margin-left: 10px; }
-.escuchar:hover { background: #952710; }
+.acciones .canal { background: #ba2316; color: white; }
+.acciones .canal:hover { background: #932113; }
+.acciones .escuchar { border-color: currentColor; }
+.acciones .escuchar:hover { background: var(--tinta); color: var(--papel); }
+.estudio { position: relative; }
+.paisaje { display: block; }
 .solo-lectura { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .paisaje { width: 100%; height: auto; }
 
@@ -157,8 +159,16 @@ footer a:hover { color: var(--rojo); text-decoration: underline; text-underline-
   .estado { justify-content: center; font-size: .72rem; }
   h1 { font-size: clamp(2rem, 10.25vw, 3.8rem); margin: 14px 0 16px; }
   .descripcion { margin: auto; max-width: 42ch; font-size: 1rem; }
-  .escuchar { margin: 22px auto 0; font-size: 1rem; padding: 14px 22px; }
-  .paisaje { margin: 20px auto 0; max-width: 390px; }
+  .acciones { margin: 22px auto 0; max-width: 360px; }
+  .estudio { margin: 18px auto 0; width: 100%; max-width: 440px; }
   footer { justify-content: center; padding: 22px 0; gap: 0 18px; }
   footer span { width: 100%; margin: 0 0 7px; text-align: center; }
+}
+
+@media (max-width: 1250px) {
+  .acciones { flex-direction: column; align-items: flex-start; }
+  .acciones a { width: min(100%, 340px); }
+}
+@media (max-width: 760px) {
+  .acciones { align-items: center; }
 }
