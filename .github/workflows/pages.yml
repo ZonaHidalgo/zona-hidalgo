@@ -1,0 +1,64 @@
+name: Publicar Astro en GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: SHA completo de main aprobado para publicar
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: zona-hidalgo-pages
+  cancel-in-progress: false
+
+jobs:
+  compilar:
+    if: github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Verificar la salida y la ruta de Pages
+        run: |
+          set -eu
+          test -s dist/index.html
+          grep -Fq '/zona-hidalgo/_astro/' dist/index.html
+          test -z "$(find dist \( -type l -o -name 'mantenimiento*' -o -name '.env*' -o -name '.git' -o -name 'node_modules' -o -name 'src' \) -print -quit)"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  publicar:
+    needs: compilar
+    if: github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publicar el artefacto validado
+        id: pages
+        uses: actions/deploy-pages@v4
