@@ -165,7 +165,7 @@ footer a:hover { color: var(--rojo); text-decoration: underline; text-underline-
   footer span { width: 100%; margin: 0 0 7px; text-align: center; }
 }
 
-@media (max-width: 1250px) {
+@media (max-width: 1279px) {
   .acciones { flex-direction: column; align-items: flex-start; }
   .acciones a { width: min(100%, 340px); }
 }
