@@ -215,9 +215,79 @@ h1 span,
   background: #d82e1b;
   color: white;
 }
-.boton svg:last-of-type {
-  margin-left: 10px;
-  width: 18px;
+.boton svg { width: 26px; height: 26px; }
+.presentacion p { max-width: min(94%, 45ch); }
+.radio-fija, .radio-portada {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 650;
+  min-height: 44px;
+}
+.radio-fija svg { color: #ff7866; }
+.radio-portada { padding: 12px 20px; border-radius: 40px; border: 1px solid #fff9; min-height: 58px; }
+.radio-portada:hover, .radio-fija:hover { color: #ffbc9a; }
+.nosotros p + p { margin-top: 1rem; }
+.canal-video {
+  background: #f2ebde;
+  border-bottom: 1px solid var(--linea);
+}
+.canal-video .ancho {
+  display: grid;
+  grid-template-columns: 1fr 36%;
+  align-items: center;
+  padding-block: clamp(40px, 4vw, 64px);
+  gap: 6%;
+}
+.canal-video .etiqueta { color: var(--tinta); }
+.canal-video h2 { margin-block: 12px 16px; font-size: clamp(2.3rem, 3.7vw, 3.6rem); }
+.canal-video p:last-child { max-width: 54ch; font-size: 1.07rem; }
+.tira {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--tinta);
+  color: white;
+  padding: 48px 8px;
+  font-size: clamp(1rem, 1.45vw, 1.38rem);
+  font-weight: 740;
+  letter-spacing: -.02em;
+  transform: rotate(-2deg);
+}
+.tira:hover { background: #941b0e; }
+.tira::after, .tira::before {
+  content: '';
+  position: absolute;
+  inset: 9px 6px auto;
+  height: 9px;
+  background: repeating-linear-gradient(to right, #f2ebde 0 12px, transparent 12px 22px);
+}
+.tira::after { top: auto; bottom: 9px; }
+.tira svg:first-child { width: 36px; height: 36px; }
+@media (max-width: 1120px) {
+  .acciones { gap: 10px; }
+  .acciones a { font-size: .95rem; gap: 7px; padding: 10px 14px; min-height: 50px; }
+  .acciones .compartir { height: 48px; width: 48px; }
+}
+@media (max-width: 800px) {
+  .presentacion p { margin-inline: auto; }
+  .canal-video .ancho { grid-template-columns: 100%; gap: 30px; }
+  .tira { width: min(410px, 100%); margin-inline: auto; padding-block: 32px; }
+}
+@media (max-width: 560px) {
+  .cabecera { width: 95%; gap: 4px; }
+  .cabecera .utilidades { gap: 5px; }
+  .radio-fija { font-size: .9rem; gap: 4px; }
+  .radio-fija svg { width: 16px; }
+  .acciones a { padding-inline: 10px; font-size: .9rem; }
+}
+@media (max-width: 380px) {
+  .cabecera .marca span { display: none; }
+  .acciones { max-width: 260px; margin-inline: auto; }
+  .acciones .boton { width: 100%; }
 }
 .boton:hover {
   background: #b92416;
@@ -567,7 +637,7 @@ footer .bloque {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1160px) {
   :root {
     --alto: 72px;
   }
@@ -703,4 +773,10 @@ footer .bloque {
   .personas details p {
     font-size: 0.96rem;
   }
+}
+@media (min-width: 381px) and (max-width: 460px) {
+  .acciones { gap: 6px; }
+  .acciones a { padding-inline: 8px; gap: 5px; min-height: 44px; }
+  .acciones a svg { width: 18px; }
+  .acciones .compartir { width: 42px; height: 42px; }
 }

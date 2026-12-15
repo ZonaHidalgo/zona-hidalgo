@@ -1,6 +1,6 @@
 const menu = document.querySelector<HTMLElement>('#menu')!;
 const abrir = document.querySelector<HTMLButtonElement>('#abrir')!;
-const movil = matchMedia('(max-width: 1000px)');
+const movil = matchMedia('(max-width: 1160px)');
 function desplegar(visible = false) {
   abrir.hidden = !movil.matches;
   menu.hidden = movil.matches && !visible;

@@ -31,7 +31,13 @@ test('sitio estático, enlaces y contenido de producción', async ({ page, baseU
   expect(html).not.toMatch(/Salvador|forja del metal|en concierto con|programa3\.jpg|ECN\.jpg/i);
   await expect(page.locator('#equipo details')).toHaveCount(4);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('a.boton')).toHaveAttribute(
+  await expect(page.locator('.acciones a').first()).toHaveAttribute(
+    'href', 'https://www.youtube.com/@ZonaHidalgoRadio',
+  );
+  await expect(page.locator('#videos a')).toHaveAttribute('href', 'https://www.youtube.com/@ZonaHidalgoRadio');
+  await expect(page.locator('#menu a').first()).toHaveAttribute('href', '#videos');
+  await expect(page.locator('.radio-fija')).toHaveAttribute('href', 'https://zonahidalgo.radiostream123.com/');
+  await expect(page.locator('.radio-portada')).toHaveAttribute(
     'href',
     'https://zonahidalgo.radiostream123.com/',
   );
@@ -61,6 +67,8 @@ test('sitio estático, enlaces y contenido de producción', async ({ page, baseU
 test('navegación, teclado, anclas anteriores y compartir', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
+  await page.locator('#galeria').scrollIntoViewIfNeeded();
+  await expect(page.locator('.radio-fija')).toBeInViewport();
   await page.locator('#abrir').press('Enter');
   await expect(page.locator('nav a').first()).toBeFocused();
   await page.keyboard.press('Escape');

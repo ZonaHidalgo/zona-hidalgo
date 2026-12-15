@@ -25,13 +25,15 @@ import { estacion } from '../lib/estacion';
         </svg>
       </h1>
       <p>
-        Radio independiente de Tepeapulco.
-        <br />
-        Música, cultura y entretenimiento las 24 horas.
+        Historias y entretenimiento desde Tepeapulco. Descubre nuestros videos en YouTube y escucha la radio en vivo.
       </p>
       <div class="acciones flex flex-wrap items-center gap-4">
-        <a class="boton" href={estacion.radio} target="_blank" rel="noopener noreferrer">
-          <Icono nombre="play" /> Escuchar ahora <Icono nombre="externo" />
+        <a class="boton" href={estacion.redes.YouTube} target="_blank" rel="noopener noreferrer">
+          <Icono nombre="youtube" /> Ver en YouTube
+          <span class="sr-only">en otra pestaña</span>
+        </a>
+        <a class="radio-portada" href={estacion.radio} target="_blank" rel="noopener noreferrer">
+          <Icono nombre="play" /> Radio en vivo
           <span class="sr-only">en otra pestaña</span>
         </a>
         <button

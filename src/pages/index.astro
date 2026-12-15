@@ -15,16 +15,17 @@ const social = await getImage({ src: portada, width: 1200, format: 'jpg', qualit
 
 const equipo = await getCollection('equipo');
 const navegacion = {
-  inicio: 'Inicio',
-  programacion: 'Programación',
+  videos: 'YouTube',
+  programacion: 'Programas',
   nosotros: 'Nosotros',
   equipo: 'Equipo',
   galeria: 'Galería',
   contacto: 'Contacto',
 };
 const url = new URL(import.meta.env.BASE_URL, Astro.site);
+const titulo = 'Zona Hidalgo Radio | Videos en YouTube y radio en vivo';
 const descripcion =
-  'Escucha Zona Hidalgo Radio desde Tepeapulco, Hidalgo. Consulta los horarios de programación y conoce al equipo de la estación.';
+  'Descubre historias y entretenimiento en el canal de YouTube de Zona Hidalgo Radio. Escucha la radio en vivo desde Tepeapulco y consulta los horarios de los programas.';
 ---
 
 <!doctype html>
@@ -32,16 +33,20 @@ const descripcion =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Zona Hidalgo Radio | Radio independiente de Tepeapulco</title>
+    <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <meta name="theme-color" content="#131313" />
     <link rel="canonical" href={url} />
     <link rel="icon" href={logo.src} />
-    <meta property="og:title" content="Zona Hidalgo Radio" />
+    <meta property="og:title" content={titulo} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:image" content={new URL(social.src, url)} />
+    <meta property="og:image:alt" content="Zona Hidalgo Radio en el quiosco de Tepeapulco" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={new URL(social.src, url)} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body id="inicio">
@@ -67,6 +72,10 @@ const descripcion =
           >
             <Icono nombre="nieve" />
           </button>
+          <a class="radio-fija" href={estacion.radio} target="_blank" rel="noopener noreferrer" aria-label="Escuchar la radio en vivo en otra pestaña">
+            <Icono nombre="sonido" />
+            Radio
+          </a>
           <a class="whatsapp flex items-center gap-2" href={whatsapp} aria-label="WhatsApp">
             <Icono nombre="whatsapp" />
             <span>WhatsApp</span>
@@ -87,6 +96,21 @@ const descripcion =
     </header>
     <main id="contenido">
       <Portada />
+      <section class="canal-video" id="videos" aria-labelledby="titulo-canal">
+        <div class="ancho">
+          <div>
+            <p class="etiqueta">Contenido audiovisual</p>
+            <h2 id="titulo-canal">Zona Hidalgo en YouTube</h2>
+            <p>Explora los videos en nuestro canal oficial. Allí puedes suscribirte y activar los avisos de nuevas publicaciones.</p>
+          </div>
+          <a class="tira" href={estacion.redes.YouTube} target="_blank" rel="noopener noreferrer">
+            <Icono nombre="youtube" />
+            <span>@ZonaHidalgoRadio</span>
+            <Icono nombre="externo" />
+            <span class="sr-only">Abrir YouTube en otra pestaña</span>
+          </a>
+        </div>
+      </section>
       <Programacion />
       <Nosotros />
       <span id="staff" aria-hidden="true"></span>
