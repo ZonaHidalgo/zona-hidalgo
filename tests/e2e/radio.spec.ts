@@ -5,8 +5,14 @@ import { readFileSync } from 'node:fs';
 test('peso inicial con el reloj real del navegador', async ({ page }) => {
   await page.goto('./', { waitUntil: 'networkidle' });
   const peso = await page.evaluate(() => {
-    const entradas = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')];
-    return entradas.reduce((total, entrada) => total + (entrada as PerformanceResourceTiming).decodedBodySize, 0);
+    const entradas = [
+      ...performance.getEntriesByType('navigation'),
+      ...performance.getEntriesByType('resource'),
+    ];
+    return entradas.reduce(
+      (total, entrada) => total + (entrada as PerformanceResourceTiming).decodedBodySize,
+      0,
+    );
   });
   console.log('Carga local sin comprimir (bytes)', peso);
   expect(peso).toBeGreaterThan(0);
@@ -32,11 +38,18 @@ test('sitio estático, enlaces y contenido de producción', async ({ page, baseU
   await expect(page.locator('#equipo details')).toHaveCount(4);
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.acciones a').first()).toHaveAttribute(
-    'href', 'https://www.youtube.com/@ZonaHidalgoRadio',
+    'href',
+    'https://www.youtube.com/@ZonaHidalgoRadio',
   );
-  await expect(page.locator('#videos a')).toHaveAttribute('href', 'https://www.youtube.com/@ZonaHidalgoRadio');
+  await expect(page.locator('#videos a')).toHaveAttribute(
+    'href',
+    'https://www.youtube.com/@ZonaHidalgoRadio',
+  );
   await expect(page.locator('#menu a').first()).toHaveAttribute('href', '#videos');
-  await expect(page.locator('.radio-fija')).toHaveAttribute('href', 'https://zonahidalgo.radiostream123.com/');
+  await expect(page.locator('.radio-fija')).toHaveAttribute(
+    'href',
+    'https://zonahidalgo.radiostream123.com/',
+  );
   await expect(page.locator('.radio-portada')).toHaveAttribute(
     'href',
     'https://zonahidalgo.radiostream123.com/',
@@ -100,6 +113,8 @@ test('persistencia, movimiento reducido y control de temporada', async ({ page }
   await page.goto('./');
   const boton = page.locator('#temporada');
   await expect(boton).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.cielo')).toBeVisible();
+  await expect(page.locator('.trineo')).toHaveCSS('animation-name', 'none');
   const pixels = () => page.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   await expect.poll(async () => (await pixels()).length).toBeGreaterThan(9000);
   const quieto = await pixels();
@@ -128,44 +143,67 @@ test('persistencia, movimiento reducido y control de temporada', async ({ page }
   await page.clock.setFixedTime(new Date('2027-01-07T06:00:01Z'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(boton).toBeHidden();
+  await expect(page.locator('.cielo')).toBeHidden();
   await expect(page.locator('canvas')).toBeHidden();
 });
 
-test('galería con dos recursos de prueba solo en el navegador', async ({ page }) => {
-  // Sustituye el estado vacío en memoria sin incorporar fotografías a la colección.
-  await page.route('**/zona-hidalgo/', async (route) => {
-    const html = readFileSync('dist/index.html', 'utf8');
-    const src = html.match(/<link rel="icon" href="([^"]+)"/)![1];
-    const enlaces = ['Uno', 'Dos'].map(
-      (alt) => '<a href="' + src + '" data-foto><img alt="' + alt + '" src="' + src + '"></a>',
-    );
-    await route.fulfill({
-      contentType: 'text/html',
-      body: html.replace('<dialog ', enlaces.join('') + '<dialog '),
-    });
-  });
-  await page.goto('./');
-  await page.locator('[data-foto]').first().press('Enter');
-  const visor = page.getByRole('dialog');
-  await expect(visor).toBeVisible();
-  await page.keyboard.press('ArrowLeft');
-  await expect(visor).toContainText('2 / 2');
-  await page.keyboard.press('ArrowRight');
-  await expect(visor).toContainText('1 / 2');
-  await visor.dispatchEvent('touchstart', { touches: [{ clientX: 180, clientY: 100, identifier: 0 }] });
-  await visor.dispatchEvent('touchend', {
-    changedTouches: [{ clientX: 50, clientY: 100, identifier: 0 }],
-  });
-  await expect(visor).toContainText('2 / 2');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('[data-foto]').first()).toBeFocused();
-});
+for (const sinTouch of [false, true])
+  test(
+    'galería con dos fotos de prueba' + (sinTouch ? ' sin constructor Touch' : ''),
+    async ({ page }) => {
+      if (sinTouch)
+        await page.addInitScript(() => {
+          Object.defineProperty(window, 'Touch', { value: undefined });
+        });
+      // Sustituye el estado vacío en memoria sin incorporar fotografías a la colección.
+      await page.route('**/zona-hidalgo/', async (route) => {
+        const html = readFileSync('dist/index.html', 'utf8');
+        const src = html.match(/<link rel="icon" href="([^"]+)"/)![1];
+        const enlaces = ['Uno', 'Dos'].map(
+          (alt) => '<a href="' + src + '" data-foto><img alt="' + alt + '" src="' + src + '"></a>',
+        );
+        await route.fulfill({
+          contentType: 'text/html',
+          body: html.replace('<dialog ', enlaces.join('') + '<dialog '),
+        });
+      });
+      await page.goto('./');
+      await page.locator('[data-foto]').first().press('Enter');
+      const visor = page.getByRole('dialog');
+      await expect(visor).toBeVisible();
+      await page.keyboard.press('ArrowLeft');
+      await expect(visor).toContainText('2 / 2');
+      await page.keyboard.press('ArrowRight');
+      await expect(visor).toContainText('1 / 2');
+      // Safari y Firefox de escritorio pueden no exponer los constructores Touch.
+      // En ese caso conserva los mismos datos del gesto que consumen los listeners.
+      const inicio = { clientX: 180, clientY: 100, identifier: 0 };
+      const fin = { ...inicio, clientX: 50 };
+      if (
+        await page.evaluate(() => typeof Touch === 'function' && typeof TouchEvent === 'function')
+      ) {
+        await visor.dispatchEvent('touchstart', { touches: [inicio] });
+        await visor.dispatchEvent('touchend', { changedTouches: [fin] });
+      } else {
+        await visor.evaluate(
+          (elemento, { inicio, fin }) => {
+            elemento.dispatchEvent(Object.assign(new Event('touchstart'), { touches: [inicio] }));
+            elemento.dispatchEvent(Object.assign(new Event('touchend'), { changedTouches: [fin] }));
+          },
+          { inicio, fin },
+        );
+      }
+      await expect(visor).toContainText('2 / 2');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-foto]').first()).toBeFocused();
+    },
+  );
 
 test('sin desbordamientos y portada completa', async ({ page }) => {
   await page.goto('./');
   for (const width of [
-    320, 360, 375, 390, 412, 480, 540, 760, 768, 800, 801, 820, 960, 1000, 1001, 1024, 1280, 1366, 1440,
-    1920,
+    320, 360, 375, 390, 412, 480, 540, 760, 768, 800, 801, 820, 960, 1000, 1001, 1024, 1120, 1121,
+    1160, 1161, 1280, 1366, 1440, 1920,
   ]) {
     await page.setViewportSize({ width, height: 800 });
     const medidas = await page.evaluate(async () => {
@@ -186,9 +224,17 @@ test('sin desbordamientos y portada completa', async ({ page }) => {
 for (const width of [390, 1440])
   test('accesibilidad ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    await page.clock.setFixedTime(new Date('2026-08-15T12:00:00Z'));
     await page.goto('./');
     const r = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
     expect(r.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+    await page.clock.setFixedTime(new Date('2026-12-24T12:00:00Z'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(page.locator('.cielo')).toBeVisible();
+    const navidad = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(navidad.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
   });
