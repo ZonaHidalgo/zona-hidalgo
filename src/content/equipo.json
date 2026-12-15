@@ -1,0 +1,26 @@
+[
+  {
+    "id": "norma",
+    "nombre": "Norma Angélica Medrano",
+    "foto": "../assets/Norma.jpg",
+    "bio": "Locutora y activista por los derechos de las personas con discapacidad y neurodiversidad. Le apasionan la música, el baile y el canto."
+  },
+  {
+    "id": "argel",
+    "nombre": "Argel Jovanny Zamora Lozano",
+    "foto": "../assets/Argel.jpg",
+    "bio": "Director de Zona Hidalgo Radio. Su trayectoria reúne la programación, el teatro, la locución y el doblaje."
+  },
+  {
+    "id": "mariana",
+    "nombre": "Mariana Medrano",
+    "foto": "../assets/Mari.jpg",
+    "bio": "Licenciada en psicología y locutora de Zona Hidalgo. Disfruta la lectura, el anime, los doramas, el K-pop y la mitología."
+  },
+  {
+    "id": "jonatan",
+    "nombre": "Jonatan Espinoza Fernández",
+    "foto": "../assets/Jonatan.jpeg",
+    "bio": "Ingeniero en electrónica y telecomunicaciones con experiencia en radio y televisión. Le gustan el anime y los videojuegos."
+  }
+]
