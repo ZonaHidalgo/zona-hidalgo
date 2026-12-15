@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+import { dias } from '../lib/horario';
+const programas = await getCollection('programas');
+const horarios = programas.map(({data: { nombre, dias, inicio, fin }}) => ({nombre, dias, inicio, fin}));
+---
+<aside class="guia" aria-label="Horario de radio" data-horarios={JSON.stringify(horarios)} hidden>
+  <div class="ancho flex items-center justify-between gap-5">
+    <div id="actual" hidden><span class="etiqueta">En horario ahora</span><strong></strong></div>
+    <div id="siguiente"><span class="etiqueta">Próximo programa</span><strong></strong></div>
+    <div class="cita flex items-center gap-3"><Icono nombre="calendario"/><span></span></div>
+    <a href="#programacion" class="enlace">Ver programación <Icono nombre="abajo"/></a>
+  </div>
+</aside>
+<section class="ancho bloque" id="programacion">
+  <div class="titulo flex items-end justify-between flex-wrap gap-4">
+    <h2>Programación</h2>
+    <span class="flex items-center gap-2 text-sm"><Icono nombre="reloj"/> Hora del centro de México</span>
+  </div>
+  {programas.map(({id, data}) =>
+    <article class="programa" id={id}>
+      <Image src={data.cartel} widths={[280,480,720]} sizes="(max-width: 800px) 90vw, 300px" alt={data.nombre} />
+      <div>
+        <p class="etiqueta">{data.dias.map(d => dias[d]).join(' / ')} · {data.inicio} – {data.fin}</p>
+        <h3>{data.nombre}</h3>
+        <details>
+          <summary>Sobre el programa <Icono nombre="sumar"/></summary>
+          <p>{data.descripcion}</p>
+        </details>
+      </div>
+      <button hidden class="compartir redondo" data-id={id} aria-label={'Compartir ' + data.nombre}><Icono nombre="compartir"/></button>
+      <div class="resultado" role="status"></div>
+    </article>
+  )}
+</section>
+<script>
+  import { emisiones, dias, type Programa } from '../lib/horario';
+  const guia = document.querySelector<HTMLElement>('.guia')!;
+  const programas: Programa[] = JSON.parse(guia.dataset.horarios!);
+  function actualizar() {
+    const { actual, proximo } = emisiones(programas, new Date());
+    guia.hidden = !proximo;
+    if (!proximo) return;
+    guia.querySelector<HTMLElement>('#actual')!.hidden = !actual;
+    guia.querySelector('#actual strong')!.textContent = actual?.nombre ?? '';
+    guia.querySelector('#siguiente strong')!.textContent = proximo.programa.nombre;
+    const dia = ['Hoy', 'Mañana'][proximo.distancia] ?? dias[proximo.dia];
+    guia.querySelector('.cita span')!.textContent = dia + ' · ' + proximo.programa.inicio + ' h';
+  }
+  actualizar();
+  setInterval(actualizar, 15000);
+  document.addEventListener('visibilitychange', actualizar);
+</script>

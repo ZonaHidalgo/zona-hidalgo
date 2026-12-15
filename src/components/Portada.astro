@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import grafica from '../../mantenimiento/radio-hidalgo.svg';
+import Icono from './Icono.astro';
+import { estacion } from '../lib/estacion';
+
+const archivos = import.meta.glob<{default: ImageMetadata}>('../assets/portada.{jpg,jpeg,png,webp}', {eager: true});
+const portada = Object.values(archivos)[0]?.default;
+---
+<section class="hero" aria-labelledby="identidad">
+  <div class="ancho portada">
+    <div class="presentacion">
+      <div class="etiqueta flex items-center gap-2"><Icono nombre="lugar" /> Tepeapulco, Hidalgo, México</div>
+      <h1 id="identidad">Zona Hidalgo<br/><span>Radio</span><svg class="onda" aria-hidden="true" viewBox="0 0 184 54">
+        {Array.from([5,10,18,32,21,10,26,48,30,22,37,15,8,17,32,53,30,12,23,12,17,8,4], (h,i) =>
+          <rect x={i*8} y={(54-h)/2} width="4.5" height={h} rx="2.25"/>)}
+      </svg></h1>
+      <p>Radio independiente de Tepeapulco.<br/>Música, cultura y entretenimiento las 24 horas.</p>
+      <div class="acciones flex flex-wrap items-center gap-4">
+        <a class="boton" href={estacion.radio} target="_blank" rel="noopener noreferrer">
+          <Icono nombre="play" /> Escuchar ahora <Icono nombre="externo" />
+          <span class="sr-only">en otra pestaña</span>
+        </a>
+        <button type="button" class="compartir redondo" aria-label="Compartir Zona Hidalgo Radio" title="Compartir" hidden><Icono nombre="compartir"/></button>
+      </div>
+      <div class="resultado" role="status"></div>
+    </div>
+    <div class:list={['arte', { oficial: !!portada }]}>
+      <div class="disco" aria-hidden="true"></div>
+      {portada ? (
+        <Image src={portada} class="funda" alt="Zona Hidalgo Radio y el quiosco de Tepeapulco" widths={[400, 640, 960, 1280, 1600]} sizes="(max-width: 800px) 85vw, 46vw" quality={85} format="webp" priority />
+      ) : (
+        <div class="funda impresa" aria-hidden="true">
+          <div class="sello flex items-center justify-between">ZONA HIDALGO <span>RADIO</span></div>
+          <img src={grafica.src} width="668" height="550" alt=""/>
+          <div class="pie-funda flex justify-between"><span>TEPEAPULCO</span><Icono nombre="sonido"/><span>MÉXICO</span></div>
+        </div>
+      )}
+    </div>
+  </div>
+  <canvas id="nieve" aria-hidden="true" hidden></canvas>
+</section>
