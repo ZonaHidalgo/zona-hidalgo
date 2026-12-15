@@ -1,14 +1,15 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Icono from './Icono.astro';
-const fotos = await getCollection('galeria');
+const album = await getEntry('galeria', 'estacion');
+const fotos = album?.data.fotos ?? [];
 ---
 <section id="galeria" class="ancho bloque">
   <h2 class="titulo">Galería</h2>
   {fotos.length ? (
     <div class="fotos grid grid-cols-2 md:grid-cols-3 gap-4">
-      {fotos.map(async ({data:{foto, descripcion}}) => {
+      {fotos.map(async ({foto, descripcion}) => {
         const completa = await getImage({src: foto, width: Math.min(foto.width, 1600), format: 'webp'});
         return <a href={completa.src} data-foto aria-label={'Ampliar ' + descripcion}>
           <Image src={foto} alt={descripcion} width={400} height={300} fit="cover" loading="lazy"/>
@@ -25,7 +26,7 @@ const fotos = await getCollection('galeria');
   <dialog aria-label="Fotografía ampliada">
     <div class="visor">
       <button class="cerrar redondo" aria-label="Cerrar galería" autofocus><Icono nombre="cerrar"/></button>
-      <img alt=""/>
+      <div class="ampliacion"></div>
       <div class="flex items-center gap-4 justify-between">
         <button class="anterior redondo" aria-label="Fotografía anterior"><Icono nombre="flecha"/></button>
         <p aria-live="polite"></p>
@@ -42,9 +43,10 @@ const fotos = await getCollection('galeria');
     const fotos = galeria.querySelectorAll<HTMLAnchorElement>('a[data-foto]');
     posicion = (indice + fotos.length) % fotos.length;
     const foto = fotos[posicion];
-    const imagen = visor.querySelector('img')!;
+    const imagen = new Image();
     imagen.alt = foto.querySelector('img')!.alt;
     imagen.src = foto.href;
+    visor.querySelector('.ampliacion')!.replaceChildren(imagen);
     visor.querySelector('p')!.textContent = (posicion + 1) + ' / ' + fotos.length + ' · ' + imagen.alt;
     visor.querySelectorAll<HTMLButtonElement>('.anterior,.posterior').forEach(b => b.disabled = fotos.length < 2);
     if (!visor.open) visor.showModal();

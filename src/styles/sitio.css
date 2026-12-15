@@ -55,7 +55,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline 2px var(--rojo); }
 .etiqueta { font-size: .78rem; font-weight: 710; text-transform: uppercase; letter-spacing: .115em; line-height:1.5; }
 .etiqueta svg { color: var(--rojo); width:18px; }
 h1, h2, h3 { font-weight: 850; letter-spacing: -.043em; word-spacing:.06em; line-height: 1; }
-h1 { margin: 28px 0 22px; font-size: min(7.55vw, 107px); line-height: .94; font-stretch: 83%; word-spacing:.11em; }
+h1 { margin: 28px 0 22px; font-size: min(7.55vw, 107px); line-height: .94; font-stretch: 81%; letter-spacing:-.033em; word-spacing:.10em; }
 h1 span, .onda { color: var(--rojo); }
 .onda { display:inline-block; width: 1.62em; fill: currentColor; vertical-align: .12em; margin-left:.22em; }
 .presentacion p { font-size:clamp(1.03rem,1.36vw,1.24rem); color:#ddd9d3; line-height:1.5; }
@@ -130,7 +130,7 @@ dialog::backdrop { background:#000d; }
 body:has(dialog[open]) { overflow:hidden; }
 .visor { padding:8px; text-align:center; }
 .visor img { margin:auto; max-height:72svh; object-fit:contain; }
-.visor>div { padding:12px 4px; }
+.visor>div:last-child { padding:12px 4px; }
 .cerrar { position:absolute; right:16px; top:16px; background:var(--negro); }
 .cerrar:hover { background:var(--tinta); }
 .anterior { transform:rotate(180deg); }

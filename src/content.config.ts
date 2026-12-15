@@ -22,7 +22,9 @@ const equipo = defineCollection({
 });
 const galeria = defineCollection({
   loader: file('src/content/galeria.json'),
-  schema: ({ image }) => z.object({ foto: image(), descripcion: z.string().min(1) }),
+  schema: ({ image }) => z.object({
+    fotos: z.array(z.object({ foto: image(), descripcion: z.string().min(1) })),
+  }),
 });
 
 export const collections = { programas, equipo, galeria };

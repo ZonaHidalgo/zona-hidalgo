@@ -1,0 +1,129 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
+
+test.beforeEach(async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-06T00:30:00Z'));
+});
+
+test('sitio estático, enlaces y contenido de producción', async ({page, baseURL}) => {
+  const errores: string[] = [];
+  page.on('pageerror', err => errores.push(err.message));
+  page.on('response', r => { if(!r.ok() || !r.url().startsWith(baseURL!)) errores.push(r.url()); });
+  await page.goto('./');
+  const html = await page.content();
+  expect(html).not.toMatch(/Salvador|forja del metal|en concierto con|programa3\.jpg|ECN\.jpg/i);
+  await expect(page.locator('#equipo details')).toHaveCount(4);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('a.boton')).toHaveAttribute('href','https://zonahidalgo.radiostream123.com/');
+  await expect(page.locator('.redes a')).toHaveCount(5);
+  await expect(page.locator('a.whatsapp')).toHaveAttribute('href','https://wa.me/527751641031');
+  await expect(page.locator('#actual')).toContainText('Cotorreando y Anime');
+  await expect(page.locator('.cita')).toContainText('Mañana · 18:00');
+  await expect(page.locator('#visitas')).toBeHidden();
+  await expect(page.locator('audio, iframe, [autoplay]')).toHaveCount(0);
+  if (!await page.locator('[data-foto]').count()) {
+    await expect(page.locator('#galeria')).toContainText('primeras fotos');
+  }
+  expect(await page.evaluate(() => Array.from(document.links).filter(l=>l.hash && l.origin===location.origin)
+    .every(l=>document.getElementById(l.hash.slice(1))))).toBe(true);
+  const peso = await page.evaluate(() => performance.getEntriesByType('resource')
+    .reduce((bytes,e)=>bytes+(e as PerformanceResourceTiming).encodedBodySize,0));
+  expect(peso).toBeLessThan(800000);
+  await page.evaluate(async () => {
+    for (const img of document.images) { img.loading = 'eager'; await img.decode(); }
+  });
+  expect(errores).toEqual([]);
+});
+
+test('navegación, teclado, anclas anteriores y compartir', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('./');
+  await page.locator('#abrir').press('Enter');
+  await expect(page.locator('nav a').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#abrir')).toBeFocused();
+  await page.locator('#abrir').click();
+  await page.getByRole('link',{name:'Equipo'}).click();
+  await expect(page).toHaveURL(/#equipo$/);
+  await expect(page.locator('nav')).toBeHidden();
+  await page.locator('.personas summary').first().press('Enter');
+  await expect(page.locator('.personas p').first()).toBeVisible();
+  await page.locator('.programa summary').press('Space');
+  await expect(page.locator('.programa p').last()).toBeVisible();
+  await page.goto('./#mision');
+  await expect(page.locator('#mision p')).toBeVisible();
+  await page.goto('./#staff');
+  await expect(page.locator('#equipo h2')).toBeInViewport();
+  await page.evaluate(()=>Object.defineProperty(navigator,'share',{value:({url}:{url:string})=>document.title=url}));
+  await page.locator('.programa .compartir').click();
+  await expect(page).toHaveTitle('https://zonahidalgo.github.io/zona-hidalgo/#cotorreando-y-anime');
+});
+
+test('persistencia, movimiento reducido y control de temporada', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  const boton = page.locator('#temporada');
+  await expect(boton).toHaveAttribute('aria-pressed','true');
+  const pixels = () => page.locator('canvas').evaluate(c=>(c as HTMLCanvasElement).toDataURL());
+  await expect.poll(async ()=>(await pixels()).length).toBeGreaterThan(9000);
+  const quieto = await pixels();
+  await page.waitForTimeout(150);
+  expect(await pixels()===quieto).toBe(true);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await expect.poll(async ()=>await pixels()!==quieto).toBe(true);
+  await boton.click();
+  await expect(page.locator('canvas')).toBeHidden();
+  await page.reload();
+  await expect(boton).toHaveAttribute('aria-pressed','false');
+  await boton.click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.clock.setFixedTime(new Date('2027-01-07T06:00:01Z'));
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await expect(boton).toBeHidden();
+  await expect(page.locator('canvas')).toBeHidden();
+});
+
+test('galería con dos recursos de prueba solo en el navegador', async ({page}) => {
+  // Sustituye el estado vacío en memoria sin incorporar fotografías a la colección.
+  await page.route('**/zona-hidalgo/', async route => {
+    const html = readFileSync('dist/index.html','utf8');
+    const src = html.match(/<link rel="icon" href="([^"]+)"/)![1];
+    const enlaces = ['Uno','Dos'].map(alt=>'<a href="'+src+'" data-foto><img alt="'+alt+'" src="'+src+'"></a>');
+    await route.fulfill({contentType:'text/html',body:html.replace('<dialog ',enlaces.join('')+'<dialog ')});
+  });
+  await page.goto('./');
+  await page.locator('[data-foto]').first().press('Enter');
+  const visor = page.getByRole('dialog');
+  await expect(visor).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(visor).toContainText('2 / 2');
+  await page.keyboard.press('ArrowRight');
+  await expect(visor).toContainText('1 / 2');
+  await visor.dispatchEvent('touchstart',{touches:[{clientX:180, clientY:100,identifier:0}]});
+  await visor.dispatchEvent('touchend',{changedTouches:[{clientX:50,clientY:100,identifier:0}]});
+  await expect(visor).toContainText('2 / 2');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-foto]').first()).toBeFocused();
+});
+
+test('sin desbordamientos y portada completa', async ({page})=>{
+  await page.goto('./');
+  for (const width of [320,360,375,390,412,480,540,760,768,800,801,820,960,1000,1001,1024,1280,1366,1440,1920]) {
+    await page.setViewportSize({width,height:800});
+    const medidas = await page.evaluate(async ()=>{
+      await document.fonts.ready;
+      const img = document.querySelector<HTMLImageElement>('.funda')!;
+      const caja = img.getBoundingClientRect();
+      return [document.documentElement.scrollWidth<=innerWidth, caja.right<=innerWidth, caja.left>=0, img.naturalWidth>0];
+    });
+    expect(medidas, String(width)).toEqual([true,true,true,true]);
+  }
+});
+
+for (const width of [390,1440]) test('accesibilidad '+width,async ({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto('./');
+  const r = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(r.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+});
