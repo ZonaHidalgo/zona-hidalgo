@@ -28,6 +28,7 @@ Abrir la ruta `/zona-hidalgo/` del servidor anunciado por Astro. En desarrollo e
 | `tests/` | Vitest y Playwright con axe-core |
 | `mantenimiento.html`, `mantenimiento/`, `logo.jpg` | Recurso temporal separado, con el logotipo de la estación |
 | `.github/workflows/ci.yml` | Comprobación sin permisos de publicación |
+| `.github/workflows/pages.yml` | Publicación manual del artefacto de Astro desde una revisión aprobada de `main` |
 
 La composición recuerda una funda de disco. El marco contiene la portada completa en proporción 16:9. La gráfica utiliza la onda sonora y el micrófono junto al rojo de la portada, fondo carbón, papel marfil y tipografía Archivo variable local. Conservar la jerarquía semántica, el contraste y el foco visible. Las anclas anteriores siguen disponibles, incluido `#staff` como acceso a Equipo.
 
@@ -64,12 +65,8 @@ En Linux con Chromium instalado se puede usar `CHROMIUM_PATH=/usr/bin/chromium n
 
 CounterAPI se consulta únicamente desde el origen y ruta de producción, fuera de automatización. Se conservan las marcas locales anteriores. El valor se presenta como visitas registradas, sin garantizar usuarios únicos. Confirmar la política de privacidad antes del lanzamiento. El servicio externo puede fallar sin bloquear el resto del contenido. No poner secretos en JSON, variables públicas, HTML, scripts ni recursos. El ajuste de `css-what` en package.json corrige avisos transitivos de SVGO. Revisarlo al actualizar Astro y retirarlo cuando la cadena sea compatible con la versión corregida. Actualizar dependencias con el archivo de bloqueo y ejecutar la batería completa en cada revisión.
 
-## Publicación y recuperación solo después de autorización
+## Control de versiones, publicación y recuperación
 
-La rama de trabajo es `develop`. La etiqueta local `respaldo/pages-b74f29c` señala la última versión original verificada. El commit `858d2ce` conserva la página temporal. No hay flujo de despliegue en esta rama.
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para la convención de ramas y commits, el respaldo remoto, la página temporal y los procedimientos de despliegue y reversión. Las instrucciones permanentes de trabajo están en [AGENTS.md](AGENTS.md).
 
-1. Antes de publicar, comprobar otra vez el commit servido y las modificaciones posteriores de producción. Conservar una copia del último artefacto válido y verificar la etiqueta. Si cambió producción, guardar una referencia adicional. Asegurar el acceso institucional y revisar la protección de `main`.
-2. GitHub Pages actualmente lee la raíz de `main`. **No integrar la migración bajo ese método**. La nueva entrada es `dist/index.html` tras compilar. Preparar y revisar por separado un flujo de despliegue de Pages con aprobación manual, destino protegido y permisos mínimos para publicar el artefacto. Validar en una copia aislada el contenido de `dist/`, sin archivos de mantenimiento, directorios internos ni originales sin uso.
-3. Al autorizar el lanzamiento, coordinar el cambio de origen a GitHub Actions con la integración revisada en `main`. Publicar únicamente el artefacto aprobado usando las acciones oficiales de Pages. Confirmar HTTPS, ruta base, anclas, recursos, escucha, contacto, teclado y SEO. Evitar un periodo de mantenimiento prolongado.
-4. Ante errores críticos, volver a desplegar el último artefacto verificado. Para volver a la versión de rama original, crear una rama de recuperación desde la referencia estable y preparar un cambio revisado que restaure ese árbol sobre la rama de producción. Comprobar que vuelve a existir el index.html original antes de volver a seleccionar la raíz de la rama como origen. Verificar el sitio y documentar el resultado. No forzar ni reescribir el historial.
-5. Si se autoriza la página temporal, preparar un artefacto independiente con `mantenimiento.html` como `index.html`, `mantenimiento/` y `logo.jpg`. Mantener la URL canónica y un plan de restitución. Esta operación no forma parte de la compilación normal.
+La última versión HTML estable identificada localmente está en `respaldo/pages-b74f29c`. La página temporal se conserva en `feature/pagina-mantenimiento`. El flujo manual de Pages está preparado para publicar únicamente `dist/`. Antes de integrar Astro, verificar con autorización el origen de Pages y coordinar la transición desde la publicación de la raíz de `main` hacia GitHub Actions.
