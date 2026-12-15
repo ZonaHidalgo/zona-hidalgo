@@ -1,7 +1,12 @@
 export const zonaHoraria = 'America/Mexico_City';
 const reloj = new Intl.DateTimeFormat('es-MX', {
-  timeZone: zonaHoraria, hourCycle: 'h23', year: 'numeric', month: '2-digit',
-  day: '2-digit', hour: '2-digit', minute: '2-digit',
+  timeZone: zonaHoraria,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
 });
 
 export function horaLocal(fecha: Date) {
@@ -34,8 +39,9 @@ export function emisiones(programas: Programa[], fecha: Date) {
   let actual: Programa | undefined;
   for (let distancia = -1; distancia <= 7; distancia++) {
     const dia = (ahora.dia + distancia + 7) % 7;
-    const ordenados = programas.filter(p => p.dias.includes(dia))
-      .sort((a,b) => a.inicio.localeCompare(b.inicio));
+    const ordenados = programas
+      .filter((p) => p.dias.includes(dia))
+      .sort((a, b) => a.inicio.localeCompare(b.inicio));
     for (const programa of ordenados) {
       const inicio = minutos(programa.inicio);
       const fin = minutos(programa.fin);

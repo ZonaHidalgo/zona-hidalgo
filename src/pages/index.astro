@@ -11,93 +11,140 @@ import { estacion, whatsapp } from '../lib/estacion';
 import '../styles/sitio.css';
 import logo from '../../logo.jpg';
 import portada from '../assets/portada.jpeg';
-const social = await getImage({src:portada, width:1200, format:'jpg', quality:82});
+const social = await getImage({ src: portada, width: 1200, format: 'jpg', quality: 82 });
 
 const equipo = await getCollection('equipo');
-const navegacion = { inicio:'Inicio', programacion:'Programación', nosotros:'Nosotros', equipo:'Equipo', galeria:'Galería', contacto:'Contacto' };
+const navegacion = {
+  inicio: 'Inicio',
+  programacion: 'Programación',
+  nosotros: 'Nosotros',
+  equipo: 'Equipo',
+  galeria: 'Galería',
+  contacto: 'Contacto',
+};
 const url = new URL(import.meta.env.BASE_URL, Astro.site);
-const descripcion = 'Escucha Zona Hidalgo Radio desde Tepeapulco, Hidalgo. Consulta los horarios de programación y conoce al equipo de la estación.';
+const descripcion =
+  'Escucha Zona Hidalgo Radio desde Tepeapulco, Hidalgo. Consulta los horarios de programación y conoce al equipo de la estación.';
 ---
+
 <!doctype html>
 <html lang="es-MX">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Zona Hidalgo Radio | Radio independiente de Tepeapulco</title>
-  <meta name="description" content={descripcion}/>
-  <meta name="theme-color" content="#131313"/>
-  <link rel="canonical" href={url}/>
-  <link rel="icon" href={logo.src}/>
-  <meta property="og:title" content="Zona Hidalgo Radio"/>
-  <meta property="og:type" content="website"/>
-  <meta property="og:url" content={url}/>
-  <meta property="og:description" content={descripcion}/>
-  <meta property="og:image" content={new URL(social.src, url)}/>
-  <meta name="twitter:card" content="summary_large_image"/>
-</head>
-<body id="inicio">
-  <a class="saltar" href="#contenido">Saltar al contenido</a>
-  <header>
-    <div class="ancho cabecera flex items-center justify-between gap-3">
-      <Marca/>
-      <nav id="menu" aria-label="Principal">
-        {Object.entries(navegacion).map(([id, texto]) => <a href={'#'+id}>{texto}</a>)}
-      </nav>
-      <div class="utilidades flex items-center gap-3">
-        <button id="temporada" class="redondo" aria-pressed="false" aria-label="Efectos navideños" title="Efectos navideños" hidden>
-          <Icono nombre="nieve"/>
-        </button>
-        <a class="whatsapp flex items-center gap-2" href={whatsapp} aria-label="WhatsApp"><Icono nombre="whatsapp"/><span>WhatsApp</span></a>
-        <button class="redondo" id="abrir" aria-label="Menú" aria-expanded="false" aria-controls="menu" hidden>
-          <Icono nombre="menu"/><Icono nombre="cerrar"/>
-        </button>
-      </div>
-    </div>
-  </header>
-  <main id="contenido">
-    <Portada/>
-    <Programacion/>
-    <Nosotros/>
-    <span id="staff" aria-hidden="true"></span>
-    <section class="ancho bloque" id="equipo">
-      <h2 class="titulo">Equipo</h2>
-      <div class="personas grid grid-cols-2 md:grid-cols-4">
-        {equipo.map(({data}) => (
-          <details>
-            <summary>
-              <Image src={data.foto} alt="" widths={[220,380,520]} sizes="(max-width: 767px) 44vw, 23vw" loading="lazy"/>
-              <span>{data.nombre}<Icono nombre="sumar"/></span>
-            </summary>
-            <p>{data.bio}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-    <Galeria/>
-  </main>
-  <footer id="contacto">
-    <div class="ancho bloque">
-      <div class="contactos grid md:grid-cols-2 gap-8">
-        <div>
-          <h2>Contacto</h2>
-          <a href={'mailto:'+estacion.correo}>{estacion.correo}</a>
-          <a href={'tel:+'+estacion.telefono}>+52 775 164 1031</a>
-          <a href={whatsapp}>WhatsApp <Icono nombre="externo"/></a>
-        </div>
-        <div class="redes">
-          {Object.entries(estacion.redes).map(([nombre, href]) => <a href={href}>{nombre}<Icono nombre="externo"/></a>)}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zona Hidalgo Radio | Radio independiente de Tepeapulco</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" content="#131313" />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href={logo.src} />
+    <meta property="og:title" content="Zona Hidalgo Radio" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={new URL(social.src, url)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body id="inicio">
+    <a class="saltar" href="#contenido">
+      Saltar al contenido
+    </a>
+    <header>
+      <div class="ancho cabecera flex items-center justify-between gap-3">
+        <Marca />
+        <nav id="menu" aria-label="Principal">
+          {Object.entries(navegacion).map(([id, texto]) => (
+            <a href={'#' + id}>{texto}</a>
+          ))}
+        </nav>
+        <div class="utilidades flex items-center gap-3">
+          <button
+            id="temporada"
+            class="redondo"
+            aria-pressed="false"
+            aria-label="Efectos navideños"
+            title="Efectos navideños"
+            hidden
+          >
+            <Icono nombre="nieve" />
+          </button>
+          <a class="whatsapp flex items-center gap-2" href={whatsapp} aria-label="WhatsApp">
+            <Icono nombre="whatsapp" />
+            <span>WhatsApp</span>
+          </a>
+          <button
+            class="redondo"
+            id="abrir"
+            aria-label="Menú"
+            aria-expanded="false"
+            aria-controls="menu"
+            hidden
+          >
+            <Icono nombre="menu" />
+            <Icono nombre="cerrar" />
+          </button>
         </div>
       </div>
-      <div class="final flex items-center justify-between flex-wrap gap-4">
-        <Marca/>
-        <span id="visitas" hidden></span>
-        <a href="#inicio">Volver al inicio ↑</a>
+    </header>
+    <main id="contenido">
+      <Portada />
+      <Programacion />
+      <Nosotros />
+      <span id="staff" aria-hidden="true"></span>
+      <section class="ancho bloque" id="equipo">
+        <h2 class="titulo">Equipo</h2>
+        <div class="personas grid grid-cols-2 md:grid-cols-4">
+          {equipo.map(({ data }) => (
+            <details>
+              <summary>
+                <Image
+                  src={data.foto}
+                  alt=""
+                  widths={[220, 380, 520]}
+                  sizes="(max-width: 767px) 44vw, 23vw"
+                  loading="lazy"
+                />
+                <span>
+                  {data.nombre}
+                  <Icono nombre="sumar" />
+                </span>
+              </summary>
+              <p>{data.bio}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <Galeria />
+    </main>
+    <footer id="contacto">
+      <div class="ancho bloque">
+        <div class="contactos grid md:grid-cols-2 gap-8">
+          <div>
+            <h2>Contacto</h2>
+            <a href={'mailto:' + estacion.correo}>{estacion.correo}</a>
+            <a href={'tel:+' + estacion.telefono}>+52 775 164 1031</a>
+            <a href={whatsapp}>
+              WhatsApp <Icono nombre="externo" />
+            </a>
+          </div>
+          <div class="redes">
+            {Object.entries(estacion.redes).map(([nombre, href]) => (
+              <a href={href}>
+                {nombre}
+                <Icono nombre="externo" />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="final flex items-center justify-between flex-wrap gap-4">
+          <Marca />
+          <span id="visitas" hidden></span>
+          <a href="#inicio">Volver al inicio ↑</a>
+        </div>
       </div>
-    </div>
-  </footer>
-  <script>
-    import '../scripts/interfaz';
-    import '../scripts/temporada';
-  </script>
-</body>
+    </footer>
+    <script>
+      import '../scripts/interfaz';
+      import '../scripts/temporada';
+    </script>
+  </body>
 </html>

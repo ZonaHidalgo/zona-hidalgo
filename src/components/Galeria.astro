@@ -5,32 +5,45 @@ import Icono from './Icono.astro';
 const album = await getEntry('galeria', 'estacion');
 const fotos = album?.data.fotos ?? [];
 ---
+
 <section id="galeria" class="ancho bloque">
   <h2 class="titulo">Galería</h2>
   {fotos.length ? (
     <div class="fotos grid grid-cols-2 md:grid-cols-3 gap-4">
-      {fotos.map(async ({foto, descripcion}) => {
-        const completa = await getImage({src: foto, width: Math.min(foto.width, 1600), format: 'webp'});
-        return <a href={completa.src} data-foto aria-label={'Ampliar ' + descripcion}>
-          <Image src={foto} alt={descripcion} width={400} height={300} fit="cover" loading="lazy"/>
-        </a>;
+      {fotos.map(async ({ foto, descripcion }) => {
+        const completa = await getImage({
+          src: foto,
+          width: Math.min(foto.width, 1600),
+          format: 'webp',
+        });
+        return (
+          <a href={completa.src} data-foto aria-label={'Ampliar ' + descripcion}>
+            <Image src={foto} alt={descripcion} width={400} height={300} fit="cover" loading="lazy" />
+          </a>
+        );
       })}
     </div>
   ) : (
     <div class="vacia flex flex-col items-center text-center gap-3">
-      <Icono nombre="foto"/>
+      <Icono nombre="foto" />
       <h3>El álbum de la estación</h3>
       <p>Aquí compartiremos las primeras fotos de Zona Hidalgo Radio.</p>
     </div>
   )}
   <dialog aria-label="Fotografía ampliada">
     <div class="visor">
-      <button class="cerrar redondo" aria-label="Cerrar galería" autofocus><Icono nombre="cerrar"/></button>
+      <button class="cerrar redondo" aria-label="Cerrar galería" autofocus>
+        <Icono nombre="cerrar" />
+      </button>
       <div class="ampliacion"></div>
       <div class="flex items-center gap-4 justify-between">
-        <button class="anterior redondo" aria-label="Fotografía anterior"><Icono nombre="flecha"/></button>
+        <button class="anterior redondo" aria-label="Fotografía anterior">
+          <Icono nombre="flecha" />
+        </button>
         <p aria-live="polite"></p>
-        <button class="posterior redondo" aria-label="Fotografía siguiente"><Icono nombre="flecha"/></button>
+        <button class="posterior redondo" aria-label="Fotografía siguiente">
+          <Icono nombre="flecha" />
+        </button>
       </div>
     </div>
   </dialog>
@@ -47,25 +60,37 @@ const fotos = album?.data.fotos ?? [];
     imagen.alt = foto.querySelector('img')!.alt;
     imagen.src = foto.href;
     visor.querySelector('.ampliacion')!.replaceChildren(imagen);
-    visor.querySelector('p')!.textContent = (posicion + 1) + ' / ' + fotos.length + ' · ' + imagen.alt;
-    visor.querySelectorAll<HTMLButtonElement>('.anterior,.posterior').forEach(b => b.disabled = fotos.length < 2);
+    visor.querySelector('p')!.textContent = posicion + 1 + ' / ' + fotos.length + ' · ' + imagen.alt;
+    visor
+      .querySelectorAll<HTMLButtonElement>('.anterior,.posterior')
+      .forEach((b) => (b.disabled = fotos.length < 2));
     if (!visor.open) visor.showModal();
   }
-  galeria.querySelectorAll('[data-foto]').forEach((foto, i) => foto.addEventListener('click', e => {
-    e.preventDefault();
-    mostrar(i);
-  }));
+  galeria.querySelectorAll('[data-foto]').forEach((foto, i) =>
+    foto.addEventListener('click', (e) => {
+      e.preventDefault();
+      mostrar(i);
+    }),
+  );
   visor.querySelector('.cerrar')!.addEventListener('click', () => visor.close());
-  visor.addEventListener('click', e => { if (e.target === visor) visor.close(); });
+  visor.addEventListener('click', (e) => {
+    if (e.target === visor) visor.close();
+  });
   visor.querySelector('.anterior')!.addEventListener('click', () => mostrar(posicion - 1));
   visor.querySelector('.posterior')!.addEventListener('click', () => mostrar(posicion + 1));
-  visor.addEventListener('keydown', e => {
+  visor.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') mostrar(posicion + 1);
     if (e.key === 'ArrowLeft') mostrar(posicion - 1);
   });
   let x = 0;
-  visor.addEventListener('touchstart', e => { x = e.touches[0].clientX; }, {passive: true});
-  visor.addEventListener('touchend', e => {
+  visor.addEventListener(
+    'touchstart',
+    (e) => {
+      x = e.touches[0].clientX;
+    },
+    { passive: true },
+  );
+  visor.addEventListener('touchend', (e) => {
     const dx = e.changedTouches[0].clientX - x;
     if (Math.abs(dx) > 55) mostrar(posicion - Math.sign(dx));
   });

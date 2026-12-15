@@ -3,31 +3,61 @@ import { Image } from 'astro:assets';
 import portada from '../assets/portada.jpeg';
 import Icono from './Icono.astro';
 import { estacion } from '../lib/estacion';
-
 ---
+
 <section class="hero" aria-labelledby="identidad">
   <div class="ancho portada">
     <div class="presentacion">
-      <div class="etiqueta flex items-center gap-2"><Icono nombre="lugar" /> Tepeapulco, Hidalgo, México</div>
-      <h1 id="identidad">Zona Hidalgo<br/><span>Radio</span><svg class="onda" aria-hidden="true" viewBox="0 0 184 54">
-        {Array.from([5,10,18,32,21,10,26,48,30,22,37,15,8,17,32,53,30,12,23,12,17,8,4], (h,i) =>
-          <rect x={i*8} y={(54-h)/2} width="4.5" height={h} rx="2.25"/>)}
-      </svg></h1>
-      <p>Radio independiente de Tepeapulco.<br/>Música, cultura y entretenimiento las 24 horas.</p>
+      <div class="etiqueta flex items-center gap-2">
+        <Icono nombre="lugar" /> Tepeapulco, Hidalgo, México
+      </div>
+      <h1 id="identidad">
+        Zona Hidalgo
+        <br />
+        <span>Radio</span>
+        <svg class="onda" aria-hidden="true" viewBox="0 0 184 54">
+          {Array.from(
+            [5, 10, 18, 32, 21, 10, 26, 48, 30, 22, 37, 15, 8, 17, 32, 53, 30, 12, 23, 12, 17, 8, 4],
+            (h, i) => (
+              <rect x={i * 8} y={(54 - h) / 2} width="4.5" height={h} rx="2.25" />
+            ),
+          )}
+        </svg>
+      </h1>
+      <p>
+        Radio independiente de Tepeapulco.
+        <br />
+        Música, cultura y entretenimiento las 24 horas.
+      </p>
       <div class="acciones flex flex-wrap items-center gap-4">
         <a class="boton" href={estacion.radio} target="_blank" rel="noopener noreferrer">
           <Icono nombre="play" /> Escuchar ahora <Icono nombre="externo" />
           <span class="sr-only">en otra pestaña</span>
         </a>
-        <button type="button" class="compartir redondo" aria-label="Compartir Zona Hidalgo Radio" title="Compartir" hidden><Icono nombre="compartir"/></button>
+        <button
+          type="button"
+          class="compartir redondo"
+          aria-label="Compartir Zona Hidalgo Radio"
+          title="Compartir"
+          hidden
+        >
+          <Icono nombre="compartir" />
+        </button>
       </div>
       <div class="resultado" role="status"></div>
     </div>
     <div class="arte">
       <div class="disco" aria-hidden="true"></div>
-      <Image src={portada} class="funda" alt="Zona Hidalgo Radio y el quiosco de Tepeapulco"
-        widths={[400, 640, 960, 1280, 1600]} sizes="(max-width: 800px) 82vw, (min-width: 1416px) 586px, 42vw"
-        quality={85} format="webp" priority />
+      <Image
+        src={portada}
+        class="funda"
+        alt="Zona Hidalgo Radio y el quiosco de Tepeapulco"
+        widths={[400, 640, 960, 1280, 1600]}
+        sizes="(max-width: 800px) 82vw, (min-width: 1416px) 586px, 42vw"
+        quality={85}
+        format="webp"
+        priority
+      />
     </div>
   </div>
   <canvas id="nieve" aria-hidden="true" hidden></canvas>

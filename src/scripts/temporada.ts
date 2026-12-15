@@ -8,8 +8,11 @@ let activa: Temporada | undefined;
 let detener: (() => void) | undefined;
 const preferencia = 'zona-hidalgo:temporadas';
 let habilitada = true;
-try { habilitada = localStorage.getItem(preferencia) !== 'off'; }
-catch { /* Almacenamiento restringido. */ }
+try {
+  habilitada = localStorage.getItem(preferencia) !== 'off';
+} catch {
+  /* Almacenamiento restringido. */
+}
 
 function aplicar() {
   detener?.();
@@ -31,8 +34,11 @@ function calendario() {
 }
 boton.addEventListener('click', () => {
   habilitada = !habilitada;
-  try { localStorage.setItem(preferencia, habilitada ? 'on' : 'off'); }
-  catch { /* El control sigue funcionando durante esta visita. */ }
+  try {
+    localStorage.setItem(preferencia, habilitada ? 'on' : 'off');
+  } catch {
+    /* El control sigue funcionando durante esta visita. */
+  }
   aplicar();
 });
 calendario();

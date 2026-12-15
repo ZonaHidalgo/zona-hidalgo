@@ -1,21 +1,41 @@
 ---
 import Icono from './Icono.astro';
 const principios = [
-  ['mision', 'Misión', 'Ser un medio de comunicación libre, crítico y plural que informa, entretiene, educa y da voz a la sociedad, promoviendo la participación ciudadana, la reflexión política, la cultura y el pensamiento crítico, mediante contenidos responsables, creativos y comprometidos con la transformación social.'],
-  ['vision', 'Visión', 'Consolidarnos como una estación de radio influyente, abierta al debate y a la diversidad de opiniones, reconocida por su capacidad de generar diálogo, impulsar campañas de interés público, difundir mensajes sociales, culturales y políticos, y contribuir activamente a una sociedad más consciente, informada y participativa.'],
-  ['valores', 'Valores', 'Libertad de expresión, pluralidad, compromiso social, responsabilidad informativa, creatividad, transparencia, crítica constructiva, inclusión y autonomía.'],
+  [
+    'mision',
+    'Misión',
+    'Ser un medio de comunicación libre, crítico y plural que informa, entretiene, educa y da voz a la sociedad, promoviendo la participación ciudadana, la reflexión política, la cultura y el pensamiento crítico, mediante contenidos responsables, creativos y comprometidos con la transformación social.',
+  ],
+  [
+    'vision',
+    'Visión',
+    'Consolidarnos como una estación de radio influyente, abierta al debate y a la diversidad de opiniones, reconocida por su capacidad de generar diálogo, impulsar campañas de interés público, difundir mensajes sociales, culturales y políticos, y contribuir activamente a una sociedad más consciente, informada y participativa.',
+  ],
+  [
+    'valores',
+    'Valores',
+    'Libertad de expresión, pluralidad, compromiso social, responsabilidad informativa, creatividad, transparencia, crítica constructiva, inclusión y autonomía.',
+  ],
 ];
 ---
+
 <section id="nosotros">
   <div class="ancho bloque nosotros grid md:grid-cols-2 items-center gap-8 md:gap-16">
     <div>
       <h2>Nosotros</h2>
-      <p>Desde el 1 de septiembre de 2025 transmitimos desde Tepeapulco, Hidalgo. Somos una radio independiente con el respaldo de Producciones Escénicas Y… ¿Por qué No? y la participación del actor Argel Jovanny Zamora Lozano.</p>
+      <p>
+        Desde el 1 de septiembre de 2025 transmitimos desde Tepeapulco, Hidalgo. Somos una radio
+        independiente con el respaldo de Producciones Escénicas Y… ¿Por qué No? y la participación del
+        actor Argel Jovanny Zamora Lozano.
+      </p>
     </div>
     <div>
       {principios.map(([id, titulo, texto]) => (
         <details id={id}>
-          <summary>{titulo}<Icono nombre="sumar"/></summary>
+          <summary>
+            {titulo}
+            <Icono nombre="sumar" />
+          </summary>
           <p>{texto}</p>
         </details>
       ))}
