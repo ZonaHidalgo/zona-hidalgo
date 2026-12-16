@@ -32,8 +32,9 @@ SQL
 stack up -d auth
 for i in {1..30}; do curl -sf http://127.0.0.1:15432/health >/dev/null && break; sleep 1; done
 sql < supabase/migrations/202612160001_coberturas.sql
-stack exec -T db pg_dump -U postgres -Fc -t public.chat_messages -t public.chat_settings --no-publications postgres |
-  stack exec -T db sh -ec 'createdb -U postgres copia; pg_restore -U postgres -d copia -e'
+stack exec -T db sh -ec 'printf "[local]\nuser=postgres\ndbname=postgres\n" >/tmp/servicio'
+stack exec -T -e PGSERVICEFILE=/tmp/servicio -e PGSERVICE=local -e DESTINO_PRIVADO=/tmp db bash < supabase/operaciones/respaldo-chat.sh
+stack exec -T db sh -ec 'createdb -U postgres copia; pg_restore -U postgres -d copia -e /tmp/chat-*/chat.dump'
 test "$(sql -d copia -Atc 'select count(*) from chat_messages,chat_settings where is_active')" = 1
 sql < supabase/operaciones/desactivar-chat.sql
 test "$(sql -Atc 'select is_active from chat_settings')" = t
@@ -41,4 +42,12 @@ sql -v respaldo_verificado=true < supabase/operaciones/desactivar-chat.sql
 test "$(sql -Atc "select count(*) from chat_messages,chat_settings where not is_active and not has_table_privilege('anon','chat_messages','INSERT') and not exists(select from pg_publication_tables where pubname='supabase_realtime')")" = 1
 stack up -d api
 for i in {1..30}; do curl -sf http://127.0.0.1:15431/ >/dev/null && break; sleep 1; done
+if [[ -n "${ZH_UI:-}" ]]; then
+  PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local npm run build
+  node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port 4322 --ignore-lock &
+  servidor=$!
+  trap 'kill "$servidor" 2>/dev/null || true; stack down -v' EXIT
+  for i in {1..30}; do curl -sf http://127.0.0.1:4322/zona-hidalgo/admin/ >/dev/null && break; sleep 1; done
+  kill -0 "$servidor"
+fi
 node tests/seguridad/api.mjs

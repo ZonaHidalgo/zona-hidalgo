@@ -11,7 +11,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run tests/unit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:seguridad": "bash tests/seguridad/local.sh",
+    "test:panel": "ZH_UI=1 bash tests/seguridad/local.sh",
+    "demo": "node scripts/demo.mjs",
+    "test:demo": "npm run demo && node tests/demo/verificar.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",

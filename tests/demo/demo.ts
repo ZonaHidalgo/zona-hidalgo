@@ -1,0 +1,97 @@
+import { portada } from '../../src/admin/acceso';
+import { panel } from '../../src/admin/panel';
+import { vista } from '../../src/admin/editor';
+import type { Registro } from '../../src/admin/tipos';
+import type { Archivo } from '../../src/admin/coberturas';
+const key = 'zh-demo-local-v1';
+const root = document.querySelector('main')!;
+const foto = document.querySelector<HTMLImageElement>('#ejemplo')!.src.split(',')[1];
+const base = {
+  version: 1,
+  video: 'DEMO0000001',
+  descripcion:
+    'Contenido de muestra para explorar el editor. Esta ficha no corresponde a una publicación real.',
+  foto1: foto,
+  foto2: null,
+  fotos: 1,
+};
+const ejemplos: Registro[] = [
+  {
+    ...base,
+    id: 'ejemplo-1',
+    cupo: 1,
+    titulo: 'Ejemplo · Un paseo por la plaza',
+    fecha: '2026-01-12',
+    lugar: 'Tepeapulco',
+    publicado: true,
+  },
+  {
+    ...base,
+    id: 'ejemplo-2',
+    cupo: 2,
+    titulo: 'Ejemplo · Detrás del micrófono',
+    fecha: '2026-01-10',
+    lugar: 'Hidalgo',
+    publicado: false,
+    foto1: null,
+    fotos: 0,
+  },
+];
+let temporal: Registro[] | undefined;
+try {
+  localStorage.setItem(key + '-test', '1');
+  localStorage.removeItem(key + '-test');
+} catch {
+  temporal = ejemplos;
+}
+function guardarLocal(rows: Registro[]) {
+  if (temporal) temporal = rows;
+  else localStorage.setItem(key, JSON.stringify(rows));
+}
+function datos(): Registro[] {
+  if (temporal) return temporal;
+  return JSON.parse(localStorage.getItem(key) ?? 'null') ?? ejemplos;
+}
+const db: Archivo = {
+  async listar() {
+    return datos().sort((a, b) => b.fecha.localeCompare(a.fecha));
+  },
+  async leer(id) {
+    const r = datos().find((r) => r.id === id);
+    if (!r) throw Error();
+    return r;
+  },
+  async guardar(f, original) {
+    const rows = datos();
+    if (original && (await db.leer(original.id)).version !== original.version) throw Error();
+    if (!original && rows.length >= 300) throw Error();
+    const registro: Registro = {
+      ...f,
+      id: original?.id ?? crypto.randomUUID(),
+      version: (original?.version ?? 0) + 1,
+      cupo: original?.cupo ?? rows.length + 1,
+      fotos: Number(!!f.foto1) + Number(!!f.foto2),
+    };
+    guardarLocal([registro, ...rows.filter((r) => r.id !== registro.id)]);
+    return registro;
+  },
+  async eliminar(original) {
+    guardarLocal(datos().filter((r) => r.id !== original.id));
+  },
+};
+function inicio() {
+  portada(
+    root,
+    'demo',
+    async () => panel(root, db, 'demo local', inicio, true),
+    () => {},
+    temporal ? 'Este navegador solo conservará los cambios hasta cerrar la página.' : '',
+  );
+}
+inicio();
+if (location.hash)
+  db.leer(location.hash.slice(1))
+    .then((r) => {
+      if (r.publicado) vista(r, true);
+    })
+    .catch(() => {});
