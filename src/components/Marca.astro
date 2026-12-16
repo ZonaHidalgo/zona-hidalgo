@@ -1,22 +1,7 @@
-<a class="marca flex items-center gap-2" href="#inicio" aria-label="Zona Hidalgo Radio, inicio">
-  <svg
-    aria-hidden="true"
-    width="44"
-    height="50"
-    viewBox="0 0 48 54"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="3.6"
-    stroke-linecap="round"
-  >
-    <path stroke="var(--rojo)" d="M5 30A21 21 0 1 1 43 30M17 12v4m7-7v7m7-4v4" />
-    <rect x="16" y="19" width="16" height="19" fill="currentColor" rx="8" stroke="none" />
-    <path stroke="#141414" stroke-width="1.8" d="M15 25h5m-5 4h5m8-4h5m-5 4h5" />
-    <path d="M11 30c0 17 26 17 26 0M24 43v6m-6 1h12" />
-  </svg>
-  <span>
-    ZONA
-    <br />
-    HIDALGO
-  </span>
+---
+import marca from '../../logo-radio.webp';
+---
+
+<a class="marca" href="#inicio" aria-label="Zona Hidalgo Radio, inicio">
+  <img src={marca.src} width={marca.width} height={marca.height} alt="Zona Hidalgo Radio" />
 </a>

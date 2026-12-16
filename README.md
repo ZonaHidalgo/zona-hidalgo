@@ -31,6 +31,10 @@ Abrir la ruta `/zona-hidalgo/` del servidor anunciado por Astro. En desarrollo e
 
 La composición recuerda una funda de disco. El marco contiene la portada completa en proporción 16:9. La gráfica utiliza la onda sonora y el micrófono junto al rojo de la portada, fondo carbón, papel marfil y tipografía Archivo variable local. Conservar la jerarquía semántica, el contraste y el foco visible. Las anclas anteriores siguen disponibles, incluido `#staff` como acceso a Equipo.
 
+### Logotipo oficial
+
+`logo.jpg` conserva el JPEG original con la palabra RADIO para las tarjetas sociales. La cabecera, la portada, el pie y el icono comparten `logo-radio.webp`, una copia de 512 × 512 con compresión WebP sin pérdida. La portada coloca esta copia sobre el logotipo anterior integrado en la fotografía. Al cambiar la foto, revisar la posición de `.sello` en escritorio y móvil. La página publicada de mantenimiento tiene su propia rama y sus propios archivos.
+
 ## Cambios editoriales
 
 1. Confirmar autorización de publicación y uso de imágenes. Evitar datos de salud, menores, terceros, ubicaciones privadas y metadatos personales. El repositorio es público, incluso si un archivo queda fuera de la compilación.
