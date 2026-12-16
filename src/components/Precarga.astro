@@ -1,0 +1,263 @@
+---
+import marca from '../../logo-radio.webp';
+
+// Contornos en la cuadrícula de 512 px del original. El último fotograma usa la imagen real.
+const trazos = [
+  [
+    'M175 180Q166 188 161 182A106 106 0 1 1 351 182Q347 187 337 180A91 91 0 1 0 175 180Z',
+    'M252 60a4 4 0 0 1 8 0v30a4 4 0 0 1-8 0Z',
+    'M232 71a4 4 0 0 1 8 0v20a4 4 0 0 1-8 0Z',
+    'M272 71a4 4 0 0 1 8 0v20a4 4 0 0 1-8 0Z',
+    'M214 83a3.5 3.5 0 0 1 7 0v13a3.5 3.5 0 0 1-7 0Z',
+    'M291 83a3.5 3.5 0 0 1 7 0v13a3.5 3.5 0 0 1-7 0Z',
+  ],
+  [
+    'M222 125C235 96 276 96 289 125H266a3.5 3.5 0 0 0 0 7H291v8H266a3 3 0 0 0 0 6H291v9H266a3.5 3.5 0 0 0 0 7H291v6H300v-3a4.5 4.5 0 0 1 9 0v11C309 202 289 225 263 228v10h17q6 0 6 9H226q0-9 6-9h17v-10C222 225 202 202 202 176v-11a5 5 0 0 1 10 0v3h8v-6h26a3.5 3.5 0 0 0 0-7H220v-9h26a3 3 0 0 0 0-6H220v-8h26a3.5 3.5 0 0 0 0-7Z',
+    'M212 176H220C220 224 291 224 291 176H300C298 234 213 234 212 176Z',
+  ],
+  [
+    'M114 260H168V273L136 317H169V332H112V319L145 275H114Z',
+    'M210 259C259 259 259 333 210 333S162 259 210 259ZM210 274C188 274 188 318 210 318S233 274 210 274Z',
+    'M256 332V260H275L302 301V260H320V332H301L275 292V332Z',
+    'M328 332L351 260H373L397 332H378L374 319H351L347 332ZM355 304H369L362 280Z',
+  ],
+  [
+    'M56 345H72V370H95V345H111V410H95V384H72V410H56Z',
+    'M123 345H139V410H123Z',
+    'M150 345H178C218 345 218 410 178 410H150ZM167 359H176C196 359 196 396 176 396H167Z',
+    'M210 410L231 345H251L272 410H255L252 398H230L226 410ZM235 385H247L241 363Z',
+    'M280 345H296V396H321V410H280Z',
+    'M382 358L370 365C365 353 341 353 341 377S367 402 368 387H355V375H384V383C384 402 373 411 357 411C314 411 313 344 357 344Q374 344 382 358Z',
+    'M423 344C466 344 466 411 423 411S380 344 423 344ZM423 358C403 358 403 397 423 397S443 358 423 358Z',
+  ],
+  [
+    'M115 433L175 429V437L115 435ZM337 429L397 432V435L337 437Z',
+    'M190 445V421H201C212 421 213 433 206 436L211 445H204L199 437H196V445ZM196 426V433H201C206 433 206 426 201 426Z',
+    'M218 445L227 421H233L242 445H237L235 440H225L223 445ZM227 435H233L230 427Z',
+    'M251 421H261C277 421 277 445 261 445H251ZM256 426V440H261C270 440 270 426 261 426Z',
+    'M282 421H287V445H282Z',
+    'M309 421a12.5 12.5 0 1 0 .1 0ZM309 426a7.5 7.5 0 1 0 .1 0Z',
+  ],
+  [
+    'M256 453L274 471L285 462H275a2.5 2.5 0 0 1 0-5H360a2.5 2.5 0 0 1 0 5H316C325 463 322 483 334 477C318 472 338 460 340 474C341 485 327 486 320 482C313 504 283 490 296 474C301 468 313 471 309 479Q305 481 303 477C296 481 305 492 313 483C325 466 298 451 280 475L285 481Q286 488 279 485L274 480L256 498L238 480L233 485Q226 488 227 481L232 475C214 451 187 466 199 483C207 492 216 481 209 477Q207 481 203 479C199 471 211 468 216 474C229 490 199 504 192 482C185 486 171 485 172 474C174 460 194 472 178 477C190 483 187 463 196 462H152a2.5 2.5 0 0 1 0-5H237a2.5 2.5 0 0 1 0 5H227L238 471ZM256 462L269 475L256 488L243 475Z',
+  ],
+];
+---
+
+<div id="precarga" hidden role="status" aria-atomic="true">
+  <div class="disco-carga" aria-hidden="true">
+    <div class="surco"></div>
+    <svg viewBox="0 0 512 512" fill="none" stroke="url(#oro)" stroke-linejoin="round">
+      <defs>
+        <linearGradient id="oro" gradientUnits="userSpaceOnUse" x1="130" y1="70" x2="365" y2="464">
+          <stop stop-color="#fff4ad" />
+          <stop offset=".32" stop-color="#ffb734" />
+          <stop offset=".63" stop-color="#fff7c2" />
+          <stop offset="1" stop-color="#ffb332" />
+        </linearGradient>
+      </defs>
+      {trazos.map((grupo, i) => (
+        <g style={`--inicio:${i * 250}ms`}>
+          {grupo.map((d) => <path d={d} pathLength="1" />)}
+        </g>
+      ))}
+    </svg>
+    <img src={marca.src} width={marca.width} height={marca.height} alt="" />
+  </div>
+  <div class="leyenda">
+    Cargando<span aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const panel = document.getElementById('precarga');
+    const logo = panel.querySelector('img');
+    const portada = document.querySelector('.funda');
+    const pendientes = [portada, logo].filter(img => img && !img.complete);
+    if (!pendientes.length || location.hash || document.activeElement !== document.body) {
+      panel.remove();
+      return;
+    }
+
+    // No hay duración mínima. Solo se muestra si aún faltan imágenes al pasar el umbral.
+    const eventos = new AbortController();
+    const opciones = { signal: eventos.signal, once: true };
+    const mostrar = setTimeout(() => {
+      if (pendientes.every(img => img.complete)) return cerrar();
+      if (logo.naturalWidth) panel.classList.add('con-logo');
+      panel.hidden = false;
+    }, 180);
+    const limite = setTimeout(cerrar, 8000);
+
+    function cerrar() {
+      clearTimeout(mostrar);
+      clearTimeout(limite);
+      eventos.abort();
+      if (panel.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        panel.remove();
+        return;
+      }
+      panel.classList.add('saliendo');
+      setTimeout(() => panel.remove(), 300);
+    }
+
+    for (const tipo of ['focusin', 'keydown', 'pointerdown', 'wheel', 'hashchange', 'pagehide']) {
+      window.addEventListener(tipo, cerrar, opciones);
+    }
+    for (const img of pendientes) {
+      const listo = () => {
+        if (logo.naturalWidth) panel.classList.add('con-logo');
+        if (pendientes.every(imagen => imagen.complete)) cerrar();
+      };
+      img.addEventListener('load', listo, opciones);
+      img.addEventListener('error', listo, opciones);
+    }
+  })();
+</script>
+
+<style>
+  #precarga:not([hidden]) {
+    --diametro: min(61vw, 45svh, 340px);
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at center, #de8b241c, transparent 55%),
+      radial-gradient(ellipse, #16151b, #080911 65%, #050509);
+    color: #ffe2a2;
+    transition: opacity 280ms ease;
+  }
+  .saliendo {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .disco-carga {
+    position: relative;
+    width: var(--diametro);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: 0 0 80px #ffb33e0d;
+  }
+  .disco-carga::before,
+  .surco {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .disco-carga::before {
+    content: '';
+    inset: -35%;
+    background: repeating-radial-gradient(closest-side, #ffc75b26 0 1px, transparent 1px 6px);
+    mask-image: radial-gradient(closest-side, transparent 59%, #0007 68%, transparent);
+  }
+  .surco {
+    inset: -8%;
+    border: 1px solid #ffce7040;
+    outline: 1px solid #ffce701c;
+    outline-offset: 9px;
+  }
+  .surco::before,
+  .surco::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: #ffe99b;
+    box-shadow: 0 0 7px #ffbb43, 0 0 20px 3px #fd9a285c;
+  }
+  .surco::after {
+    left: 100%;
+  }
+  svg, img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  svg {
+    stroke-width: 2.7;
+    filter: drop-shadow(0 0 3px #ffae26aa) drop-shadow(0 0 12px #f596163d);
+  }
+  img {
+    visibility: hidden;
+  }
+  .con-logo img {
+    visibility: visible;
+  }
+  .leyenda {
+    position: absolute;
+    top: calc(50% + var(--diametro) * .73);
+    font: 550 clamp(12px, 1.5vw, 14px)/1.5 Archivo, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .26em;
+  }
+  .leyenda::before,
+  .leyenda::after {
+    content: '';
+    display: inline-block;
+    width: min(12vw, 66px);
+    height: 1px;
+    vertical-align: middle;
+    margin-inline: 16px;
+    background: linear-gradient(to right, transparent, #e6ac55aa);
+  }
+  .leyenda::after {
+    transform: rotate(180deg);
+  }
+  i {
+    font-style: normal;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .surco {
+      animation: giro 18s linear infinite;
+    }
+    path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: dibujar 4.8s ease-in-out var(--inicio) infinite;
+    }
+    svg {
+      animation: contorno 4.8s ease infinite;
+    }
+    @starting-style {
+      #precarga:not([hidden]) { opacity: 0; }
+    }
+    img {
+      animation: revelar 4.8s ease infinite;
+    }
+    i {
+      animation: puntos 1.5s ease-in-out infinite;
+    }
+    i:nth-child(2) { animation-delay: .2s; }
+    i:nth-child(3) { animation-delay: .4s; }
+  }
+  @keyframes giro {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes dibujar {
+    /* La última línea comienza a 1,25 s. Todas se apagan antes del ciclo siguiente. */
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    2% { opacity: 1; }
+    31%, 65% { stroke-dashoffset: 0; opacity: 1; }
+    73%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes contorno {
+    0%, 96%, 100% { opacity: 0; }
+    8%, 82% { opacity: 1; }
+  }
+  @keyframes revelar {
+    0%, 62%, 98%, 100% { opacity: 0; }
+    76%, 86% { opacity: 1; }
+  }
+  @keyframes puntos {
+    0%, 100% { opacity: .35; }
+    48% { opacity: 1; }
+  }
+</style>

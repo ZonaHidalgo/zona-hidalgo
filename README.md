@@ -35,6 +35,14 @@ La composición recuerda una funda de disco. El marco contiene la portada comple
 
 `logo.jpg` conserva el JPEG original con la palabra RADIO para las tarjetas sociales. La cabecera, la portada, el pie y el icono comparten `logo-radio.webp`, una copia de 512 × 512 con compresión WebP sin pérdida. La portada coloca esta copia sobre el logotipo anterior integrado en la fotografía. Al cambiar la foto, revisar la posición de `.sello` en escritorio y móvil. La página publicada de mantenimiento tiene su propia rama y sus propios archivos.
 
+### Pantalla de carga
+
+`src/components/Precarga.astro` espera únicamente a la imagen de portada (`.funda`) y a la marca oficial, que ya utiliza la cabecera. Si siguen pendientes después de 180 ms, muestra el trazado SVG en ciclos de 4,8 s. En cuanto las imágenes terminan de cargar o devuelven error, inicia un fundido de 280 ms y deja pasar la interacción. La salida no espera al final del ciclo.
+
+El panel nace oculto. Se omite con enlaces directos a secciones y se retira ante la primera interacción o a los 8 s como máximo. Sin JavaScript sigue oculto. Con movimiento reducido se muestra una imagen estática. Si cambia el logotipo, revisar los contornos del SVG contra el WebP oficial de 512 × 512.
+
+Para ver el ciclo completo en desarrollo, abrir la página sin fragmento con la caché desactivada y limitar la velocidad de red en las herramientas del navegador. Las pruebas en `tests/e2e/precarga.spec.ts` controlan la respuesta de la portada sin introducir demoras en el sitio publicado.
+
 ## Cambios editoriales
 
 1. Confirmar autorización de publicación y uso de imágenes. Evitar datos de salud, menores, terceros, ubicaciones privadas y metadatos personales. El repositorio es público, incluso si un archivo queda fuera de la compilación.
