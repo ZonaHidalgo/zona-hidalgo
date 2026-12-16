@@ -234,6 +234,9 @@ test('sin desbordamientos y portada completa', async ({ page }) => {
     const medidas = await page.evaluate(async () => {
       await document.fonts.ready;
       const img = document.querySelector<HTMLImageElement>('.funda')!;
+      // El navegador puede cambiar de recurso srcset tras ajustar el ancho.
+      await new Promise<void>(listo => requestAnimationFrame(() => listo()));
+      await img.decode();
       const caja = img.getBoundingClientRect();
       return [
         document.documentElement.scrollWidth <= innerWidth,
