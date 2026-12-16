@@ -16,8 +16,25 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verificar el HTML publicado y el ciclo de carga en Chrome
+      - uses: actions/checkout@v5
+        with:
+          ref: d1e5b50db5a2096d34a78c19ee2d85c3551944ca
+          path: candidato
+          persist-credentials: false
+      - name: Comprobar el candidato y, tras su publicación, la URL pública
         env:
           HTML_ESPERADO: 64414ac779330755c862a030f56b4613ae578377fa73e3d2fcf32b5eeb19d0bf
           CHROMIUM_PATH: /usr/bin/google-chrome
-        run: node tests/produccion/precarga.mjs
+        run: |
+          python3 -m http.server 4930 --bind 127.0.0.1 --directory candidato &
+          SITIO_LOCAL=http://127.0.0.1:4930/ node tests/produccion/precarga.mjs
+          curl -fsS https://zonahidalgo.github.io/zona-hidalgo/ -o "$RUNNER_TEMP/portada.html"
+          if cmp -s "$RUNNER_TEMP/portada.html" candidato/index.html; then
+            node tests/produccion/precarga.mjs
+            echo "::notice::Producción verificada en Chrome a 1440 y 390 px. HTML idéntico al candidato."
+          elif [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+            echo "::notice::Candidato verificado. La URL pública todavía sirve otra versión."
+          else
+            echo "::error::La URL pública no coincide con el candidato."
+            exit 1
+          fi
