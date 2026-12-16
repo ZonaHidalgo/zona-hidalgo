@@ -1,0 +1,23 @@
+name: Comprobar precarga de GitHub Pages
+on:
+  push:
+    branches: [test/precarga-produccion]
+permissions:
+  contents: read
+jobs:
+  portada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verificar el HTML publicado y el ciclo de carga en Chrome
+        env:
+          HTML_ESPERADO: 64414ac779330755c862a030f56b4613ae578377fa73e3d2fcf32b5eeb19d0bf
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: node tests/produccion/precarga.mjs
