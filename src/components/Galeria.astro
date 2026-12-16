@@ -8,6 +8,7 @@ const fotos = album?.data.fotos ?? [];
 
 <section id="galeria" class="ancho bloque">
   <h2 class="titulo">Galería</h2>
+  <div class="coberturas"></div>
   {fotos.length ? (
     <div class="fotos grid grid-cols-2 md:grid-cols-3 gap-4">
       {fotos.map(async ({ foto, descripcion }) => {
@@ -95,3 +96,19 @@ const fotos = album?.data.fotos ?? [];
     if (Math.abs(dx) > 55) mostrar(posicion - Math.sign(dx));
   });
 </script>
+<script>
+  const clave = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (clave && /^sb_publishable_[A-Za-z0-9_-]+$/.test(clave)) {
+    import('../scripts/coberturas').then(({ iniciar }) => iniciar(clave));
+  }
+</script>
+<style is:global>
+  .coberturas { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:1.5rem }
+  .coberturas article {overflow-wrap:anywhere;display:grid;align-content:start;gap:1rem;padding:1.35rem;border:1px solid currentColor;border-radius:1rem;margin-bottom:1rem}
+  .coberturas img {width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:.6rem}
+  .coberturas.individual img {aspect-ratio:auto;max-height:75vh;object-fit:contain}
+  .coberturas.individual {max-width:52rem}
+  .coberturas h3 {font-size:1.5rem;font-weight:750}
+  .coberturas p {white-space:pre-line}
+  .coberturas a, .coberturas ~ a, .coberturas ~ button {text-decoration:underline;font-weight:700;text-underline-offset:.25em}
+</style>
