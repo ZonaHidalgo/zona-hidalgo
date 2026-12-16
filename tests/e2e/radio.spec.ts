@@ -272,6 +272,18 @@ test('nieve en toda la ventana, luces alternas y vuelo con descanso', async ({ p
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.evaluate(() => document.fonts.ready);
+    // Al redimensionar se reemplazan las bombillas. WebKit puede tardar varios
+    // fotogramas en aplicar los desfases a los grupos SVG recién insertados.
+    await expect.poll(async () => page.locator('.bombilla').evaluateAll((bombillas) => {
+      const luces = bombillas.map(b => Number(getComputedStyle(b).opacity));
+      const amplitud = Math.max(...luces) - Math.min(...luces);
+      return {
+        cantidad: luces.length,
+        alternan: amplitud > 0.2,
+        opacidades: luces.slice(0, 4),
+        desfases: bombillas.slice(0, 4).map(b => getComputedStyle(b).animationDelay),
+      };
+    })).toMatchObject({ alternan: true });
     const medidas = await page.evaluate(async () => {
       await new Promise<void>((listo) =>
         requestAnimationFrame(() => requestAnimationFrame(() => listo())),
@@ -288,13 +300,9 @@ test('nieve en toda la ventana, luces alternas y vuelo con descanso', async ({ p
       };
       const inicio = posicion(0);
       const delante = posicion(innerWidth < 760 ? 13000 : 15000);
-      const luces = Array.from(document.querySelectorAll('.bombilla'), (b) =>
-        Number(getComputedStyle(b).opacity),
-      );
       const fuera = [20000, 22500, 24999].every((t) => posicion(t).left >= innerWidth);
       const vuelta = posicion(26000);
       return {
-        diferencia: Math.max(...luces) - Math.min(...luces),
         inicio: inicio.right <= 0,
         cruza:
           delante.left < luna.x + luna.width / 2 &&
@@ -305,7 +313,6 @@ test('nieve en toda la ventana, luces alternas y vuelo con descanso', async ({ p
         vuelve: vuelta.left < 0 && vuelta.right > 0,
       };
     });
-    expect(medidas.diferencia).toBeGreaterThan(0.2);
     expect(medidas).toMatchObject({ inicio: true, cruza: true, fuera: true, vuelve: true });
     await page.locator('#contacto').scrollIntoViewIfNeeded();
     await expect(page.locator('#nieve')).toHaveCSS('position', 'fixed');
