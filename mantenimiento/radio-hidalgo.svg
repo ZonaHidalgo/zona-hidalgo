@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 668 550" fill="#281d17">
+  <title>Radio portátil entre magueyes y cerros de Hidalgo</title>
+  <defs>
+    <pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path fill="#41271d" d="M0 0h8v8H0z"/>
+      <path fill="#ebaa61" d="M0 0h2v2H0zm4 4h2v2H4z"/>
+    </pattern>
+    <pattern id="dial" width="8" height="20" patternUnits="userSpaceOnUse">
+      <path stroke="#ffeac5" stroke-width="2" d="M1 0v9m4-9v5"/>
+    </pattern>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".9" fill="#792916"/>
+    </pattern>
+    <pattern id="lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path stroke="#8f2e14" stroke-width="1.6" d="M2 0v5"/>
+    </pattern>
+    <g id="knob">
+      <circle cx="3" cy="6" r="30"/>
+      <circle r="29" fill="#eba55b" stroke="#281d17" stroke-width="4"/>
+      <circle cy="-3" r="25" fill="#ffebc7" stroke="#281d17" stroke-width="3"/>
+      <path d="M0-26v13" stroke="#281d17" stroke-width="5"/>
+      <circle cy="-3" r="15" fill="none" stroke="#cd8547" stroke-width="1.6"/>
+    </g>
+    <g id="maguey">
+      <path d="M0 0Q-10-32-77-65q44 3 64 25-2-18-39-73 39 30 49 60Q-6-90 8-153q13 67 5 100 17-36 48-56Q31-67 26-41q28-24 60-25Q39-43 23-9q19-19 58-15Q38-10 22 9L0 10q-41-31-83-27Q-48-31 0 0Z"/>
+      <path fill="#e7a24e" d="M7-11Q3-66 8-122Zm7 3q5-39 30-75Zm-14 0q-1-22-32-70Zm-4 2q-19-33-48-43Zm24 5q13-32 43-49Z"/>
+    </g>
+    <path id="bird" d="M0 0q13-4 24 6Q36-6 52-2 35 0 24 14 15 4 0 0"/>
+  </defs>
+  <!-- Paisaje en capas con tramas de impresión -->
+  <circle cx="327" cy="258" r="214" fill="#f6b045"/>
+  <path fill="#fcca6b" d="M124 201a214 214 0 0 1 406 0Z"/>
+  <circle cx="327" cy="258" r="214" fill="url(#dots)" opacity=".22"/>
+  <g fill="#fdfaf3">
+    <path d="M75 150h46q5-13 23-12 14-27 40-21 15 3 21 18 21-4 30 12l56 3Z"/>
+    <path d="M374 130h41q8-11 21-9c12-19 29-18 43-7q20-4 31 13l53 3Z"/>
+    <path d="M70 205h69q10-16 29-11 7-12 19-14l35 22 39 3Zm333-34h64q17-24 37-7l81 7Z"/>
+  </g>
+  <use href="#bird" transform="translate(346 92) rotate(-9) scale(.8)"/>
+  <use href="#bird" transform="translate(388 64) rotate(12) scale(.51)"/>
+  <use href="#bird" transform="translate(393 99) rotate(-5) scale(.32)"/>
+  <path fill="#dc6e35" d="m45 309 49-36 20 2 72-51 83 50 83-22 52-23 22 2 93-44 13 5 17-3 49 39-38 5 24 12-11 14 45 8-122 114-352 20Z"/>
+  <path fill="url(#lines)" opacity=".6" d="m379 282 142-94-38 43 50-29-63 78Zm-305 14 112-72-80 75Z"/>
+  <path fill="#ad3922" d="m30 361 89-62 58-13 208 47 43-59 90-29 18 2 49-21-11 21 31-5-10 12 30 8-55 9 46 9-30 16 29 8-139 118-325-2Z"/>
+  <!-- Campanario -->
+  <g transform="translate(512 136)">
+    <path fill="#ffdb91" stroke="#522619" stroke-width="3.6" d="M-19 141V65h4V38q2-16 15-20 13 4 15 20v27h5v76"/>
+    <path d="M-20 39q0-14 15-21l2-5h7l2 5q13 6 14 21Zm-4 23h48v6h-48zm-1 30h50v6h-50zm-3 27h55v6h-55zM-6 60V49a6 6 0 0 1 12 0v11zm0 30V79a6 6 0 0 1 12 0v11zm0 28v-10a6 6 0 0 1 12 0v10z"/>
+    <path stroke="#281d17" stroke-width="4" d="M0 0v17m-6-11H6"/>
+    <path d="M19 144v-28q19-3 28-23 7 22 28 24v27Z" fill="#ffdb91" stroke="#522619" stroke-width="4"/>
+    <path d="M39 144v-15a8 8 0 0 1 16 0v15z"/>
+  </g>
+  <path d="M68 374q38-40 126-46l250-14 63-41 70-6 40 6-63 21 62-4-37 12 20 40-57 99-390 11Z" fill="#673020"/>
+  <path d="M109 459q89-43 355-42l125 35-57 4 44 10-108 7 50 10-228 12-130-7 26-10-136-5 65-7-75-3Z"/>
+  <path d="m189 503 155 4-71 6Zm139-7 185-9-44 8Zm-246-8 74-1-42 5Z" fill="#b64624"/>
+  <use href="#maguey" transform="translate(546 419) rotate(24) scale(1.12)"/>
+  <use href="#maguey" transform="translate(118 408) rotate(-22) scale(1.25)"/>
+  <!-- Radio de sobremesa -->
+  <g transform="rotate(-7 318 340)">
+    <g stroke="#281d17" stroke-linejoin="round">
+      <path stroke-width="8" d="M207 226 128 19"/>
+      <path stroke="#fff1cd" stroke-width="2" d="M205 225 127 19"/>
+      <circle cx="128" cy="19" r="7"/>
+      <path fill="#ffda90" stroke-width="5" d="m186 216-23-64 13-5 25 65Z"/>
+      <path fill="none" stroke-width="19" d="M213 218v-49a15 15 0 0 1 15-15h161a15 15 0 0 1 15 15v48"/>
+      <path fill="none" stroke="#f0b369" stroke-width="4" d="M208 204v-38a16 16 0 0 1 16-16h168q14 0 16 15"/>
+      <path fill="#ffedc5" stroke-width="5" d="M189 213v-16h43v16zm194 0v-16h43v16zm60 0v-21h30v21z"/>
+      <path stroke-width="7" fill="#9c301d" d="M157 211h324l28 16q17 10 17 28v184q0 20-22 20H164l-23-12Z"/>
+      <path d="M500 233q15 7 15 24v173q0 16-10 16Z"/>
+      <rect x="122" y="208" width="377" height="238" rx="26" fill="#ed5028" stroke-width="7"/>
+      <rect x="132" y="218" width="357" height="218" rx="20" fill="none" stroke="#ffad63" stroke-width="3"/>
+      <rect x="142" y="228" width="337" height="198" rx="15" fill="#f8cf8d" stroke-width="5"/>
+      <rect x="149" y="235" width="323" height="184" rx="10" fill="#ffebc5" stroke="none"/>
+      <circle cx="244" cy="328" r="85" stroke-width="4" fill="#ea5429"/>
+      <circle cx="244" cy="328" r="76" stroke-width="6" fill="url(#mesh)"/>
+      <path fill="none" stroke="#ffca79" stroke-width="2" d="M170 328a74 74 0 0 1 148 0"/>
+      <rect x="347" y="253" width="111" height="60" rx="5" stroke-width="4"/>
+      <path stroke="none" fill="url(#dial)" d="M354 260h96v30h-96z"/>
+      <path stroke="#ffda9b" stroke-width="2" d="M354 298h96"/>
+      <path stroke="#fe6035" stroke-width="4" d="M386 256v52"/>
+      <path stroke="#281d17" stroke-width="3" d="M347 330h111m-111 8h111"/>
+      <path stroke="#96391b" stroke-width="3" d="M350 406h44m17 0h44"/>
+    </g>
+    <use href="#knob" transform="translate(370 373) scale(.81) rotate(23)"/>
+    <use href="#knob" transform="translate(433 373) scale(.81) rotate(-40)"/>
+    <path d="M168 445h47v16h-47zm262 0h46v16h-46z"/>
+    <g fill="#d74420">
+      <path d="m49 172 13-18 55 49Zm-17 65 3-18 72 11Zm28 60-8-17 57-19Zm379-128 25-47 12 8Zm25 11 43-30 5 14Z"/>
+    </g>
+  </g>
+  <use href="#maguey" transform="translate(121 470) rotate(-19) scale(.86)"/>
+  <use href="#maguey" transform="translate(528 459) rotate(13) scale(.73)"/>
+  <path d="m103 474 46-10 75 13Zm381-14 32-12 55 12Z"/>
+</svg>
