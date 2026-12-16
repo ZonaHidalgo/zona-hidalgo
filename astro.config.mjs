@@ -6,6 +6,19 @@ export default defineConfig({
   base: '/zona-hidalgo/',
   trailingSlash: 'always',
   output: 'static',
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'validar-clave-publica',
+        configResolved({ env }) {
+          const key = env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+          if (key && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
+            throw new Error('Se requiere una clave publicable de Supabase.');
+          }
+        },
+      },
+    ],
+  },
   build: { inlineStylesheets: 'never' },
 });

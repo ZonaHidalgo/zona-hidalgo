@@ -1,0 +1,32 @@
+---
+import {getImage} from 'astro:assets';
+import plaza from '../assets/portada.jpeg';
+const fondo = await getImage({src:plaza, width:1440, format:'webp'});
+import marca from '../../logo-radio.webp';
+import '../styles/panel.css';
+---
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://xqakbslqwrujbiezzvqm.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'" />
+    <title>Panel editorial | Zona Hidalgo Radio</title>
+    <link rel="icon" href={marca.src} />
+  </head>
+  <body>
+    <img id="marca" alt="Zona Hidalgo Radio" src={marca.src} hidden />
+    <main data-fondo={fondo.src}><p class="aviso">Abriendo el panel…</p><noscript>Activa JavaScript para administrar el sitio.</noscript></main>
+    <script>
+      import { acceso } from '../admin/acceso';
+      import { archivo } from '../admin/coberturas';
+      import { panel } from '../admin/panel';
+      const root = document.querySelector('main')!;
+      root.style.setProperty('--foto','url("'+root.dataset.fondo+'")');
+      if (self === top) acceso(root,async (db,email,salir)=>panel(root,archivo(db),email,salir))
+        .catch(()=>root.textContent='No pudimos iniciar el panel. Revisa el acceso al almacenamiento del navegador.');
+    </script>
+  </body>
+</html>
