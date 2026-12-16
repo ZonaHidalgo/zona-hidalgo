@@ -1,0 +1,146 @@
+/* Precarga compartida con Zona Hidalgo 2.0. Estilos aislados de la ilustración y la nieve. */
+#precarga {
+  position: fixed;
+}
+#precarga:not([hidden]) {
+  --diametro: min(61vw, 45svh, 340px);
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, #de8b241c, transparent 55%),
+    radial-gradient(ellipse, #16151b, #080911 65%, #050509);
+  color: #ffe2a2;
+  transition: opacity 280ms ease;
+}
+#precarga.saliendo {
+  opacity: 0;
+  pointer-events: none;
+}
+.disco-carga {
+  position: relative;
+  width: var(--diametro);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 80px #ffb33e0d;
+}
+.disco-carga::before,
+.surco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.disco-carga::before {
+  content: '';
+  inset: -35%;
+  background: repeating-radial-gradient(closest-side, #ffc75b26 0 1px, transparent 1px 6px);
+  mask-image: radial-gradient(closest-side, transparent 59%, #0007 68%, transparent);
+}
+.surco {
+  inset: -8%;
+  border: 1px solid #ffce7040;
+  outline: 1px solid #ffce701c;
+  outline-offset: 9px;
+}
+.surco::before,
+.surco::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #ffe99b;
+  box-shadow: 0 0 7px #ffbb43, 0 0 20px 3px #fd9a285c;
+}
+.surco::after {
+  left: 100%;
+}
+#precarga svg, #precarga img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+#precarga svg {
+  stroke-width: 2.7;
+  filter: drop-shadow(0 0 3px #ffae26aa) drop-shadow(0 0 12px #f596163d);
+}
+#precarga img {
+  visibility: hidden;
+}
+#precarga.con-logo img {
+  visibility: visible;
+}
+.leyenda {
+  position: absolute;
+  top: calc(50% + var(--diametro) * .73);
+  font: 550 clamp(12px, 1.5vw, 14px)/1.5 Archivo, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .26em;
+}
+.leyenda::before,
+.leyenda::after {
+  content: '';
+  display: inline-block;
+  width: min(12vw, 66px);
+  height: 1px;
+  vertical-align: middle;
+  margin-inline: 16px;
+  background: linear-gradient(to right, transparent, #e6ac55aa);
+}
+.leyenda::after {
+  transform: rotate(180deg);
+}
+#precarga i {
+  font-style: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .surco {
+    animation: carga-giro 18s linear infinite;
+  }
+  #precarga path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: carga-dibujar 4.8s ease-in-out var(--inicio) infinite;
+  }
+  #precarga svg {
+    animation: carga-contorno 4.8s ease infinite;
+  }
+  @starting-style {
+    #precarga:not([hidden]) { opacity: 0; }
+  }
+  #precarga img {
+    animation: carga-revelar 4.8s ease infinite;
+  }
+  #precarga i {
+    animation: carga-puntos 1.5s ease-in-out infinite;
+  }
+  #precarga i:nth-child(2) { animation-delay: .2s; }
+  #precarga i:nth-child(3) { animation-delay: .4s; }
+}
+@keyframes carga-giro {
+  to { transform: rotate(360deg); }
+}
+@keyframes carga-dibujar {
+  /* La última línea comienza a 1,25 s. Todas se apagan antes del ciclo siguiente. */
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  2% { opacity: 1; }
+  31%, 65% { stroke-dashoffset: 0; opacity: 1; }
+  73%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes carga-contorno {
+  0%, 96%, 100% { opacity: 0; }
+  8%, 82% { opacity: 1; }
+}
+@keyframes carga-revelar {
+  0%, 62%, 98%, 100% { opacity: 0; }
+  76%, 86% { opacity: 1; }
+}
+@keyframes carga-puntos {
+  0%, 100% { opacity: .35; }
+  48% { opacity: 1; }
+}
