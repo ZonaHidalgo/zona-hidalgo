@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  reporter: process.env.GITHUB_ACTIONS ? [['dot'], ['github']] : undefined,
   workers: 2,
   projects: [
     {
