@@ -548,7 +548,7 @@ details p {
   font-size: 1.12rem;
 }
 summary,
-.personas summary span {
+.personas .nombre {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -582,17 +582,44 @@ details p {
   font-size: clamp(1rem, 1.6vw, 1.4rem);
   line-height: 1.16;
 }
-.personas summary span {
+.personas .nombre {
   padding: 18px 0;
 }
 .personas summary svg {
   color: var(--tinta);
 }
-.personas img {
+.retrato {
+  display: block;
+}
+.retrato img:first-child {
   width: 100%;
   aspect-ratio: 4/5;
   object-fit: cover;
   object-position: 50% 30%;
+}
+/* El rótulo ocupa sólo la pared detrás de Argel. Conservamos su retrato original. */
+.con-rotulo {
+  position: relative;
+}
+.con-rotulo img:first-child {
+  object-position: right center;
+}
+.con-rotulo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #020b18 22%, #19324b 75%);
+  clip-path: polygon(0 0, 58% 0, 58% 43%, 61% 59%, 54% 62%, 43% 88%, 0 88%);
+  mask-image: linear-gradient(transparent 12%, black 24% 68%, transparent 81%);
+}
+.rotulo {
+  position: absolute;
+  top: 32%;
+  left: 11%;
+  width: 36%;
+  height: auto;
+  border-radius: 14%;
+  box-shadow: 0 0 15px #c7e0ff40;
 }
 #galeria {
   border-top: 1px solid var(--linea);
@@ -862,7 +889,7 @@ footer .bloque {
   .personas summary svg {
     width: 17px;
   }
-  .personas summary span {
+  .personas .nombre {
     gap: 3px;
   }
   .personas details p {

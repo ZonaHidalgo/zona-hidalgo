@@ -119,14 +119,19 @@ const descripcion =
           {equipo.map(({ data }) => (
             <details>
               <summary>
-                <Image
-                  src={data.foto}
-                  alt=""
-                  widths={[220, 380, 520]}
-                  sizes="(max-width: 767px) 44vw, 23vw"
-                  loading="lazy"
-                />
-                <span>
+                <span class:list={['retrato', { 'con-rotulo': data.rotulo }]}>
+                  <Image
+                    src={data.foto}
+                    alt=""
+                    widths={[220, 380, 520]}
+                    sizes="(max-width: 767px) 44vw, 300px"
+                    loading="lazy"
+                  />
+                  {data.rotulo && (
+                    <img class="rotulo" src={marca.src} width={marca.width} height={marca.height} alt="" />
+                  )}
+                </span>
+                <span class="nombre">
                   {data.nombre}
                   <Icono nombre="sumar" />
                 </span>

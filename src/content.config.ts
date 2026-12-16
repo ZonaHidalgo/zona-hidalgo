@@ -23,6 +23,7 @@ const equipo = defineCollection({
     z.object({
       nombre: z.string().min(1),
       foto: image(),
+      rotulo: z.boolean().optional(),
       bio: z.string().min(1),
     }),
 });

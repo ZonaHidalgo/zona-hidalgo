@@ -3,6 +3,7 @@
     "id": "argel",
     "nombre": "Argel Jovanny Zamora Lozano",
     "foto": "../assets/Argel.jpg",
+    "rotulo": true,
     "bio": "Director de Zona Hidalgo Radio. Su trayectoria reúne la programación, el teatro, la locución y el doblaje."
   },
   {

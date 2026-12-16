@@ -314,12 +314,12 @@ test('nieve en toda la ventana, luces alternas y vuelo con descanso', async ({ p
   }
 });
 
-test('la marca oficial aparece en la cabecera, la portada y el pie', async ({ page }) => {
+test('la marca oficial aparece en la cabecera, la portada, el equipo y el pie', async ({ page }) => {
   await page.goto('./');
   const icono = await page.locator('link[rel="icon"]').getAttribute('href');
   expect(icono).toMatch(/logo-radio.*webp$/);
-  const imagenes = page.locator('header .marca img, .caratula .sello, footer .marca img');
-  await expect(imagenes).toHaveCount(3);
+  const imagenes = page.locator('header .marca img, .caratula .sello, #equipo .rotulo, footer .marca img');
+  await expect(imagenes).toHaveCount(4);
   for (const imagen of await imagenes.all()) {
     await expect(imagen).toHaveAttribute('src', icono!);
     const caja = await imagen.boundingBox();
