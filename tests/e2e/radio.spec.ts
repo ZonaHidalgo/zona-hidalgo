@@ -182,7 +182,8 @@ for (const sinTouch of [false, true])
       // Sustituye el estado vacío en memoria sin incorporar fotografías a la colección.
       await page.route('**/zona-hidalgo/', async (route) => {
         const html = readFileSync('dist/index.html', 'utf8');
-        const src = html.match(/<link rel="icon" href="([^"]+)"/)![1];
+        // Imagen local de un píxel, independiente del formato y los atributos del favicon.
+        const src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
         const enlaces = ['Uno', 'Dos'].map(
           (alt) => '<a href="' + src + '" data-foto><img alt="' + alt + '" src="' + src + '"></a>',
         );
