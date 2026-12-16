@@ -238,3 +238,53 @@ for (const width of [390, 1440])
       .analyze();
     expect(navidad.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
   });
+
+test('nieve en toda la ventana, luces alternas y vuelo con descanso', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-23T17:00:00Z'));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('./');
+  await expect(page.locator('.bombilla').first()).toBeVisible();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    const medidas = await page.evaluate(async () => {
+      await new Promise<void>((listo) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => listo())),
+      );
+      const trineo = document.querySelector('.trineo')!;
+      const luna = document.querySelector('circle[fill="url(#luna)"]')!.getBoundingClientRect();
+      const vuelo = trineo
+        .getAnimations()
+        .find((a) => (a as CSSAnimation).animationName === 'vuelo')!;
+      vuelo.pause();
+      const posicion = (t: number) => {
+        vuelo.currentTime = t;
+        return trineo.getBoundingClientRect();
+      };
+      const inicio = posicion(0);
+      const delante = posicion(innerWidth < 760 ? 13000 : 15000);
+      const luces = Array.from(document.querySelectorAll('.bombilla'), (b) =>
+        Number(getComputedStyle(b).opacity),
+      );
+      const fuera = [20000, 22500, 24999].every((t) => posicion(t).left >= innerWidth);
+      const vuelta = posicion(26000);
+      return {
+        diferencia: Math.max(...luces) - Math.min(...luces),
+        inicio: inicio.right <= 0,
+        cruza:
+          delante.left < luna.x + luna.width / 2 &&
+          delante.right > luna.x + luna.width / 2 &&
+          delante.top < luna.bottom &&
+          delante.bottom > luna.top,
+        fuera,
+        vuelve: vuelta.left < 0 && vuelta.right > 0,
+      };
+    });
+    expect(medidas.diferencia).toBeGreaterThan(0.2);
+    expect(medidas).toMatchObject({ inicio: true, cruza: true, fuera: true, vuelve: true });
+    await page.locator('#contacto').scrollIntoViewIfNeeded();
+    await expect(page.locator('#nieve')).toHaveCSS('position', 'fixed');
+    expect(await page.locator('#nieve').boundingBox()).toEqual({ x: 0, y: 0, width, height: 844 });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  }
+});
