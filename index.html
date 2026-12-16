@@ -7,15 +7,20 @@
   <meta name="description" content="Estamos renovando el sitio de Zona Hidalgo Radio. Descubre nuestro canal de YouTube y escucha la radio en vivo desde Tepeapulco, Hidalgo.">
   <meta name="theme-color" content="#fdfaf3">
   <link rel="canonical" href="https://zonahidalgo.github.io/zona-hidalgo/">
-  <link rel="icon" href="logo.jpg">
+  <meta property="og:image" content="https://zonahidalgo.github.io/zona-hidalgo/logo.jpg">
+  <meta property="og:image:alt" content="Logotipo oficial de Zona Hidalgo Radio">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image" content="https://zonahidalgo.github.io/zona-hidalgo/logo.jpg">
+  <link rel="icon" href="logo-radio.webp">
   <link rel="preload" href="mantenimiento/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="mantenimiento/estilos.css">
   <link rel="stylesheet" href="mantenimiento/noche.css">
+  <link rel="stylesheet" href="mantenimiento/precarga.css">
   <script defer src="mantenimiento/temporadas.js"></script>
 </head>
 <body>
   <header>
-    <img class="marca" src="logo.jpg" width="1024" height="1024" alt="Zona Hidalgo Radio">
+    <img class="marca" src="logo-radio.webp" width="512" height="512" alt="Zona Hidalgo Radio">
     <div class="ubicacion">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
       Tepeapulco, Hidalgo
@@ -159,7 +164,7 @@
           <rect x="181" y="207" width="290" height="266" rx="13"/>
           <rect x="169" y="197" width="290" height="266" rx="13" fill="#df4725"/>
           <rect x="178" y="213" width="272" height="241" rx="7" fill="#fdfaf3" stroke-width="4"/>
-          <image href="logo.jpg" x="207" y="224" width="215" height="215"/>
+          <image href="logo-radio.webp" x="207" y="224" width="215" height="215"/>
           <rect x="169" y="190" width="291" height="34" rx="3" fill="url(#cebra)"/>
           <g transform="translate(170 187) rotate(-14)">
             <rect y="-34" width="290" height="34" rx="3" fill="url(#cebra)"/>
@@ -242,5 +247,118 @@
       zonahidalgo38@gmail.com
     </a>
   </footer>
+  <div id="precarga" hidden role="status" aria-atomic="true">
+    <div class="disco-carga" aria-hidden="true">
+      <div class="surco">
+      </div>
+      <svg viewBox="0 0 512 512" fill="none" stroke="url(#oro)" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="oro" gradientUnits="userSpaceOnUse" x1="130" y1="70" x2="365" y2="464">
+            <stop stop-color="#fff4ad"/>
+            <stop offset=".32" stop-color="#ffb734"/>
+            <stop offset=".63" stop-color="#fff7c2"/>
+            <stop offset="1" stop-color="#ffb332"/>
+          </linearGradient>
+        </defs>
+        <g style="--inicio:0ms">
+          <path d="M175 180Q166 188 161 182A106 106 0 1 1 351 182Q347 187 337 180A91 91 0 1 0 175 180Z" pathLength="1"/>
+          <path d="M252 60a4 4 0 0 1 8 0v30a4 4 0 0 1-8 0Z" pathLength="1"/>
+          <path d="M232 71a4 4 0 0 1 8 0v20a4 4 0 0 1-8 0Z" pathLength="1"/>
+          <path d="M272 71a4 4 0 0 1 8 0v20a4 4 0 0 1-8 0Z" pathLength="1"/>
+          <path d="M214 83a3.5 3.5 0 0 1 7 0v13a3.5 3.5 0 0 1-7 0Z" pathLength="1"/>
+          <path d="M291 83a3.5 3.5 0 0 1 7 0v13a3.5 3.5 0 0 1-7 0Z" pathLength="1"/>
+        </g>
+        <g style="--inicio:250ms">
+          <path d="M222 125C235 96 276 96 289 125H266a3.5 3.5 0 0 0 0 7H291v8H266a3 3 0 0 0 0 6H291v9H266a3.5 3.5 0 0 0 0 7H291v6H300v-3a4.5 4.5 0 0 1 9 0v11C309 202 289 225 263 228v10h17q6 0 6 9H226q0-9 6-9h17v-10C222 225 202 202 202 176v-11a5 5 0 0 1 10 0v3h8v-6h26a3.5 3.5 0 0 0 0-7H220v-9h26a3 3 0 0 0 0-6H220v-8h26a3.5 3.5 0 0 0 0-7Z" pathLength="1"/>
+          <path d="M212 176H220C220 224 291 224 291 176H300C298 234 213 234 212 176Z" pathLength="1"/>
+        </g>
+        <g style="--inicio:500ms">
+          <path d="M114 260H168V273L136 317H169V332H112V319L145 275H114Z" pathLength="1"/>
+          <path d="M210 259C259 259 259 333 210 333S162 259 210 259ZM210 274C188 274 188 318 210 318S233 274 210 274Z" pathLength="1"/>
+          <path d="M256 332V260H275L302 301V260H320V332H301L275 292V332Z" pathLength="1"/>
+          <path d="M328 332L351 260H373L397 332H378L374 319H351L347 332ZM355 304H369L362 280Z" pathLength="1"/>
+        </g>
+        <g style="--inicio:750ms">
+          <path d="M56 345H72V370H95V345H111V410H95V384H72V410H56Z" pathLength="1"/>
+          <path d="M123 345H139V410H123Z" pathLength="1"/>
+          <path d="M150 345H178C218 345 218 410 178 410H150ZM167 359H176C196 359 196 396 176 396H167Z" pathLength="1"/>
+          <path d="M210 410L231 345H251L272 410H255L252 398H230L226 410ZM235 385H247L241 363Z" pathLength="1"/>
+          <path d="M280 345H296V396H321V410H280Z" pathLength="1"/>
+          <path d="M382 358L370 365C365 353 341 353 341 377S367 402 368 387H355V375H384V383C384 402 373 411 357 411C314 411 313 344 357 344Q374 344 382 358Z" pathLength="1"/>
+          <path d="M423 344C466 344 466 411 423 411S380 344 423 344ZM423 358C403 358 403 397 423 397S443 358 423 358Z" pathLength="1"/>
+        </g>
+        <g style="--inicio:1000ms">
+          <path d="M115 433L175 429V437L115 435ZM337 429L397 432V435L337 437Z" pathLength="1"/>
+          <path d="M190 445V421H201C212 421 213 433 206 436L211 445H204L199 437H196V445ZM196 426V433H201C206 433 206 426 201 426Z" pathLength="1"/>
+          <path d="M218 445L227 421H233L242 445H237L235 440H225L223 445ZM227 435H233L230 427Z" pathLength="1"/>
+          <path d="M251 421H261C277 421 277 445 261 445H251ZM256 426V440H261C270 440 270 426 261 426Z" pathLength="1"/>
+          <path d="M282 421H287V445H282Z" pathLength="1"/>
+          <path d="M309 421a12.5 12.5 0 1 0 .1 0ZM309 426a7.5 7.5 0 1 0 .1 0Z" pathLength="1"/>
+        </g>
+        <g style="--inicio:1250ms">
+          <path d="M256 453L274 471L285 462H275a2.5 2.5 0 0 1 0-5H360a2.5 2.5 0 0 1 0 5H316C325 463 322 483 334 477C318 472 338 460 340 474C341 485 327 486 320 482C313 504 283 490 296 474C301 468 313 471 309 479Q305 481 303 477C296 481 305 492 313 483C325 466 298 451 280 475L285 481Q286 488 279 485L274 480L256 498L238 480L233 485Q226 488 227 481L232 475C214 451 187 466 199 483C207 492 216 481 209 477Q207 481 203 479C199 471 211 468 216 474C229 490 199 504 192 482C185 486 171 485 172 474C174 460 194 472 178 477C190 483 187 463 196 462H152a2.5 2.5 0 0 1 0-5H237a2.5 2.5 0 0 1 0 5H227L238 471ZM256 462L269 475L256 488L243 475Z" pathLength="1"/>
+        </g>
+      </svg>
+      <img src="logo-radio.webp" width="512" height="512" alt="">
+    </div>
+    <div class="leyenda">Cargando<span aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></div>
+  </div>
+  <script>
+  (() => {
+    const panel = document.getElementById('precarga');
+    const logo = panel.querySelector('img');
+    // La cabecera, la claqueta y el panel comparten una única imagen.
+    // Archivo ya se precarga en el encabezado para componer el texto principal.
+    const tipografia = '550 14px Archivo';
+    let fuentePendiente = document.fonts && !document.fonts.check(tipografia);
+    const listo = () => logo.complete && !fuentePendiente;
+    if (listo() || location.hash || document.activeElement !== document.body ||
+        getComputedStyle(panel).position !== 'fixed') {
+      panel.remove();
+      return;
+    }
+
+    const eventos = new AbortController();
+    const opciones = { signal: eventos.signal, once: true };
+    const mostrar = setTimeout(() => {
+      if (listo()) return cerrar();
+      if (logo.naturalWidth) panel.classList.add('con-logo');
+      panel.hidden = false;
+    }, 180);
+    const limite = setTimeout(cerrar, 8000);
+
+    function cerrar() {
+      clearTimeout(mostrar);
+      clearTimeout(limite);
+      eventos.abort();
+      if (panel.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        panel.remove();
+        return;
+      }
+      panel.classList.add('saliendo');
+      setTimeout(() => panel.remove(), 300);
+    }
+
+    for (const tipo of ['focusin', 'keydown', 'pointerdown', 'wheel', 'hashchange', 'pagehide']) {
+      window.addEventListener(tipo, cerrar, opciones);
+    }
+    function comprobar() {
+      if (eventos.signal.aborted) return;
+      if (logo.naturalWidth) panel.classList.add('con-logo');
+      if (listo()) cerrar();
+    }
+    if (!logo.complete) {
+      logo.addEventListener('load', comprobar, opciones);
+      logo.addEventListener('error', comprobar, opciones);
+    }
+    if (fuentePendiente) {
+      const terminar = () => {
+        fuentePendiente = false;
+        comprobar();
+      };
+      document.fonts.load(tipografia).then(terminar, terminar);
+    }
+  })();
+  </script>
 </body>
 </html>
