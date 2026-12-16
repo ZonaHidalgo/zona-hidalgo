@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "test:seguridad": "bash tests/seguridad/local.sh",
     "test:panel": "ZH_UI=1 bash tests/seguridad/local.sh",
+    "test:actualizacion": "ZH_REVISION=1 ZH_UI=1 bash tests/seguridad/local.sh",
     "demo": "node scripts/demo.mjs",
     "test:demo": "npm run demo && node tests/demo/verificar.mjs"
   },

@@ -100,6 +100,26 @@ try {
     page.once('dialog', (d) => d.accept());
     await btn('Eliminar').click();
     await page.getByText('Cobertura eliminada.').waitFor();
+    for (const [menu, nuevo] of [
+      ['Agenda', 'Nuevo evento'],
+      ['Videos', 'Añadir video'],
+    ]) {
+      if (width < 400) await btn('Menú').click();
+      await btn(menu).click();
+      await btn(nuevo).click();
+      await check(menu);
+      await input('titulo').fill('Prueba local ' + menu);
+      if (menu === 'Agenda') {
+        await input('inicio').fill('2099-12-01T18:15');
+        await input('lugar').fill('Hidalgo');
+      } else await input('video').fill('https://youtu.be/abcdefghijk');
+      await btn('Publicar').click();
+      await page.getByText('Cambios publicados.').waitFor();
+      await btn('Editar').click();
+      page.once('dialog', (d) => d.accept());
+      await btn('Eliminar').click();
+      await page.getByText('Elemento eliminado.').waitFor();
+    }
     assert.deepEqual(errores, []);
     await page.close();
   }
