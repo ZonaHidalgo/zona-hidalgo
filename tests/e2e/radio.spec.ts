@@ -35,7 +35,12 @@ test('sitio estático, enlaces y contenido de producción', async ({ page, baseU
   await page.goto('./');
   const html = await page.content();
   expect(html).not.toMatch(/Salvador|forja del metal|en concierto con|programa3\.jpg|ECN\.jpg/i);
-  await expect(page.locator('#equipo details')).toHaveCount(4);
+  await expect(page.locator('#equipo summary')).toHaveText([
+    'Argel Jovanny Zamora Lozano',
+    'Jonatan Espinoza Fernández',
+  ]);
+  await expect(page.locator('#equipo')).not.toContainText(/Mariana|Norma|Medrano/i);
+  await expect(page.locator('#cotorreando-y-anime')).toContainText('Argel, Mariana y Darmer');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('.acciones a').first()).toHaveAttribute(
     'href',
