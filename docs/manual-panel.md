@@ -29,8 +29,18 @@ El icono de compartir aparece en las publicadas. Copia el enlace y pruébalo en 
 
 Para borrar una ficha, ábrela con el lápiz y selecciona **Eliminar**. Se borran también sus fotos. Si tienes dudas, pásala a borrador. Para salir usa **Cerrar sesión** en el menú lateral o en **Menú** desde el teléfono.
 
+## Agenda y videos destacados
+
+1. En **Agenda**, pulsa **Nuevo evento**. Completa el título, la fecha, la hora de Ciudad de México y la ubicación. Puedes guardar un borrador o publicar. La agenda pública deja de incluir el evento al consultar la página después del minuto de inicio. El panel conserva la ficha hasta que decidas eliminarla.
+2. En **Videos**, pulsa **Añadir video**. Escribe un título y pega el enlace HTTPS de un video concreto de YouTube. Verifica antes que el video pueda verlo el público. El panel valida el enlace sin consultar YouTube.
+3. Usa **Editar** para corregir una ficha, retirarla o eliminarla. Hay espacio para 60 eventos y tres videos destacados en total, incluidos borradores. Estos son límites editoriales. El canal oficial permanece accesible aunque no haya videos destacados.
+
+## Qué significa el indicador de espacio
+
+La demo muestra una estimación. En el panel conectado se miden los archivos del espacio de fotografías de coberturas. La cifra excluye el resto del proyecto, las visitas y las descargas. Al recibir un aviso, pide al responsable técnico revisar el consumo antes de añadir más material. No es necesario contratar servicios.
+
 ## Si algo falla
 
 - Si falla una carga, comprueba tu conexión. Antes de repetir un guardado abre la lista y verifica si se completó. Copia el texto antes de recargar. Si otra persona editó la misma ficha, revisa su versión y aplica de nuevo tus cambios.
 - Si el archivo llega a 300 fichas, revisa el espacio con el responsable antes de continuar. No elimines material sin copia.
-- En esta entrega, programas, equipo, canal de video y contacto están disponibles para consulta. Agenda y patrocinadores quedan para una entrega posterior.
+- Programas, equipo y contacto están disponibles para consulta. La edición de estos apartados y la gestión de patrocinadores siguen pendientes.

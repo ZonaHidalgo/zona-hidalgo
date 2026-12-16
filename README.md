@@ -1,6 +1,6 @@
 # Zona Hidalgo Radio 2.0
 
-Sitio de Zona Hidalgo Radio, plataforma de contenido digital y radio independiente de Tepeapulco, Hidalgo. El canal de YouTube es el destino principal. La cabecera conserva el acceso a la radio durante el recorrido. Astro genera HTML estático para GitHub Pages con la base `/zona-hidalgo/`. El navegador resuelve las interacciones, el calendario y la decoración. La portada esencial funciona sin base de datos. El panel y las coberturas dinámicas requieren Supabase Free y su configuración explícita. Consulta la [guía técnica](docs/fase-2.md) y el [manual del propietario](docs/manual-panel.md).
+Sitio de Zona Hidalgo Radio, plataforma de contenido digital y radio independiente de Tepeapulco, Hidalgo. El canal de YouTube es el destino principal. La cabecera conserva el acceso a la radio durante el recorrido. Astro genera HTML estático para GitHub Pages con la base `/zona-hidalgo/`. El navegador resuelve las interacciones, el calendario y la decoración. La portada esencial funciona sin base de datos. El panel y las coberturas dinámicas requieren Supabase Free y su configuración explícita. Consulta la [guía técnica](docs/fase-3.md) y el [manual del propietario](docs/manual-panel.md).
 
 ## Desarrollo
 

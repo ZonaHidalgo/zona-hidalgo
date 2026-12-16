@@ -1,5 +1,7 @@
 # Fase 2 · Primera entrega de administración
 
+> Registro histórico. La fase 3 sustituye las imágenes en PostgreSQL por Storage privado. Para pruebas, seguridad y activación consultar la [guía vigente](fase-3.md).
+
 ## Alcance y límites
 
 Astro genera la portada estática y `/zona-hidalgo/admin/`. El panel es un cliente TypeScript. Supabase Auth gestiona contraseñas y PostgREST aplica permisos de PostgreSQL. La configuración apunta solo a `xqakbslqwrujbiezzvqm`. Sin clave pública la portada conserva sus contenidos y el panel queda inactivo. La demo se genera por separado y nunca se incluye en `dist/`.
