@@ -5,18 +5,25 @@
     { clase: 'navidad', inicio: '12-01', fin: '01-06', nombre: 'Efectos navideños', montar: navidad },
   ];
   const fecha = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Mexico_City', month: '2-digit', day: '2-digit',
+    timeZone: 'America/Mexico_City',
+    month: '2-digit',
+    day: '2-digit',
   });
   const clave = 'zona-hidalgo:temporadas';
   const raiz = document.documentElement;
   const boton = document.createElement('button');
   boton.id = 'temporada';
   boton.hidden = true;
-  boton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"><path id="copo" d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/><use href="#copo" transform="rotate(60 12 12)"/><use href="#copo" transform="rotate(-60 12 12)"/></svg>';
+  boton.innerHTML =
+    '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"><path id="copo" d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3"/><use href="#copo" transform="rotate(60 12 12)"/><use href="#copo" transform="rotate(-60 12 12)"/></svg>';
   document.querySelector('header').append(boton);
   let activa, desmontar;
   let habilitada = true;
-  try { habilitada = localStorage.getItem(clave) !== 'off'; } catch { /* Navegación privada. */ }
+  try {
+    habilitada = localStorage.getItem(clave) !== 'off';
+  } catch {
+    /* Navegación privada. */
+  }
 
   function aplicar() {
     desmontar?.();
@@ -38,10 +45,11 @@
   }
   function calendario() {
     raiz.classList.toggle('en-pausa', document.hidden);
-    const partes = Object.fromEntries(fecha.formatToParts(new Date()).map(p => [p.type, p.value]));
+    const partes = Object.fromEntries(fecha.formatToParts(new Date()).map((p) => [p.type, p.value]));
     const dia = partes.month + '-' + partes.day;
     const actual = fiestas.find(({ inicio, fin }) =>
-      inicio <= fin ? inicio <= dia && dia <= fin : dia >= inicio || dia <= fin);
+      inicio <= fin ? inicio <= dia && dia <= fin : dia >= inicio || dia <= fin,
+    );
     if (actual !== activa) {
       activa = actual;
       aplicar();
@@ -49,7 +57,11 @@
   }
   boton.addEventListener('click', () => {
     habilitada = !habilitada;
-    try { localStorage.setItem(clave, habilitada ? 'on' : 'off'); } catch { /* Preferencia en memoria. */ }
+    try {
+      localStorage.setItem(clave, habilitada ? 'on' : 'off');
+    } catch {
+      /* Preferencia en memoria. */
+    }
     aplicar();
   });
 
@@ -65,7 +77,8 @@
     }
     const cielo = document.createElement('div');
     cielo.setAttribute('aria-hidden', 'true');
-    cielo.innerHTML = '<div class="cielo"></div><canvas id="nieve"></canvas><svg class="guirnalda" xmlns="http://www.w3.org/2000/svg"></svg>';
+    cielo.innerHTML =
+      '<div class="cielo"></div><canvas id="nieve"></canvas><svg class="guirnalda" xmlns="http://www.w3.org/2000/svg"></svg>';
     document.body.append(cielo);
     const ilustracion = document.createElement('div');
     ilustracion.setAttribute('aria-hidden', 'true');
@@ -100,7 +113,8 @@
           <circle cx="140" cy="-39" r="2" fill="#ff6642"/>
         </g>
       </svg>`;
-    if (!envolver) ilustracion.innerHTML += `
+    if (!envolver)
+      ilustracion.innerHTML += `
       <svg class="acumulacion" viewBox="-3 0 668 550" fill="#eaf7ff">
         <g fill="#effaff" stroke="#c0def6" stroke-width="2">
           <path transform="rotate(-18 158 164)" d="M155 162q0-11 17-10 8-9 29-3 20-5 33 3 23-2 38 8-8 6-34 4-17 7-24 1-16-6-37 1-24 4-22-4Z"/>
@@ -112,7 +126,7 @@
         </g>
       </svg>`;
     estudio.append(ilustracion);
-    const apagar = nieve(cielo.querySelector('canvas'), cielo.querySelector('.guirnalda'));
+    const apagar = animar(cielo.querySelector('canvas'), cielo.querySelector('.guirnalda'), raiz);
     return () => {
       apagar();
       cielo.remove();
@@ -121,81 +135,175 @@
     };
   }
 
-  function nieve(canvas, luces) {
+  function animar(canvas, serie, zona) {
     const ctx = canvas.getContext('2d');
     const reducir = matchMedia('(prefers-reduced-motion: reduce)');
     const eventos = new AbortController();
     const opciones = { signal: eventos.signal, passive: true };
-    let ancho, alto, copos, cuadro, previo = 0;
-    let x = -500, y = -500, contacto = -Infinity;
-
+    const trineo = zona.querySelector('.trineo');
+    const cielo = trineo.ownerSVGElement;
+    let ancho = 0,
+      alto = 0,
+      cuadro = 0,
+      previo = 0,
+      segundos = 0;
+    let x = 0,
+      y = 0,
+      contacto = -Infinity;
+    let copos = [];
+    // Recortes pequeños reutilizables. El borde frío mantiene el contraste sobre fondos claros.
+    function textura(plano) {
+      const imagen = document.createElement('canvas');
+      imagen.width = imagen.height = 32;
+      const c = imagen.getContext('2d');
+      const g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, '#fff');
+      g.addColorStop(plano === 2 ? 0.36 : 0.52, '#fffefa');
+      g.addColorStop(0.68, plano === 2 ? '#e3f6ff99' : '#f3fbffda');
+      g.addColorStop(0.78, '#8db7dc66');
+      g.addColorStop(1, '#6992b000');
+      c.fillStyle = g;
+      c.fillRect(0, 0, 32, 32);
+      return imagen;
+    }
+    const texturas = ctx ? [0, 1, 2].map(textura) : [];
     function dibujar(t) {
+      if (!ctx || document.hidden) return;
       if (!reducir.matches) cuadro = requestAnimationFrame(dibujar);
-      if (previo && t - previo < 31) return;
-      const dt = previo ? Math.min(0.06, (t - previo) / 1000) : 0;
+      if (previo && t - previo < 30) return;
+      const dt = previo ? Math.min(0.1, (t - previo) / 1000) : 0;
       previo = t;
+      segundos += dt;
+      const viento = 8 + 12 * Math.sin(segundos * 0.57);
+      const impulso = Math.max(0, 1 - (t - contacto) / 650);
       ctx.clearRect(0, 0, ancho, alto);
-      ctx.fillStyle = '#fff9e8';
       for (const p of copos) {
-        const dx = p.x - x, dy = p.y - y;
-        const distancia = Math.max(1, Math.hypot(dx, dy));
-        const empuje = t - contacto < 460 ? Math.max(0, 145 - distancia) / distancia : 0;
-        p.x += dt * (12 * Math.sin(t / 1500 + p.fase) + 3 * dx * empuje);
-        p.y += dt * (12 + p.r * 16 + 3 * dy * empuje);
-        if (p.y > alto + 5) p.y = -5;
-        if (p.x > ancho + 8) p.x = -7;
-        if (p.x < -8) p.x = ancho + 7;
-        ctx.globalAlpha = .18 + p.r * .18;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        const deriva = Math.sin(segundos * 0.95 + p.fase);
+        p.x += dt * (viento + 12 * deriva) * (0.65 + 0.35 * p.plano);
+        p.y += dt * (p.velocidad + 3 * deriva);
+        if (impulso > 0) {
+          const dx = p.x - x,
+            dy = p.y - y;
+          const d = Math.max(1, Math.hypot(dx, dy));
+          const fuerza = (impulso * dt * 4 * Math.max(0, 130 - d)) / d;
+          p.x += dx * fuerza;
+          p.y += dy * fuerza;
+        }
+        if (p.y < -8) p.y = -8;
+        if (p.y > alto + 8) {
+          p.y -= alto + 16;
+          p.x = Math.random() * ancho;
+        }
+        if (p.x > ancho + 8) p.x -= ancho + 16;
+        if (p.x < -8) p.x += ancho + 16;
+        const r = p.radio;
+        ctx.globalAlpha = p.opacidad;
+        ctx.drawImage(texturas[p.plano], p.x - r, p.y - r, 2 * r, 2 * r);
       }
     }
     function iniciar() {
       cancelAnimationFrame(cuadro);
+      zona.classList.toggle('en-pausa', document.hidden);
       previo = 0;
-      if (!document.hidden && ctx) dibujar(0);
+      dibujar(performance.now());
     }
-    function ajustar() {
-      ancho = canvas.clientWidth;
-      alto = canvas.clientHeight;
-      const escala = Math.min(devicePixelRatio, ancho < 760 ? 1.5 : 1.25);
-      canvas.width = ancho * escala;
-      canvas.height = alto * escala;
-      ctx?.scale(escala, escala);
-      copos = Array.from({ length: ancho < 760 ? 54 : 146 }, () => ({
-        x: Math.random() * ancho, y: Math.random() * alto,
-        r: .6 + Math.random() ** 2 * 2.5, fase: Math.random() * 6.28,
-      }));
+    function guirnalda() {
       const n = Math.max(2, Math.round(ancho / 260)) * 6;
-      const punto = i => [i * ancho / n, 2 + 15 * Math.sin(i % 6 * Math.PI / 6)];
+      const punto = (i) => [(i * ancho) / n, 2 + 15 * Math.sin(((i % 6) * Math.PI) / 6)];
       const cable = Array.from({ length: n * 4 + 1 }, (_, i) => punto(i / 4).join(',')).join(' ');
-      luces.innerHTML = '<polyline fill="none" stroke="#936438" stroke-width="1.6" points="' + cable + '"/>';
+      const tonos = ['#ff8065', '#ffcf72', '#fee8aa', '#73e4cd', '#ffbc56'];
+      let dibujo = '<defs>';
+      tonos.forEach((tono, i) => {
+        dibujo += `<radialGradient id="luz-${i}"><stop stop-color="${tono}" stop-opacity=".74"/>
+        <stop offset=".4" stop-color="${tono}" stop-opacity=".28"/>
+        <stop offset="1" stop-color="${tono}" stop-opacity="0"/></radialGradient>`;
+      });
+      dibujo += `</defs><polyline fill="none" stroke="#936438" stroke-width="1.6" points="${cable}"/>`;
       for (let i = 1; i < n; i++) {
         const [cx, cy] = punto(i);
-        const tono = ['#ff8065', '#ffcf72', '#fee8aa', '#73e4cd', '#ffbc56'][i % 5];
-        luces.insertAdjacentHTML('beforeend', `<g transform="translate(${cx} ${cy}) rotate(${10 * Math.cos(i)})">
-          <rect x="-2" width="4" height="6" fill="#b38d54"/>
-          <g class="bombilla" style="animation-delay:-${(i * 1.7) % 7}s">
-            <ellipse cy="10" rx="3.7" ry="5.6" fill="${tono}" style="filter:drop-shadow(0 0 6px ${tono})"/>
-            <ellipse cy="10" rx="1.6" ry="3.2" fill="#fff9de"/>
-          </g></g>`);
+        const color = i % tonos.length;
+        // Dos circuitos intercalados y una onda de encendido a lo largo del cable.
+        const fase = (i % 2) * 2.4 + (i % 12) * 0.18;
+        dibujo += `<g transform="translate(${cx} ${cy}) rotate(${10 * Math.cos(i)})">
+        <rect x="-2" width="4" height="6" fill="#b38d54"/>
+        <ellipse cy="10" rx="3.8" ry="5.8" fill="${tonos[color]}" opacity=".25"/>
+        <g class="bombilla" style="animation-delay:-${fase}s">
+          <circle cy="10" r="21" fill="url(#luz-${color})"/>
+          <ellipse cy="10" rx="3.7" ry="5.6" fill="${tonos[color]}"/>
+          <ellipse cy="10" rx="1.7" ry="3.4" fill="#fff9de"/>
+        </g></g>`;
       }
+      serie.innerHTML = dibujo;
+    }
+    function ruta() {
+      // Convierte los bordes de la ventana a las coordenadas del dibujo.
+      const matriz = cielo.getScreenCTM();
+      if (!matriz?.a) return;
+      const inicio = -matriz.e / matriz.a - 155;
+      const final = (ancho - matriz.e) / matriz.a + 122;
+      const texto = zona.querySelector('.mensaje');
+      const limite = texto.getBoundingClientRect();
+      const arriba =
+        limite.right < matriz.e + 40 ? Math.min(40, (limite.top - matriz.f) / matriz.a - 34) : 40;
+      trineo.style.setProperty('--inicio', inicio + 'px');
+      trineo.style.setProperty('--medio', (inicio + final) / 2 + 'px');
+      trineo.style.setProperty('--cruce', (inicio + 3 * final) / 4 + 'px');
+      trineo.style.setProperty('--fin', final + 'px');
+      trineo.style.setProperty('--altura', arriba + 'px');
+    }
+    function ajustar() {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      if (!w || !h) return;
+      if (ancho !== w) {
+        ancho = w;
+        guirnalda();
+      }
+      alto = h;
+      ruta();
+      const movil = ancho < 760;
+      const escala = Math.min(devicePixelRatio, movil ? 1.5 : 1.25);
+      canvas.width = Math.round(ancho * escala);
+      canvas.height = Math.round(alto * escala);
+      ctx?.scale(escala, escala);
+      const cantidad = Math.min(
+        movil ? 160 : 460,
+        Math.max(90, Math.round((ancho * alto) / (movil ? 2700 : 3400))),
+      );
+      copos = Array.from({ length: cantidad }, (_, i) => {
+        const plano = i % 10 < 4 ? 0 : i % 10 < 8 ? 1 : 2;
+        return {
+          x: Math.random() * ancho,
+          y: Math.random() * alto,
+          plano,
+          fase: Math.random() * Math.PI * 2,
+          radio: (1.45 + plano * 1.45 + Math.random() * 1.2) * (movil ? 0.83 : 1),
+          velocidad: 26 + plano * 24 + Math.random() * 26,
+          opacidad: 0.44 + plano * 0.14 + Math.random() * 0.23,
+        };
+      });
       iniciar();
     }
     function mover(e) {
+      if (reducir.matches) return;
       x = e.clientX;
       y = e.clientY;
       contacto = performance.now();
     }
-    for (const tipo of ['pointermove', 'pointerdown']) window.addEventListener(tipo, mover, opciones);
+    window.addEventListener('pointermove', mover, opciones);
+    window.addEventListener('pointerdown', mover, opciones);
     window.addEventListener('resize', ajustar, opciones);
     document.addEventListener('visibilitychange', iniciar, opciones);
     reducir.addEventListener('change', iniciar, opciones);
+    const observador = new ResizeObserver(ruta);
+    observador.observe(cielo);
+    observador.observe(zona);
     ajustar();
     return () => {
       eventos.abort();
+      observador.disconnect();
       cancelAnimationFrame(cuadro);
+      ctx?.clearRect(0, 0, ancho, alto);
     };
   }
   calendario();

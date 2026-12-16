@@ -11,6 +11,7 @@
 #temporada svg { display: block; margin: auto; }
 #temporada:focus-visible, .navidad a:focus-visible { outline: 3px solid #e88b35; outline-offset: 3px; }
 .navidad {
+  overflow-x: clip;
   --papel: #091631;
   --tinta: #fff8e8;
   --linea: #63718c;
@@ -49,7 +50,7 @@
   height: 100%;
 }
 #nieve, .cielo, .guirnalda { position: fixed; }
-#nieve { z-index: 1; mask-image: linear-gradient(90deg, #000 0%, #0005 15% 44%, #000 60%); }
+#nieve { z-index: 1; opacity: .91; }
 .cielo {
   background-image: radial-gradient(1px 1px at 12px 44px, #fff5ddce, transparent),
     radial-gradient(1.5px 1.5px at 94px 36px, #fff9, transparent),
@@ -57,30 +58,49 @@
   background-size: 103px 83px, 157px 167px, 277px 199px;
   z-index: -1;
 }
-.guirnalda { z-index: 3; height: 38px; position: absolute; }
+
 .noche, .acumulacion {
   stroke: none;
   fill: #fff9db;
   overflow: visible;
 }
 .noche { z-index: -1; }
-.trineo { transform: translate(410px, 38px); filter: drop-shadow(0 0 3px #ffcb7766); }
+.guirnalda {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 42px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+.trineo {
+  transform: translate(410px, 38px);
+  filter: drop-shadow(0 0 1px #ffe3ad) drop-shadow(0 0 5px #ffcb7766);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .trineo { animation: vuelo 44s linear infinite; }
-  .bombilla { animation: brillo 3.5s ease-in-out infinite alternate; }
+  .trineo { animation: vuelo 25s linear infinite, planeo 4s ease-in-out infinite; }
+  .bombilla { animation: brillo 4.8s ease-in-out infinite; }
 }
-@keyframes brillo { from { opacity: .46; } to { opacity: 1; } }
+.en-pausa .trineo, .en-pausa .bombilla { animation-play-state: paused; }
+@keyframes brillo {
+  0%, 100% { opacity: .23; }
+  46%, 54% { opacity: 1; }
+}
+/* 20 segundos de vuelo y 5 segundos completos fuera de la ventana. */
 @keyframes vuelo {
-  0% { transform: translate(22px, 70px); opacity: 0; }
-  2% { opacity: 1; }
-  9% { transform: translate(246px, 25px) rotate(-6deg); }
-  15% { transform: translate(465px, 35px) rotate(3deg); }
-  19% { opacity: 1; }
-  22%, 100% { transform: translate(661px, 7px) rotate(-6deg); opacity: 0; }
+  0% { transform: translate(var(--inicio), var(--altura)); }
+  40% { transform: translate(var(--medio), var(--altura)); }
+  60% { transform: translate(var(--cruce), 42px); }
+  80%, 100% { transform: translate(var(--fin), 44px); }
 }
-.en-pausa .trineo, .en-pausa .bombilla, .en-pausa .onda i { animation-play-state: paused; }
+@keyframes planeo {
+  0%, 100% { translate: 0 -5px; }
+  50% { translate: 0 5px; }
+}
+.en-pausa .onda i { animation-play-state: paused; }
 @media (max-width: 760px) {
-  #nieve { mask-image: linear-gradient(#000, #0005 18% 48%, #000 64%); }
   .navidad main { padding-top: 22px; }
   header:has(#temporada:not([hidden])) { gap: 4px; }
   header:has(#temporada:not([hidden])) .marca { width: clamp(48px, 15vw, 68px); }
