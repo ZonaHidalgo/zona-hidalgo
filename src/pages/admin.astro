@@ -1,7 +1,7 @@
 ---
-import {getImage} from 'astro:assets';
+import { getImage } from 'astro:assets';
 import plaza from '../assets/portada.jpeg';
-const fondo = await getImage({src:plaza, width:1440, format:'webp'});
+const fondo = await getImage({ src: plaza, width: 1440, format: 'webp' });
 import marca from '../../logo-radio.webp';
 import '../styles/panel.css';
 ---
@@ -22,10 +22,11 @@ import '../styles/panel.css';
     <script>
       import { acceso } from '../admin/acceso';
       import { archivo } from '../admin/coberturas';
+      import { conectarCartelera } from '../admin/cartelera';
       import { panel } from '../admin/panel';
       const root = document.querySelector('main')!;
       root.style.setProperty('--foto','url("'+root.dataset.fondo+'")');
-      if (self === top) acceso(root,async (db,email,salir)=>panel(root,archivo(db),email,salir))
+      if (self === top) acceso(root,async (db,email,salir)=>panel(root,archivo(db),email,salir,conectarCartelera(db)))
         .catch(()=>root.textContent='No pudimos iniciar el panel. Revisa el acceso al almacenamiento del navegador.');
     </script>
   </body>

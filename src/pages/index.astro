@@ -111,7 +111,19 @@ const descripcion =
           </a>
         </div>
       </section>
+      <section class="ancho bloque" id="destacados" hidden>
+        <h2 class="titulo">Videos destacados</h2>
+        <div class="coberturas"></div>
+      </section>
       <Programacion />
+      <section class="ancho bloque" id="agenda" hidden>
+        <h2 class="titulo">Próximos eventos</h2>
+        <div class="coberturas"></div>
+      </section>
+      <script>
+        const clave = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        if (clave) import('../scripts/cartelera').then(({cargarCartelera})=>cargarCartelera(clave));
+      </script>
       <Nosotros />
       <span id="staff" aria-hidden="true"></span>
       <section class="ancho bloque" id="equipo">

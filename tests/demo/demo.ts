@@ -1,3 +1,5 @@
+import type { Entrada } from '../../src/admin/tipos';
+import type { Cartelera } from '../../src/admin/cartelera';
 import { portada } from '../../src/admin/acceso';
 import { panel } from '../../src/admin/panel';
 import { vista } from '../../src/admin/editor';
@@ -96,11 +98,47 @@ const db: Archivo = {
     guardarLocal(datos().filter((r) => r.id !== original.id));
   },
 };
+const notasKey = key + '-notas';
+let notas: Entrada[] = temporal ? [] : JSON.parse(localStorage.getItem(notasKey) ?? '[]');
+function actualizar(filas: Entrada[]) {
+  if (!temporal) localStorage.setItem(notasKey, JSON.stringify(filas));
+  notas = filas;
+}
+const cartelera: Cartelera = {
+  async listar(tipo) {
+    return notas
+      .filter((n) => n.tipo === tipo)
+      .sort((a, b) => (a.inicio ?? '').localeCompare(b.inicio ?? ''));
+  },
+  async guardar(n, prev) {
+    const resto = notas.filter((r) => r.id !== prev?.id);
+    if (
+      resto.some((r) =>
+        n.video
+          ? r.video === n.video
+          : r.titulo === n.titulo && n.inicio === r.inicio && r.lugar === n.lugar,
+      )
+    )
+      throw Error();
+    actualizar([
+      ...resto,
+      {
+        ...n,
+        id: prev?.id ?? crypto.randomUUID(),
+        version: (prev?.version ?? 0) + 1,
+        espacio: resto.length + 1,
+      },
+    ]);
+  },
+  async quitar(n) {
+    actualizar(notas.filter((r) => r.id !== n.id));
+  },
+};
 function inicio() {
   portada(
     root,
     'demo',
-    async () => panel(root, db, 'demo local', inicio, true),
+    async () => panel(root, db, 'demo local', inicio, cartelera, true),
     () => {},
     temporal ? 'Este navegador solo conservará los cambios hasta cerrar la página.' : '',
   );

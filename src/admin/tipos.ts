@@ -10,9 +10,24 @@ export type Ficha = {
 };
 export type Registro = Ficha & { id: string; version: number; fotos: number; cupo: number };
 export type Resumen = Omit<Registro, 'foto1' | 'foto2' | 'cupo'>;
+export type Nota = {
+  tipo: 'agenda' | 'video';
+  titulo: string;
+  inicio: string | null;
+  lugar: string | null;
+  video: string | null;
+  publicado: boolean;
+};
+export type Entrada = Nota & { id: string; version: number; espacio: number };
 export type Base = {
   public: {
     Tables: {
+      cartelera: {
+        Row: Entrada;
+        Insert: Nota;
+        Update: Partial<Omit<Nota, 'tipo'>>;
+        Relationships: [];
+      };
       coberturas: { Row: Registro; Insert: Ficha; Update: Partial<Ficha>; Relationships: [] };
     };
     Views: Record<never, never>;

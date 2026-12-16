@@ -1,3 +1,4 @@
+import { gestionar, type Cartelera } from './cartelera';
 import {
   LayoutDashboard,
   Images,
@@ -52,7 +53,6 @@ const lectura: Record<string, string[][]> = {
     ['Correo', estacion.correo],
     ...Object.entries(estacion.redes),
   ],
-  Videos: [['Canal oficial', estacion.redes.YouTube]],
 };
 
 export function panel(
@@ -60,6 +60,7 @@ export function panel(
   db: Archivo,
   email: string,
   salir: () => void,
+  cartelera: Cartelera,
   demo = false,
 ) {
   const shell = el('div', 'panel'),
@@ -248,6 +249,10 @@ export function panel(
     zona.replaceChildren();
     window.scrollTo(0, 0);
     zona.focus();
+    if (i === 2 || i === 5) {
+      gestionar(zona, cartelera, i === 2 ? 'agenda' : 'video', (msg) => abrir(i, msg), mensaje);
+      return;
+    }
     if (i > 1) {
       const bloque = el('section', 'tarjeta datos');
       const info = lectura[nombre];
