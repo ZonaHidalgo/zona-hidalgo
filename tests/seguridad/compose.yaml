@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:17-alpine
+    command: [postgres, -c, wal_level=logical]
+    environment:
+      POSTGRES_PASSWORD: ${ZH_DB:?}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      timeout: 5s
+      retries: 30
+  api:
+    image: postgrest/postgrest:v13.0.7
+    ports: ["127.0.0.1:15431:3000"]
+    environment:
+      PGRST_DB_URI: postgres://gateway:${ZH_DB:?}@db/postgres
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 100
+      PGRST_JWT_SECRET: ${ZH_JWT:?}
+  correo:
+    image: axllent/mailpit:v1.27.8
+    ports: ["127.0.0.1:15433:8025"]
+  auth:
+    image: supabase/gotrue:v2.177.0
+    ports: ["127.0.0.1:15432:9999"]
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:15432
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:${ZH_DB:?}@db/postgres?sslmode=disable&search_path=auth
+      GOTRUE_SITE_URL: http://127.0.0.1:4322/zona-hidalgo/admin/
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_JWT_SECRET: ${ZH_JWT:?}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_SMTP_HOST: correo
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_ADMIN_EMAIL: pruebas@example.invalid
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /verify
