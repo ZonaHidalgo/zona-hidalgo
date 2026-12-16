@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import portada from '../assets/portada.jpeg';
+import marca from '../../logo-radio.webp';
 import Cielo from './Cielo.astro';
 import Icono from './Icono.astro';
 import { estacion } from '../lib/estacion';
@@ -52,16 +53,19 @@ import { estacion } from '../lib/estacion';
     <div class="arte">
       <Cielo />
       <div class="disco" aria-hidden="true"></div>
-      <Image
-        src={portada}
-        class="funda"
-        alt="Zona Hidalgo Radio y el quiosco de Tepeapulco"
-        widths={[400, 640, 960, 1280, 1600]}
-        sizes="(max-width: 800px) 82vw, (min-width: 1416px) 586px, 42vw"
-        quality={85}
-        format="webp"
-        priority
-      />
+      <div class="caratula">
+        <Image
+          src={portada}
+          class="funda"
+          alt="Zona Hidalgo Radio y el quiosco de Tepeapulco"
+          widths={[400, 640, 960, 1280, 1600]}
+          sizes="(max-width: 800px) 82vw, (min-width: 1416px) 586px, 42vw"
+          quality={85}
+          format="webp"
+          priority
+        />
+        <img class="sello" src={marca.src} width={marca.width} height={marca.height} alt="" />
+      </div>
     </div>
   </div>
 </section>

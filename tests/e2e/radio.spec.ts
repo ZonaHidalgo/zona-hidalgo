@@ -288,3 +288,19 @@ test('nieve en toda la ventana, luces alternas y vuelo con descanso', async ({ p
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   }
 });
+
+test('la marca oficial aparece en la cabecera, la portada y el pie', async ({ page }) => {
+  await page.goto('./');
+  const icono = await page.locator('link[rel="icon"]').getAttribute('href');
+  expect(icono).toMatch(/logo-radio.*webp$/);
+  const imagenes = page.locator('header .marca img, .caratula .sello, footer .marca img');
+  await expect(imagenes).toHaveCount(3);
+  for (const imagen of await imagenes.all()) {
+    await expect(imagen).toHaveAttribute('src', icono!);
+    const caja = await imagen.boundingBox();
+    expect(caja!.width).toBeCloseTo(caja!.height, 0);
+  }
+  const social = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(social).toMatch(/logo\..*jpg$/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', social!);
+});

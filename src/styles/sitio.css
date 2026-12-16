@@ -83,14 +83,14 @@ header {
   min-height: var(--alto);
 }
 .marca {
-  font-stretch: 86%;
-  font-size: 1.27rem;
-  font-weight: 900;
-  letter-spacing: -0.045em;
-  line-height: 0.86;
+  display: block;
+  flex: none;
+  width: 68px;
 }
-.marca > svg {
-  width: 39px;
+.marca img {
+  width: 100%;
+  height: auto;
+  border-radius: 17%;
 }
 nav {
   display: flex;
@@ -352,9 +352,6 @@ h1 span,
   }
 }
 @media (max-width: 380px) {
-  .cabecera .marca span {
-    display: none;
-  }
   .acciones {
     max-width: 260px;
     margin-inline: auto;
@@ -425,7 +422,8 @@ h1 span,
   background: #d43925;
   border: 5px double #101010;
 }
-.funda {
+.caratula {
+  position: relative;
   width: 93%;
   height: auto;
   transform: rotate(-3deg);
@@ -433,6 +431,20 @@ h1 span,
   box-shadow:
     3px 4px 0 #b0a595,
     8px 12px 30px #0009;
+}
+.funda {
+  width: 100%;
+  height: auto;
+}
+/* El sello cubre la marca impresa en la foto original de 1600 × 900. */
+.sello {
+  position: absolute;
+  width: 40%;
+  height: auto;
+  left: 13%;
+  top: 14%;
+  border-radius: 48% 48% 28% 28% / 47% 47% 23% 23%;
+  box-shadow: 0 0 12px 3px white;
 }
 #nieve {
   position: fixed;
@@ -775,7 +787,7 @@ footer .bloque {
   .disco {
     right: -5%;
   }
-  .funda {
+  .caratula {
     border-width: 4px;
   }
   .etiqueta {
@@ -807,11 +819,7 @@ footer .bloque {
 }
 @media (max-width: 560px) {
   .marca {
-    font-size: 1.05rem;
-    gap: 5px;
-  }
-  .marca svg {
-    width: 32px;
+    width: 58px;
   }
   .whatsapp span {
     display: none;

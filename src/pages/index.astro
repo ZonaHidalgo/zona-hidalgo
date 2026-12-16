@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Icono from '../components/Icono.astro';
 import Marca from '../components/Marca.astro';
 import Portada from '../components/Portada.astro';
@@ -10,8 +10,7 @@ import Galeria from '../components/Galeria.astro';
 import { estacion, whatsapp } from '../lib/estacion';
 import '../styles/sitio.css';
 import logo from '../../logo.jpg';
-import portada from '../assets/portada.jpeg';
-const social = await getImage({ src: portada, width: 1200, format: 'jpg', quality: 82 });
+import marca from '../../logo-radio.webp';
 
 const equipo = await getCollection('equipo');
 const navegacion = {
@@ -37,17 +36,17 @@ const descripcion =
     <meta name="description" content={descripcion} />
     <meta name="theme-color" content="#131313" />
     <link rel="canonical" href={url} />
-    <link rel="icon" href={logo.src} />
+    <link rel="icon" type="image/webp" href={marca.src} />
     <meta property="og:title" content={titulo} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
     <meta property="og:description" content={descripcion} />
-    <meta property="og:image" content={new URL(social.src, url)} />
-    <meta property="og:image:alt" content="Zona Hidalgo Radio en el quiosco de Tepeapulco" />
+    <meta property="og:image" content={new URL(logo.src, url)} />
+    <meta property="og:image:alt" content="Logotipo oficial de Zona Hidalgo Radio" />
     <meta name="twitter:title" content={titulo} />
     <meta name="twitter:description" content={descripcion} />
-    <meta name="twitter:image" content={new URL(social.src, url)} />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL(logo.src, url)} />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body id="inicio">
     <a class="saltar" href="#contenido">
