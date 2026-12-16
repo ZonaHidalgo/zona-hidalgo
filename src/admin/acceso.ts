@@ -1,0 +1,203 @@
+import { ArrowRight, Eye, EyeOff, Radio } from 'lucide';
+import { aviso, boton, campo, el, icono, marca } from './dom';
+import { conectar, configurado, type Cliente } from './cliente';
+
+export type Abrir = (db: Cliente, correo: string, salir: () => Promise<void>) => Promise<void>;
+const fallo = 'No pudimos verificar tu acceso. Revisa tus datos y la conexión.';
+type Modo = 'entrar' | 'recuperar' | 'cambiar' | 'demo';
+
+export function portada(
+  root: HTMLElement,
+  modo: Modo,
+  enviar: (correo: string, pass: string) => Promise<void>,
+  alternar: () => void,
+  texto = '',
+) {
+  const login = el('div', 'login'),
+    foto = el('div', 'paisaje'),
+    cuadro = el('div', 'acceso'),
+    form = el('form', 'sesion');
+  const sello = el('span', 'sello', 'Tepeapulco, Hidalgo');
+  sello.prepend(icono(Radio));
+  foto.append(sello);
+  const nombres = {
+    entrar: 'Iniciar sesión',
+    recuperar: 'Recuperar contraseña',
+    cambiar: 'Nueva contraseña',
+    demo: 'Explorar el panel',
+  };
+  const titulo = el('h1', '', modo === 'demo' ? 'Panel editorial' : nombres[modo]);
+  const msg = aviso();
+  const email = campo('Correo electrónico', 'email', 'email', '', 254);
+  email.input.autocomplete = 'username';
+  const pass = campo(
+    modo === 'cambiar' ? 'Contraseña nueva' : 'Contraseña',
+    'password',
+    'password',
+    '',
+    256,
+  );
+  pass.input.autocomplete = modo === 'cambiar' ? 'new-password' : 'current-password';
+  if (modo === 'cambiar') {
+    pass.input.minLength = 12;
+    pass.input.placeholder = 'Al menos 12 caracteres';
+  }
+  const ver = boton(
+    '',
+    () => {
+      const mostrar = pass.input.type === 'password';
+      pass.input.type = mostrar ? 'text' : 'password';
+      ver.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      ver.replaceChildren(icono(mostrar ? EyeOff : Eye));
+    },
+    Eye,
+    'icono',
+  );
+  ver.setAttribute('aria-label', 'Mostrar contraseña');
+  const entrada = el('div', 'clave');
+  entrada.append(pass.input, ver);
+  pass.c.htmlFor = pass.input.id = 'password';
+  const conjunto = el('div');
+  conjunto.append(pass.c, entrada);
+  const enviarBtn = el(
+    'button',
+    'primario',
+    modo === 'recuperar'
+      ? 'Enviar enlace'
+      : modo === 'cambiar'
+        ? 'Guardar contraseña'
+        : nombres[modo],
+  );
+  enviarBtn.append(icono(ArrowRight));
+  form.append(marca(), el('p', 'ceja', 'Zona Hidalgo Radio'), titulo);
+  if (modo === 'demo')
+    form.append(
+      el(
+        'p',
+        'muted',
+        'Demostración local. Crea y edita coberturas de prueba sin usar tu contraseña ni publicar en el sitio.',
+      ),
+    );
+  if (modo === 'entrar' || modo === 'recuperar') form.append(email.c);
+  if (modo === 'entrar' || modo === 'cambiar') form.append(conjunto);
+  if (modo === 'recuperar')
+    form.append(
+      el('p', 'muted', 'Abre el enlace del correo en este navegador y conserva esta pestaña.'),
+    );
+  msg.textContent = texto;
+  form.append(enviarBtn, msg);
+  if (modo !== 'demo')
+    form.append(
+      boton(
+        modo === 'entrar' ? 'Olvidé mi contraseña' : 'Volver al inicio de sesión',
+        alternar,
+        undefined,
+        'texto',
+      ),
+    );
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (enviarBtn.disabled) return;
+    enviarBtn.disabled = true;
+    msg.textContent = 'Un momento…';
+    try {
+      await enviar(email.input.value.trim(), pass.input.value);
+    } catch {
+      msg.textContent = fallo;
+    } finally {
+      enviarBtn.disabled = false;
+      pass.input.value = '';
+    }
+  };
+  cuadro.append(form);
+  login.append(cuadro, foto);
+  root.replaceChildren(login);
+}
+
+export async function acceso(root: HTMLElement, abrir: Abrir) {
+  if (!configurado) {
+    root.replaceChildren(
+      el('p', 'aviso', 'Panel pendiente de configuración. El sitio público sigue disponible.'),
+    );
+    return;
+  }
+  const db = conectar(),
+    auth = db.auth;
+  // El verificador PKCE debe estar disponible si el correo abre otra pestaña.
+  const pkce = 'zh-editor-v1-code-verifier';
+  async function salir() {
+    root.replaceChildren(el('p', 'aviso', 'Cerrando sesión…'));
+    try {
+      await auth.signOut({ scope: 'local' });
+    } finally {
+      sessionStorage.removeItem('zh-editor-v1');
+      location.replace(location.pathname);
+    }
+  }
+  async function comprobar() {
+    const { data, error } = await db.rpc('es_editor');
+    if (error || !data) {
+      await auth.signOut({ scope: 'local' });
+      throw Error(fallo);
+    }
+  }
+  async function entrar() {
+    await comprobar();
+    const {
+      data: { user },
+    } = await auth.getUser();
+    if (!user?.email) throw Error(fallo);
+    await abrir(db, user.email, salir);
+  }
+  function mostrar(modo: Exclude<Modo, 'demo'> = 'entrar', texto = '') {
+    portada(
+      root,
+      modo,
+      async (email, password) => {
+        if (modo === 'recuperar') {
+          const { error } = await auth.resetPasswordForEmail(email, {
+            redirectTo: location.origin + location.pathname,
+          });
+          const verificador = sessionStorage.getItem(pkce);
+          if (!error && verificador) localStorage.setItem(pkce, verificador);
+          mostrar(
+            'entrar',
+            'Si la cuenta está habilitada, recibirás un enlace. Revisa también el correo no deseado.',
+          );
+        } else if (modo === 'cambiar') {
+          const { error } = await auth.updateUser({ password });
+          if (error) throw error;
+          await salir();
+        } else {
+          const { error } = await auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await entrar();
+        }
+      },
+      () =>
+        modo === 'cambiar' ? void salir() : mostrar(modo === 'entrar' ? 'recuperar' : 'entrar'),
+      texto,
+    );
+  }
+  const code = new URL(location.href).searchParams.get('code');
+  try {
+    if (code) {
+      history.replaceState(null, '', location.pathname);
+      const v = localStorage.getItem(pkce);
+      if (v) {
+        sessionStorage.setItem(pkce, v);
+        localStorage.removeItem(pkce);
+      }
+      const { error } = await auth.exchangeCodeForSession(code);
+      if (error) throw error;
+      await comprobar();
+      mostrar('cambiar');
+    } else if ((await auth.getSession()).data.session) await entrar();
+    else mostrar();
+  } catch {
+    mostrar(
+      'entrar',
+      code ? 'El enlace caducó o se abrió en otro navegador. Solicita uno nuevo.' : fallo,
+    );
+  }
+}
