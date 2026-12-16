@@ -125,7 +125,53 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
     auth = db.auth;
   // El verificador PKCE debe estar disponible si el correo abre otra pestaña.
   const pkce = 'zh-editor-v1-code-verifier';
+  let abierta = false;
+  let alarma: number | undefined;
+  function limpiar() {
+    abierta = false;
+    clearTimeout(alarma);
+    document.querySelectorAll('dialog').forEach((d) => d.remove());
+  }
+  async function expirar() {
+    if (!abierta) return;
+    limpiar();
+    root.replaceChildren(el('p', 'aviso', 'Verificando sesión…'));
+    try {
+      await auth.signOut({ scope: 'local' });
+    } finally {
+      sessionStorage.removeItem('zh-editor-v1');
+      mostrar('entrar', 'La sesión terminó o cambió tu permiso. Vuelve a iniciar sesión.');
+    }
+  }
+  async function revisar() {
+    if (!abierta) return;
+    const {
+      data: { session },
+    } = await auth.getSession();
+    if (!session || !session.expires_at || session.expires_at * 1000 <= Date.now())
+      return expirar();
+    const permiso = await db.rpc('es_editor');
+    if (permiso.data === false || [401, 403].includes(permiso.status)) return expirar();
+    programar(session.expires_at);
+  }
+  function programar(caduca?: number) {
+    clearTimeout(alarma);
+    if (abierta && caduca)
+      alarma = window.setTimeout(revisar, Math.max(1000, caduca * 1000 - Date.now() + 500));
+  }
+  auth.onAuthStateChange((evento, sesion) => {
+    if (evento === 'SIGNED_OUT' && abierta) setTimeout(expirar, 0);
+    if (evento === 'TOKEN_REFRESHED') programar(sesion?.expires_at);
+  });
+  window.addEventListener('zh-caducada', expirar);
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) void revisar();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void revisar();
+  });
   async function salir() {
+    limpiar();
     root.replaceChildren(el('p', 'aviso', 'Cerrando sesión…'));
     try {
       await auth.signOut({ scope: 'local' });
@@ -147,6 +193,8 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       data: { user },
     } = await auth.getUser();
     if (!user?.email) throw Error(fallo);
+    abierta = true;
+    programar((await auth.getSession()).data.session?.expires_at);
     await abrir(db, user.email, salir);
   }
   function mostrar(modo: Exclude<Modo, 'demo'> = 'entrar', texto = '') {
@@ -159,7 +207,11 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
             redirectTo: location.origin + location.pathname,
           });
           const verificador = sessionStorage.getItem(pkce);
-          if (!error && verificador) localStorage.setItem(pkce, verificador);
+          if (!error && verificador)
+            localStorage.setItem(
+              pkce,
+              JSON.stringify({ verificador, hasta: Date.now() + 3600000 }),
+            );
           mostrar(
             'entrar',
             'Si la cuenta está habilitada, recibirás un enlace. Revisa también el correo no deseado.',
@@ -185,8 +237,9 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       history.replaceState(null, '', location.pathname);
       const v = localStorage.getItem(pkce);
       if (v) {
-        sessionStorage.setItem(pkce, v);
         localStorage.removeItem(pkce);
+        const { verificador, hasta } = JSON.parse(v);
+        if (hasta > Date.now()) sessionStorage.setItem(pkce, verificador);
       }
       const { error } = await auth.exchangeCodeForSession(code);
       if (error) throw error;

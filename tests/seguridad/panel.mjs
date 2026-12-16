@@ -127,6 +127,19 @@ export async function probar(email, password) {
       await btn('Guardar contraseña').click();
       await btn('Iniciar sesión').waitFor();
       await login(password + 'Nuevo');
+      // Revocar la sesión en el servidor local, mientras el navegador conserva aún su JWT.
+      await page.evaluate(async () => {
+        const session = JSON.parse(sessionStorage.getItem('zh-editor-v1'));
+        const r = await fetch(
+          'https://xqakbslqwrujbiezzvqm.supabase.co/auth/v1/logout?scope=local',
+          { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token } },
+        );
+        if (!r.ok) throw Error('No se revocó la sesión de prueba');
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      await btn('Iniciar sesión').waitFor();
+      await expect(page.locator('body')).toContainText('La sesión terminó');
+      await expect(page.locator('aside')).toHaveCount(0);
       console.log('Flujo Auth, CRUD, galería, caída y recuperación verificados.');
     } catch (e) {
       console.log(

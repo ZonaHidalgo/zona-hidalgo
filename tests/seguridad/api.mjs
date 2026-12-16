@@ -225,5 +225,10 @@ sql(
 assert.equal(sql('select count(*) from public.coberturas'), '300');
 await medios(token, guardar(), 400);
 sql('delete from public.coberturas');
+sql("update auth.sessions set not_after=now()-interval '1 minute' where user_id='" + id + "'");
+assert.equal(await request('/rpc/es_editor', 200, 'POST', token, {}), false);
+sql("update auth.sessions set not_after=null where user_id='" + id + "'");
+await request('/auth/logout?scope=local', 204, 'POST', token, {});
+assert.equal(await request('/rpc/es_editor', 200, 'POST', token, {}), false);
 console.log(pruebas + ' solicitudes HTTP verificadas');
 if (process.env.ZH_UI) await (await import('./panel.mjs')).probar(email, password);
