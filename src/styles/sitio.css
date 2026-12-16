@@ -13,6 +13,10 @@
   --papel: #faf8f2;
   --rojo: #ff4737;
   --tinta: #ba2316;
+  --coral: #ffa097;
+  --onda: #ff7866;
+  --granate: #941b0e;
+  --interaccion: var(--tinta);
   --linea: #d4cec2;
   --borde: #ffffff29;
   --alto: 84px;
@@ -44,7 +48,7 @@ summary {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid #009ee7;
+  outline: 3px solid var(--interaccion);
   outline-offset: 4px;
 }
 svg {
@@ -70,6 +74,7 @@ header,
 footer,
 .hero,
 .guia {
+  --interaccion: var(--coral);
   background-color: var(--negro);
   color: var(--papel);
 }
@@ -103,7 +108,6 @@ nav a {
   font-size: 0.97rem;
   text-underline-offset: 10px;
 }
-nav a:hover,
 nav a[aria-current] {
   text-decoration: underline 2px var(--rojo);
 }
@@ -128,12 +132,7 @@ nav a[aria-current] {
   height: 46px;
   flex-shrink: 0;
 }
-.whatsapp:hover,
-.redondo:hover {
-  background: #ffffff18;
-  border-color: currentColor;
-}
-#temporada[aria-pressed='true'] {
+:where(#temporada)[aria-pressed='true'] {
   color: #ffd58c;
   border-color: #d1a55b85;
 }
@@ -232,17 +231,13 @@ h1 span,
   min-height: 44px;
 }
 .radio-fija svg {
-  color: #ff7866;
+  color: var(--onda);
 }
 .radio-portada {
   padding: 12px 20px;
   border-radius: 40px;
   border: 1px solid #fff9;
   min-height: 58px;
-}
-.radio-portada:hover,
-.radio-fija:hover {
-  color: #ffbc9a;
 }
 .nosotros p + p {
   margin-top: 1rem;
@@ -282,9 +277,6 @@ h1 span,
   font-weight: 740;
   letter-spacing: -0.02em;
   transform: rotate(-2deg);
-}
-.tira:hover {
-  background: #941b0e;
 }
 .tira::after,
 .tira::before {
@@ -359,9 +351,6 @@ h1 span,
   .acciones .boton {
     width: 100%;
   }
-}
-.boton:hover {
-  background: #b92416;
 }
 .acciones .redondo {
   width: 56px;
@@ -488,11 +477,6 @@ h1 span,
   min-height: 44px;
   font-weight: 610;
 }
-.enlace:hover,
-footer a:not(.marca):hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
 .bloque {
   padding-block: clamp(52px, 6.3vw, 90px);
 }
@@ -523,6 +507,7 @@ h2::after {
   bottom: 0;
 }
 .programa summary {
+  --interaccion: var(--granate);
   font-size: 1rem;
   width: fit-content;
   gap: 14px;
@@ -540,10 +525,6 @@ h2::after {
 .programa .redondo {
   border-color: #79736a;
 }
-.programa .redondo:hover {
-  background: var(--negro);
-  color: white;
-}
 .programa p:not(.etiqueta),
 details p {
   max-width: 55ch;
@@ -551,6 +532,7 @@ details p {
   color: #514b45;
 }
 #nosotros {
+  --interaccion: #ffe5de;
   background: var(--tinta);
   color: white;
 }
@@ -606,9 +588,6 @@ details p {
 .personas summary svg {
   color: var(--tinta);
 }
-.personas summary:hover span {
-  color: var(--tinta);
-}
 .personas img {
   width: 100%;
   aspect-ratio: 4/5;
@@ -634,6 +613,7 @@ details p {
   width: 100%;
 }
 dialog {
+  --interaccion: var(--coral);
   margin: auto;
   max-width: min(96vw, 1100px);
   background: var(--negro);
@@ -662,9 +642,6 @@ body:has(dialog[open]) {
   right: 16px;
   top: 16px;
   background: var(--negro);
-}
-.cerrar:hover {
-  background: var(--tinta);
 }
 .anterior {
   transform: rotate(180deg);
@@ -707,20 +684,55 @@ footer .bloque {
   padding-bottom: 32px;
 }
 
+/* El subrayado del menú identifica exclusivamente la sección actual. */
+:is(a, button, summary):not(.boton, .tira):focus-visible {
+  color: var(--interaccion);
+}
+:is(.boton, .tira):focus-visible {
+  background-color: var(--granate);
+  color: white;
+}
+:is(.contactos a, .radio-fija):focus-visible svg {
+  color: var(--interaccion);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(a, button, summary):not(.boton, .tira):hover {
+    color: var(--interaccion);
+  }
+  :is(.boton, .tira):hover {
+    background-color: var(--granate);
+    color: white;
+  }
+  :is(.whatsapp, .redondo, .radio-portada, .redes a):hover {
+    border-color: var(--interaccion);
+  }
+  :is(.contactos a, .radio-fija):hover svg {
+    color: var(--interaccion);
+  }
+  :is(.marca img, .fotos img):hover {
+    box-shadow: 0 0 0 3px var(--interaccion);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :root {
     scroll-behavior: smooth;
   }
   a,
   button,
-  summary svg {
+  summary,
+  .contactos svg,
+  .radio-fija svg,
+  .marca img,
+  .fotos img {
     transition:
-      background-color 0.2s,
-      color 0.2s,
-      transform 0.2s;
+      color 240ms ease,
+      background-color 240ms ease,
+      border-color 240ms ease,
+      box-shadow 240ms ease;
   }
-  .boton:hover {
-    transform: translateY(-2px);
+  summary svg {
+    transition: transform 240ms ease;
   }
 }
 
