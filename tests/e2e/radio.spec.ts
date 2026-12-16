@@ -19,11 +19,30 @@ test('peso inicial con el reloj real del navegador', async ({ page }) => {
   expect(peso).toBeLessThan(800000);
 });
 
-test('emisión sabatina y siguiente horario', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-06T00:30:00Z'));
+test('programación de fin de semana en hora del centro de México', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-05T19:59:59-06:00'));
   await page.goto('./');
-  await expect(page.locator('#actual')).toContainText('Cotorreando y Anime');
-  await expect(page.locator('.cita')).toContainText('Mañana · 18:00');
+  await expect(page.locator('#cotorreando-y-anime .etiqueta')).toHaveText(
+    'Sábado / Domingo · 20:00 – 21:30',
+  );
+  await expect(page.locator('#actual')).toBeHidden();
+  await expect(page.locator('.cita')).toContainText('Hoy · 20:00');
+  for (const [fecha, enVivo, siguiente] of [
+    ['2026-12-05T20:00:00', true, 'Mañana'],
+    ['2026-12-05T21:30:00', false, 'Mañana'],
+    ['2026-12-06T21:29:59', true, 'Sábado'],
+    ['2026-12-06T21:30:00', false, 'Sábado'],
+  ] as const) {
+    await page.clock.setFixedTime(new Date(fecha + '-06:00'));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    if (enVivo) {
+      await expect(page.locator('#actual')).toBeVisible();
+      await expect(page.locator('#actual strong')).toHaveText('Cotorreando y Anime');
+    } else {
+      await expect(page.locator('#actual')).toBeHidden();
+    }
+    await expect(page.locator('.cita')).toContainText(siguiente + ' · 20:00');
+  }
 });
 
 test('sitio estático, enlaces y contenido de producción', async ({ page, baseURL }) => {

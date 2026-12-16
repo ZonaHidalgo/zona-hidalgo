@@ -4,7 +4,7 @@ import { temporadaActual, enPeriodo } from '../../src/lib/temporadas';
 import programas from '../../src/content/programas.json';
 
 describe('Parrilla en hora de Tepeapulco', () => {
-  const cartel = programas[0];
+  const cartel = programas.find((p) => p.id === 'cotorreando-y-anime')!;
   const agenda = (fecha: string) => emisiones([cartel], new Date(fecha));
   it('respeta el cambio de día en México central', () => {
     expect(horaLocal(new Date('2026-12-06T05:59:00Z'))).toEqual({
@@ -13,23 +13,24 @@ describe('Parrilla en hora de Tepeapulco', () => {
       minutos: 1439,
     });
   });
-  it('anuncia el programa del sábado antes de las 18', () => {
-    expect(agenda('2026-12-05T23:59:00Z')).toMatchObject({
-      actual: undefined,
-      proximo: { dia: 6, distancia: 0 },
-    });
+  it('conserva el horario oficial de fin de semana', () => {
+    expect(cartel).toMatchObject({ dias: [6, 0], inicio: '20:00', fin: '21:30' });
   });
-  it('incluye la hora inicial y busca la siguiente emisión', () => {
-    expect(agenda('2026-12-06T00:00:00Z')).toMatchObject({
-      actual: cartel,
-      proximo: { dia: 0, distancia: 1 },
-    });
-  });
-  it('excluye el cierre del domingo y encuentra el sábado siguiente', () => {
-    expect(agenda('2026-12-07T02:00:00Z')).toMatchObject({
-      actual: undefined,
-      proximo: { dia: 6, distancia: 6 },
-    });
+  // Hora local expresada con el desfase del centro de México.
+  it.each([
+    ['2026-12-05T18:00:00', false, 6, 0],
+    ['2026-12-05T19:59:59', false, 6, 0],
+    ['2026-12-05T20:00:00', true, 0, 1],
+    ['2026-12-05T21:29:59', true, 0, 1],
+    ['2026-12-05T21:30:00', false, 0, 1],
+    ['2026-12-06T19:59:59', false, 0, 0],
+    ['2026-12-06T20:00:00', true, 6, 6],
+    ['2026-12-06T21:29:59', true, 6, 6],
+    ['2026-12-06T21:30:00', false, 6, 6],
+  ] as const)('programa actual y siguiente el %s', (fecha, activo, dia, distancia) => {
+    const resultado = agenda(fecha + '-06:00');
+    expect(resultado.actual).toBe(activo ? cartel : undefined);
+    expect(resultado.proximo).toMatchObject({ programa: cartel, dia, distancia });
   });
   it('soporta un turno nocturno y días sin programación', () => {
     const turno = { ...cartel, dias: [6], inicio: '23:00', fin: '01:00' };
