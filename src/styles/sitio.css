@@ -435,12 +435,13 @@ h1 span,
     8px 12px 30px #0009;
 }
 #nieve {
-  position: absolute;
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 1;
+  z-index: 11;
+  opacity: .86;
 }
 
 /* Guía y carteles */
@@ -905,44 +906,43 @@ footer .bloque {
   transform: rotate(-3deg);
   z-index: 1;
 }
-.trineo {
-  transform: translate(410px, 38px);
-  filter: drop-shadow(0 0 3px #ffcb7766);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .trineo {
-    animation: vuelo 44s linear infinite;
-  }
-  .pausada .trineo {
-    animation-play-state: paused;
-  }
-}
 @media (max-width: 800px) {
   .navidad .portada {
     padding-top: 54px;
     gap: clamp(110px, 23vw, 160px);
   }
 }
+.guirnalda {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 42px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+.trineo {
+  transform: translate(410px, 38px);
+  filter: drop-shadow(0 0 1px #ffe3ad) drop-shadow(0 0 5px #ffcb7766);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trineo { animation: vuelo 25s linear infinite, planeo 4s ease-in-out infinite; }
+  .bombilla { animation: brillo 4.8s ease-in-out infinite; }
+}
+.en-pausa .trineo, .en-pausa .bombilla { animation-play-state: paused; }
+@keyframes brillo {
+  0%, 100% { opacity: .23; }
+  46%, 54% { opacity: 1; }
+}
+/* 20 segundos de vuelo y 5 segundos completos fuera de la ventana. */
 @keyframes vuelo {
-  0% {
-    transform: translate(22px, 70px);
-    opacity: 0;
-  }
-  2% {
-    opacity: 1;
-  }
-  9% {
-    transform: translate(246px, 25px) rotate(-6deg);
-  }
-  15% {
-    transform: translate(465px, 35px) rotate(3deg);
-  }
-  19% {
-    opacity: 1;
-  }
-  22%,
-  100% {
-    transform: translate(661px, 7px) rotate(-6deg);
-    opacity: 0;
-  }
+  0% { transform: translate(var(--inicio), var(--altura)); }
+  40% { transform: translate(var(--medio), var(--altura)); }
+  60% { transform: translate(var(--cruce), 42px); }
+  80%, 100% { transform: translate(var(--fin), 44px); }
+}
+@keyframes planeo {
+  0%, 100% { translate: 0 -5px; }
+  50% { translate: 0 5px; }
 }

@@ -1,136 +1,203 @@
-// Un único lienzo decorativo. La nieve queda detrás de textos y controles.
+// El cielo y la guirnalda pertenecen a la portada. La nieve cubre la ventana.
 export function navidad(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return () => {};
-  const reducir = matchMedia('(prefers-reduced-motion: reduce)');
-  const zona = canvas.parentElement!;
+  const zona = document.querySelector<HTMLElement>('.hero')!;
+  const serie = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  serie.classList.add('guirnalda');
+  serie.setAttribute('aria-hidden', 'true');
+  zona.append(serie);
   zona.classList.add('navidad');
-  const raton = { x: -200, y: -200 };
+  const detener = animar(canvas, serie, zona);
+  return () => {
+    detener();
+    serie.remove();
+    zona.classList.remove('navidad', 'en-pausa');
+  };
+}
+
+function animar(canvas: HTMLCanvasElement, serie: SVGSVGElement, zona: HTMLElement) {
+  const ctx = canvas.getContext('2d');
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)');
+  const eventos = new AbortController();
+  const opciones = { signal: eventos.signal, passive: true };
+  const trineo = zona.querySelector<SVGGElement>('.trineo')!;
+  const cielo = trineo.ownerSVGElement!;
   let ancho = 0,
     alto = 0,
     cuadro = 0,
-    anterior = 0;
-  let visible = false;
-  type Copo = { x: number; y: number; r: number; dx: number; fase: number };
-  let nieve: Copo[] = [];
+    previo = 0,
+    segundos = 0;
+  let x = 0,
+    y = 0,
+    contacto = -Infinity;
+  type Copo = {
+    x: number;
+    y: number;
+    radio: number;
+    velocidad: number;
+    fase: number;
+    opacidad: number;
+    plano: number;
+  };
+  let copos: Copo[] = [];
 
-  function luces(c: CanvasRenderingContext2D, t: number) {
-    const ondas = Math.max(2, Math.round(ancho / 280));
-    const paso = ancho / (ondas * 6);
-    const y = (n: number) => 1 + Math.sin((Math.PI * (n % 6)) / 6) * 13;
-    c.save();
-    c.beginPath();
-    for (let i = 0; i <= ondas * 6; i += 0.125) c.lineTo(paso * i, y(i));
-    c.strokeStyle = '#806849';
-    c.stroke();
-    for (let i = 1; i < ondas * 6; i++) {
-      const x = paso * i;
-      const tono = i % 3 ? '#ffd78f' : '#ff7862';
-      c.fillStyle = '#957c59';
-      c.fillRect(x - 2, y(i), 4, 5);
-      c.beginPath();
-      c.ellipse(x, y(i) + 8, 2.8, 4.4, 0, 0, Math.PI * 2);
-      c.globalAlpha = reducir.matches ? 1 : 0.78 + 0.22 * Math.sin(t / 1150 + i * 1.8);
-      c.shadowColor = tono;
-      c.shadowBlur = 12;
-      c.fillStyle = tono;
-      c.fill();
-      c.shadowBlur = 0;
+  // Recortes pequeños reutilizables. El borde frío mantiene el contraste sobre fondos claros.
+  function textura(plano: number) {
+    const imagen = document.createElement('canvas');
+    imagen.width = imagen.height = 32;
+    const c = imagen.getContext('2d')!;
+    const g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, '#fff');
+    g.addColorStop(plano === 2 ? 0.36 : 0.52, '#fffefa');
+    g.addColorStop(0.68, plano === 2 ? '#e3f6ff99' : '#f3fbffda');
+    g.addColorStop(0.78, '#8db7dc66');
+    g.addColorStop(1, '#6992b000');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 32, 32);
+    return imagen;
+  }
+  const texturas = ctx ? [0, 1, 2].map(textura) : [];
+
+  function dibujar(t: number) {
+    if (!ctx || document.hidden) return;
+    if (!reducir.matches) cuadro = requestAnimationFrame(dibujar);
+    if (previo && t - previo < 30) return;
+    const dt = previo ? Math.min(0.1, (t - previo) / 1000) : 0;
+    previo = t;
+    segundos += dt;
+    const viento = 8 + 12 * Math.sin(segundos * 0.57);
+    const impulso = Math.max(0, 1 - (t - contacto) / 650);
+    ctx.clearRect(0, 0, ancho, alto);
+    for (const p of copos) {
+      const deriva = Math.sin(segundos * 0.95 + p.fase);
+      p.x += dt * (viento + 12 * deriva) * (0.65 + 0.35 * p.plano);
+      p.y += dt * (p.velocidad + 3 * deriva);
+      if (impulso > 0) {
+        const dx = p.x - x,
+          dy = p.y - y;
+        const d = Math.max(1, Math.hypot(dx, dy));
+        const fuerza = (impulso * dt * 4 * Math.max(0, 130 - d)) / d;
+        p.x += dx * fuerza;
+        p.y += dy * fuerza;
+      }
+      if (p.y < -8) p.y = -8;
+      if (p.y > alto + 8) {
+        p.y -= alto + 16;
+        p.x = Math.random() * ancho;
+      }
+      if (p.x > ancho + 8) p.x -= ancho + 16;
+      if (p.x < -8) p.x += ancho + 16;
+      const r = p.radio;
+      ctx.globalAlpha = p.opacidad;
+      ctx.drawImage(texturas[p.plano], p.x - r, p.y - r, 2 * r, 2 * r);
     }
-    c.restore();
   }
 
-  function pintar(t: number) {
-    if (!reducir.matches && t - anterior < 32 && anterior !== 0) {
-      cuadro = requestAnimationFrame(pintar);
-      return;
+  function iniciar() {
+    cancelAnimationFrame(cuadro);
+    zona.classList.toggle('en-pausa', document.hidden);
+    previo = 0;
+    dibujar(performance.now());
+  }
+
+  function guirnalda() {
+    const n = Math.max(2, Math.round(ancho / 260)) * 6;
+    const punto = (i: number) => [(i * ancho) / n, 2 + 15 * Math.sin(((i % 6) * Math.PI) / 6)];
+    const cable = Array.from({ length: n * 4 + 1 }, (_, i) => punto(i / 4).join(',')).join(' ');
+    const tonos = ['#ff7862', '#ffd78f', '#ffe3ad'];
+    let dibujo = '<defs>';
+    tonos.forEach((tono, i) => {
+      dibujo += `<radialGradient id="luz-${i}"><stop stop-color="${tono}" stop-opacity=".74"/>
+        <stop offset=".4" stop-color="${tono}" stop-opacity=".28"/>
+        <stop offset="1" stop-color="${tono}" stop-opacity="0"/></radialGradient>`;
+    });
+    dibujo += `</defs><polyline fill="none" stroke="#936438" stroke-width="1.6" points="${cable}"/>`;
+    for (let i = 1; i < n; i++) {
+      const [cx, cy] = punto(i);
+      const color = i % tonos.length;
+      // Dos circuitos intercalados y una onda de encendido a lo largo del cable.
+      const fase = (i % 2) * 2.4 + (i % 12) * 0.18;
+      dibujo += `<g transform="translate(${cx} ${cy}) rotate(${10 * Math.cos(i)})">
+        <rect x="-2" width="4" height="6" fill="#b38d54"/>
+        <ellipse cy="10" rx="3.8" ry="5.8" fill="${tonos[color]}" opacity=".25"/>
+        <g class="bombilla" style="animation-delay:-${fase}s">
+          <circle cy="10" r="21" fill="url(#luz-${color})"/>
+          <ellipse cy="10" rx="3.7" ry="5.6" fill="${tonos[color]}"/>
+          <ellipse cy="10" rx="1.7" ry="3.4" fill="#fff9de"/>
+        </g></g>`;
     }
-    const dt = Math.min(0.05, (t - anterior) / 1000);
-    anterior = t;
-    const c = ctx!;
-    c.clearRect(0, 0, ancho, alto);
-    luces(c, t);
-    for (const p of nieve) {
-      const distancia = Math.hypot(p.x - raton.x, p.y - raton.y);
-      const impulso = Math.max(0, 1 - distancia / 125) * (p.x - raton.x);
-      p.dx += (impulso - p.dx) * 0.09;
-      p.y += dt * (12 + p.r * 14);
-      if (p.y > alto + 4) p.y = -4;
-      const x = p.x + p.dx + 11 * Math.sin(t / 1350 + p.fase);
-      c.fillStyle = 'rgba(255,248,223,' + (0.22 + p.r * 0.18) + ')';
-      c.beginPath();
-      c.arc(x, p.y, p.r, 0, Math.PI * 2);
-      c.fill();
-    }
-    if (!reducir.matches) cuadro = requestAnimationFrame(pintar);
+    serie.innerHTML = dibujo;
+  }
+
+  function ruta() {
+    // Convierte los bordes de la ventana a las coordenadas del dibujo.
+    const matriz = cielo.getScreenCTM();
+    if (!matriz?.a) return;
+    const inicio = -matriz.e / matriz.a - 155;
+    const final = (ancho - matriz.e) / matriz.a + 122;
+    const texto = zona.querySelector<HTMLElement>('.presentacion')!;
+    const limite = texto.getBoundingClientRect();
+    const arriba =
+      limite.right < matriz.e + 40 ? Math.min(40, (limite.top - matriz.f) / matriz.a - 34) : 40;
+    trineo.style.setProperty('--inicio', inicio + 'px');
+    trineo.style.setProperty('--medio', (inicio + final) / 2 + 'px');
+    trineo.style.setProperty('--cruce', (inicio + 3 * final) / 4 + 'px');
+    trineo.style.setProperty('--fin', final + 'px');
+    trineo.style.setProperty('--altura', arriba + 'px');
   }
 
   function ajustar() {
-    cancelAnimationFrame(cuadro);
-    anterior = 0;
-    zona.classList.toggle('pausada', !visible || document.hidden);
-    if (!visible || document.hidden) return;
-    ancho = canvas.clientWidth;
-    alto = canvas.clientHeight;
-    const escala = Math.min(devicePixelRatio, 2);
-    canvas.width = ancho * escala;
-    canvas.height = alto * escala;
-    ctx!.scale(escala, escala);
-    nieve = Array.from({ length: ancho < 800 ? 24 : 78 }, () => ({
-      x: Math.random() * ancho,
-      y: Math.random() * alto,
-      r: 0.65 + Math.random() * 1.85,
-      fase: Math.random() * 6.28,
-      dx: 0,
-    }));
-    pintar(0);
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (ancho !== w) {
+      ancho = w;
+      guirnalda();
+    }
+    alto = h;
+    ruta();
+    const movil = ancho < 760;
+    const escala = Math.min(devicePixelRatio, movil ? 1.5 : 1.25);
+    canvas.width = Math.round(ancho * escala);
+    canvas.height = Math.round(alto * escala);
+    ctx?.scale(escala, escala);
+    const cantidad = Math.min(
+      movil ? 160 : 460,
+      Math.max(90, Math.round((ancho * alto) / (movil ? 2700 : 3400))),
+    );
+    copos = Array.from({ length: cantidad }, (_, i) => {
+      const plano = i % 10 < 4 ? 0 : i % 10 < 8 ? 1 : 2;
+      return {
+        x: Math.random() * ancho,
+        y: Math.random() * alto,
+        plano,
+        fase: Math.random() * Math.PI * 2,
+        radio: (1.45 + plano * 1.45 + Math.random() * 1.2) * (movil ? 0.83 : 1),
+        velocidad: 26 + plano * 24 + Math.random() * 26,
+        opacidad: 0.44 + plano * 0.14 + Math.random() * 0.23,
+      };
+    });
+    iniciar();
   }
+
   function mover(e: PointerEvent) {
     if (reducir.matches) return;
-    const rect = canvas.getBoundingClientRect();
-    raton.x = e.clientX - rect.left;
-    raton.y = e.clientY - rect.top;
+    x = e.clientX;
+    y = e.clientY;
+    contacto = performance.now();
   }
-  let soltar: ReturnType<typeof setTimeout>;
-  function soltarToque(e: PointerEvent) {
-    if (e.pointerType !== 'mouse') {
-      clearTimeout(soltar);
-      soltar = setTimeout(salir, 500);
-    }
-  }
-  function salir() {
-    raton.x = -200;
-  }
-  const tamano = new ResizeObserver(ajustar);
-  const interseccion = new IntersectionObserver(([estado]) => {
-    visible = estado.isIntersecting;
-    ajustar();
-  });
-  interseccion.observe(canvas);
-  tamano.observe(canvas);
-  zona.addEventListener('pointerdown', mover);
-  zona.addEventListener('pointermove', mover);
-  zona.addEventListener('pointerup', soltarToque);
-  zona.addEventListener('pointercancel', soltarToque);
-  function dejarZona(e: PointerEvent) {
-    if (e.pointerType === 'mouse') salir();
-  }
-  zona.addEventListener('pointerleave', dejarZona);
-  document.addEventListener('visibilitychange', ajustar);
-  reducir.addEventListener('change', ajustar);
+  window.addEventListener('pointermove', mover, opciones);
+  window.addEventListener('pointerdown', mover, opciones);
+  window.addEventListener('resize', ajustar, opciones);
+  document.addEventListener('visibilitychange', iniciar, opciones);
+  reducir.addEventListener('change', iniciar, opciones);
+  const observador = new ResizeObserver(ruta);
+  observador.observe(cielo);
+  observador.observe(zona);
+  ajustar();
   return () => {
+    eventos.abort();
+    observador.disconnect();
     cancelAnimationFrame(cuadro);
-    tamano.disconnect();
-    interseccion.disconnect();
-    zona.removeEventListener('pointermove', mover);
-    clearTimeout(soltar);
-    zona.classList.remove('navidad', 'pausada');
-    zona.removeEventListener('pointerdown', mover);
-    zona.removeEventListener('pointerup', soltarToque);
-    zona.removeEventListener('pointercancel', soltarToque);
-    zona.removeEventListener('pointerleave', dejarZona);
-    document.removeEventListener('visibilitychange', ajustar);
-    reducir.removeEventListener('change', ajustar);
-    ctx.clearRect(0, 0, ancho, alto);
+    ctx?.clearRect(0, 0, ancho, alto);
   };
 }
