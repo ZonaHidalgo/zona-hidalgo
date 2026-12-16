@@ -2,7 +2,7 @@ import { portada } from '../../src/admin/acceso';
 import { panel } from '../../src/admin/panel';
 import { vista } from '../../src/admin/editor';
 import type { Registro } from '../../src/admin/tipos';
-import type { Archivo } from '../../src/admin/coberturas';
+import { ErrorEditorial, type Archivo } from '../../src/admin/coberturas';
 const key = 'zh-demo-local-v1';
 const root = document.querySelector('main')!;
 const foto = document.querySelector<HTMLImageElement>('#ejemplo')!.src.split(',')[1];
@@ -53,6 +53,12 @@ function datos(): Registro[] {
   return JSON.parse(localStorage.getItem(key) ?? 'null') ?? ejemplos;
 }
 const db: Archivo = {
+  async uso() {
+    return datos().reduce(
+      (total, r) => total + atob(r.foto1 ?? '').length + atob(r.foto2 ?? '').length,
+      0,
+    );
+  },
   async listar() {
     return datos().sort((a, b) => b.fecha.localeCompare(a.fecha));
   },
@@ -65,6 +71,17 @@ const db: Archivo = {
     const rows = datos();
     if (original && (await db.leer(original.id)).version !== original.version) throw Error();
     if (!original && rows.length >= 300) throw Error();
+    const nombre = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+    if (
+      rows.some(
+        (r) =>
+          r.id !== original?.id &&
+          r.fecha === f.fecha &&
+          nombre(r.titulo) === nombre(f.titulo) &&
+          nombre(r.lugar) === nombre(f.lugar),
+      )
+    )
+      throw new ErrorEditorial('Esta cobertura ya existe. Revisa la lista.');
     const registro: Registro = {
       ...f,
       id: original?.id ?? crypto.randomUUID(),

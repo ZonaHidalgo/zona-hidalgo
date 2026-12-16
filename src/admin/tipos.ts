@@ -16,7 +16,10 @@ export type Base = {
       coberturas: { Row: Registro; Insert: Ficha; Update: Partial<Ficha>; Relationships: [] };
     };
     Views: Record<never, never>;
-    Functions: { es_editor: { Args: Record<never, never>; Returns: boolean } };
+    Functions: {
+      uso_fotos: { Args: Record<never, never>; Returns: number };
+      es_editor: { Args: Record<never, never>; Returns: boolean };
+    };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;
   };

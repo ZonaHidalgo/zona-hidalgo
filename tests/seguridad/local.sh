@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 export ZH_DB=$(openssl rand -hex 24) ZH_JWT=$(openssl rand -hex 32)
+export ZH_ANON=$(node tests/seguridad/firma.mjs anon) ZH_SERVICE=$(node tests/seguridad/firma.mjs service_role)
 export COMPOSE_PROJECT_NAME=zh_prueba_$$
 stack() { docker compose -f tests/seguridad/compose.yaml "$@"; }
 sql() { stack exec -T db psql -Xq -v ON_ERROR_STOP=1 -U postgres "$@"; }
@@ -11,8 +12,13 @@ sql <<SQL
 create role gateway login noinherit password '$ZH_DB';
 create role anon;
 create role authenticated;
-create role service_role;
-grant anon,authenticated to gateway;
+create role service_role bypassrls;
+create role supabase_storage_admin;
+create schema storage;
+grant usage on schema storage to anon,authenticated,service_role;
+grant all on schema storage to supabase_storage_admin;
+alter default privileges in schema storage grant select,insert,update,delete on tables to anon,authenticated,service_role;
+grant anon,authenticated,service_role to gateway;
 create schema auth;
 grant usage on schema auth to authenticated;
 create function auth.jwt() returns jsonb stable language sql as 'select current_setting(''request.jwt.claims'',true)::jsonb';
@@ -31,7 +37,13 @@ create publication supabase_realtime for table chat_messages,chat_settings;
 SQL
 stack up -d auth
 for i in {1..30}; do curl -sf http://127.0.0.1:15432/health >/dev/null && break; sleep 1; done
-sql < supabase/migrations/202612160001_coberturas.sql
+stack up -d storage
+for i in {1..20}; do curl -sf http://127.0.0.1:15434/status >/dev/null && break; sleep 1; done
+if ! curl -sf http://127.0.0.1:15434/status >/dev/null; then
+ echo "Storage no respondió en el plazo previsto." >&2
+ exit 1
+fi
+for migration in supabase/migrations/*.sql;do sql < "$migration";done
 stack exec -T db sh -ec 'printf "[local]\nuser=postgres\ndbname=postgres\n" >/tmp/servicio'
 stack exec -T -e PGSERVICEFILE=/tmp/servicio -e PGSERVICE=local -e DESTINO_PRIVADO=/tmp db bash < supabase/operaciones/respaldo-chat.sh
 stack exec -T db sh -ec 'createdb -U postgres copia; pg_restore -U postgres -d copia -e /tmp/chat-*/chat.dump'
@@ -42,11 +54,16 @@ sql -v respaldo_verificado=true < supabase/operaciones/desactivar-chat.sql
 test "$(sql -Atc "select count(*) from chat_messages,chat_settings where not is_active and not has_table_privilege('anon','chat_messages','INSERT') and not exists(select from pg_publication_tables where pubname='supabase_realtime')")" = 1
 stack up -d api
 for i in {1..30}; do curl -sf http://127.0.0.1:15431/ >/dev/null && break; sleep 1; done
+node scripts/codec.mjs
+SUPABASE_URL=http://127.0.0.1:15431 SUPABASE_ANON_KEY="$ZH_ANON" SUPABASE_SERVICE_ROLE_KEY="$ZH_SERVICE" deno run --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY --allow-net=127.0.0.1:15431,127.0.0.1:15432,127.0.0.1:15434,127.0.0.1:15435 supabase/functions/medios/index.ts &
+medios=$!
+trap 'kill "$medios" 2>/dev/null || true; stack down -v' EXIT
+for i in {1..20}; do curl -sf -X OPTIONS http://127.0.0.1:15435 >/dev/null && break; sleep 1; done
 if [[ -n "${ZH_UI:-}" ]]; then
   PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local npm run build
   node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port 4322 --ignore-lock &
   servidor=$!
-  trap 'kill "$servidor" 2>/dev/null || true; stack down -v' EXIT
+  trap 'kill "$medios" "$servidor" 2>/dev/null || true; stack down -v' EXIT
   for i in {1..30}; do curl -sf http://127.0.0.1:4322/zona-hidalgo/admin/ >/dev/null && break; sleep 1; done
   kill -0 "$servidor"
 fi

@@ -80,6 +80,7 @@ try {
     await page.getByText(/Solo se admiten/).waitFor();
     await file.setInputFiles(['src/assets/portada.jpeg', 'src/assets/Argel.jpg']);
     await page.getByText(/Fotos listas/).waitFor();
+    await input('descripcion').fill('Cobertura local de prueba.');
     await btn('Vista previa').click();
     await expect(page.locator('dialog img')).toHaveCount(2);
     await btn('Cerrar').click();

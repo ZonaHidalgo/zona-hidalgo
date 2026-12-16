@@ -1,6 +1,6 @@
 import { ArrowLeft, Check, Eye, ImagePlus, Link, Save, Trash2, X } from 'lucide';
 import { aviso, boton, campo, el } from './dom';
-import { fechaTexto, imagen, videoId, videoUrl, type Archivo } from './coberturas';
+import { ErrorEditorial, fechaTexto, imagen, videoId, videoUrl, type Archivo } from './coberturas';
 import { optimizar } from './fotos';
 import type { Ficha, Registro } from './tipos';
 
@@ -142,8 +142,8 @@ export function editor(
         try {
           await db.eliminar(registro);
           volver('Cobertura eliminada.');
-        } catch {
-          fallo();
+        } catch (e) {
+          fallo(e);
         }
       },
       Trash2,
@@ -157,10 +157,12 @@ export function editor(
     atras.disabled = si;
     form.setAttribute('aria-busy', String(si));
   }
-  function fallo() {
+  function fallo(e: unknown) {
     bloquear(false);
     error.textContent =
-      'No se completó la operación. Revisa la conexión, el espacio y si alguien editó esta ficha. Recarga antes de volver a intentarlo.';
+      e instanceof ErrorEditorial
+        ? e.message
+        : 'No se completó la operación. Revisa la conexión, el espacio y si alguien editó esta ficha. Recarga antes de volver a intentarlo.';
   }
   archivo.onchange = async () => {
     const files = Array.from(archivo.files ?? []);
@@ -173,7 +175,11 @@ export function editor(
     avisos.textContent = 'Optimizando…';
     try {
       const nuevas: string[] = [];
-      for (const f of files) nuevas.push(await optimizar(f));
+      for (const f of files) {
+        avisos.textContent =
+          'Optimizando foto ' + (nuevas.length + 1) + ' de ' + files.length + '…';
+        nuevas.push(await optimizar(f));
+      }
       fotos.push(...nuevas);
       verFotos();
       avisos.textContent = 'Fotos listas para guardar.';
@@ -187,7 +193,13 @@ export function editor(
     const id = videoId(video.input.value);
     video.input.setCustomValidity(id ? '' : 'Escribe el enlace HTTPS de un video de YouTube.');
     for (const c of [titulo.input, lugar.input, area])
-      c.setCustomValidity(c.value.trim() ? '' : 'Completa este campo.');
+      c.setCustomValidity(
+        /[<>]/.test(c.value)
+          ? 'Escribe texto sin etiquetas HTML.'
+          : c.value.trim()
+            ? ''
+            : 'Completa este campo.',
+      );
     if (!form.reportValidity() || !id) return;
     const ficha: Ficha = {
       titulo: titulo.input.value.trim(),
@@ -208,10 +220,13 @@ export function editor(
     bloquear(true);
     error.textContent = 'Guardando…';
     try {
-      await db.guardar(ficha, registro);
+      await db.guardar(ficha, registro, (pct) => {
+        error.textContent =
+          pct < 100 ? 'Enviando cobertura · ' + pct + ' %' : 'Verificando fotos y guardando…';
+      });
       volver(ficha.publicado ? 'Cobertura publicada.' : 'Borrador guardado.');
-    } catch {
-      fallo();
+    } catch (e) {
+      fallo(e);
     }
   }
   form.oninput = () => {

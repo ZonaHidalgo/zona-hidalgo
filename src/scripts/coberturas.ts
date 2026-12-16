@@ -1,5 +1,5 @@
 import type { Registro } from '../admin/tipos';
-import { columnas, enlace, fechaTexto, imagen, videoUrl } from '../admin/coberturas';
+import { columnas, enlace, fechaTexto, rutaFoto, videoUrl } from '../admin/coberturas';
 
 export function iniciar(clave: string) {
   const galeria = document.querySelector<HTMLElement>('#galeria')!;
@@ -19,21 +19,38 @@ export function iniciar(clave: string) {
     const meta = document.createElement('p');
     meta.textContent = fechaTexto(r.fecha) + ' · ' + r.lugar;
     ficha.append(meta, h);
-    const fotos = seleccionado ? [r.foto1, r.foto2] : [r.foto1];
-    for (const src of fotos)
-      if (src) {
-        const img = new Image();
-        img.loading = 'lazy';
-        img.alt = 'Fotografía de ' + r.titulo;
-        img.src = imagen(src);
-        ficha.append(img);
-      }
+    for (let n = 1; n <= Math.min(r.fotos, seleccionado ? 2 : 1); n++) {
+      const img = new Image();
+      img.loading = 'lazy';
+      img.alt = 'Fotografía ' + n + ' de ' + r.titulo;
+      img.onerror = () => img.replaceWith(document.createTextNode('Imagen no disponible.'));
+      img.src = rutaFoto(r, n);
+      ficha.append(img);
+    }
     const texto = document.createElement('p');
     texto.textContent = r.descripcion;
     const link = document.createElement('a');
     link.href = seleccionado ? videoUrl(r.video) : enlace(r.id);
     link.textContent = seleccionado ? 'Ver en YouTube' : 'Ver cobertura';
     ficha.append(texto, link);
+    if (seleccionado) {
+      const boton = document.createElement('button');
+      boton.textContent = 'Compartir cobertura';
+      const url = new URL(enlace(r.id), location.href).href;
+      boton.onclick = async () => {
+        try {
+          if (navigator.share) await navigator.share({ title: r.titulo, url });
+          else {
+            await navigator.clipboard.writeText(url);
+            boton.textContent = 'Enlace copiado';
+          }
+        } catch (e) {
+          if (!(e instanceof DOMException && e.name === 'AbortError'))
+            window.prompt('Copia el enlace de esta cobertura', url);
+        }
+      };
+      ficha.append(boton);
+    }
     return ficha;
   }
   async function cargar() {
@@ -43,7 +60,7 @@ export function iniciar(clave: string) {
       if (seleccionado && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(seleccionado))
         throw Error();
       const q = new URLSearchParams({
-        select: columnas + ',foto1' + (seleccionado ? ',foto2' : ''),
+        select: columnas,
         publicado: 'eq.true',
         order: 'fecha.desc,id.asc',
         limit: '3',

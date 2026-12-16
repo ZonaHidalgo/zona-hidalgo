@@ -1,0 +1,3 @@
+[functions.medios]
+# Lectura pública de fotos publicadas. Para escribir se comprueba el JWT en Auth y es_editor con RLS.
+verify_jwt = false

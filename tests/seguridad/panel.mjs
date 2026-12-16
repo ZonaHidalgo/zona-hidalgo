@@ -14,13 +14,14 @@ export async function probar(email, password) {
       if (u.origin === new URL(origen).origin) return route.continue();
       if (u.origin !== api || caida) return route.abort();
       const auth = u.pathname.startsWith('/auth/v1/');
-      if (!auth && !u.pathname.startsWith('/rest/v1/')) return route.abort();
+      const edge = u.pathname === '/functions/v1/medios';
+      if (!edge && !auth && !u.pathname.startsWith('/rest/v1/')) return route.abort();
       const headers = r.headers();
       delete headers.host;
       const destino =
         'http://127.0.0.1:' +
-        (auth ? '15432' : '15431') +
-        u.pathname.replace(/^\/(auth|rest)\/v1/, '') +
+        (edge ? '15435' : auth ? '15432' : '15431') +
+        (edge ? '/' : u.pathname.replace(/^\/(auth|rest)\/v1/, '')) +
         u.search;
       const response = await fetch(destino, {
         headers,
@@ -59,15 +60,22 @@ export async function probar(email, password) {
       };
       await login(password);
       await btn('Nueva cobertura').click();
-      await input('titulo').fill('Prueba <script>texto</script>');
+      await input('titulo').fill('Festival de prueba');
       await input('fecha').fill('2026-12-16');
       await input('lugar').fill('Hidalgo');
-      await input('descripcion').fill('<img src=x onerror=alert(1)>');
+      await input('descripcion').fill('<script>prueba</script>');
+      await input('video').fill('https://youtu.be/abcdefghijk');
+      await btn('Vista previa').click();
+      await expect(page.locator('dialog')).toHaveCount(0);
+      await input('descripcion').fill('Ejercicio de publicación local.');
       await input('video').fill('https://youtu.be/abcdefghijk');
       const file = page.locator('input[type=file]');
       await file.setInputFiles(['src/assets/portada.jpeg', 'src/assets/Argel.jpg']);
       await page.getByText('Fotos listas para guardar.').waitFor();
       console.log('Imágenes', await page.locator('.pieza span').allTextContents());
+      await btn('Vista previa').click();
+      await expect(page.locator('dialog img')).toHaveCount(2);
+      await btn('Cerrar').click();
       await btn('Guardar borrador').click();
       await page.getByText('Borrador guardado.').waitFor();
       await page.getByTitle('Editar').click();
@@ -77,10 +85,16 @@ export async function probar(email, password) {
       const url = await input('enlace').inputValue();
       assert(url.startsWith(origen + '?cobertura='));
       await page.goto(url);
-      await expect(page.locator('.coberturas article h3')).toHaveText(
-        'Prueba <script>texto</script>',
-      );
+      await expect(page.locator('.coberturas article h3')).toHaveText('Festival de prueba');
       await expect(page.locator('.coberturas img')).toHaveCount(2);
+      await expect
+        .poll(() =>
+          page
+            .locator('.coberturas img')
+            .evaluateAll((imgs) => imgs.filter((i) => i.naturalWidth > 0).length),
+        )
+        .toBe(2);
+      await btn('Compartir cobertura').waitFor();
       await expect(page.locator('.coberturas a')).toHaveAttribute(
         'href',
         'https://www.youtube.com/watch?v=abcdefghijk',

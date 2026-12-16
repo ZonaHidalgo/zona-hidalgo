@@ -331,6 +331,32 @@ export function panel(
           el('strong', '', rows.length + ' de 300 espacios'),
           el('p', 'muted', 'Cada ficha admite dos fotos de hasta 180 KiB.'),
         );
+        const uso = el('p', 'muted');
+        ayuda.append(uso);
+        if (rows.length >= 240)
+          ayuda.append(
+            el(
+              'p',
+              'aviso',
+              'Quedan ' + (300 - rows.length) + ' espacios. Revisa el archivo antes de añadir más.',
+            ),
+          );
+        if (db.uso) {
+          uso.textContent = 'Consultando el espacio…';
+          db.uso()
+            .then((bytes) => {
+              uso.textContent =
+                'Fotos en ' +
+                (demo ? 'la demo' : 'Storage') +
+                ' · ' +
+                (bytes / 1048576).toFixed(2) +
+                ' MiB ' +
+                (demo ? 'estimados' : 'medidos');
+              if (!demo && bytes >= 800000000)
+                ayuda.append(el('p', 'aviso', 'Revisa la cuota de Storage antes de continuar.'));
+            })
+            .catch(() => (uso.textContent = 'Medición de fotos no disponible.'));
+        }
         pie.append(programa, ayuda);
         zona.append(pie);
       }
