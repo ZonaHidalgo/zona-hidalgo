@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://xqakbslqwrujbiezzvqm.supabase.co; base-uri 'none'; form-action 'none'"
+    />
+    <title>Revisión privada · Zona Hidalgo Radio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f8f4ed;
+        color: #241613;
+        font: 1rem/1.5 system-ui;
+        margin: 0;
+      }
+      main {
+        max-width: 36rem;
+        margin: auto;
+        padding: clamp(20px, 6vw, 56px) 22px;
+      }
+      strong,
+      a {
+        color: #a42016;
+      }
+      strong {
+        letter-spacing: 0.12em;
+        font-size: 0.78rem;
+      }
+      h1 {
+        line-height: 1.05;
+        font: bold clamp(2.4rem, 8vw, 3.5rem)/1 Georgia;
+        margin: 16px 0;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin-top: 18px;
+      }
+      input,
+      button {
+        font: inherit;
+        border-radius: 10px;
+        padding: 0.78em 1em;
+        width: 100%;
+        margin-top: 6px;
+      }
+      input {
+        border: 1px solid #988981;
+      }
+      button {
+        border: none;
+        cursor: pointer;
+        font-weight: 650;
+        background: #a82015;
+        color: white;
+        margin-top: 16px;
+      }
+      button + button {
+        color: #fff;
+        background: #2c211d;
+      }
+      button:disabled {
+        opacity: 0.65;
+      }
+      small {
+        display: block;
+        margin-top: 10px;
+      }
+      a {
+        font-weight: 600;
+      }
+      p[role] {
+        color: #941609;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #d6ccc3;
+        margin: 26px 0;
+      }
+      :focus-visible {
+        outline: 3px solid #166490;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <strong>ZONA HIDALGO RADIO · FASE 6</strong>
+      <h1>Revisión privada</h1>
+      <p>
+        Consulta los datos publicados o revisa el acceso al panel. Las claves públicas se usan en
+        esta pestaña. Las operaciones en el panel conectado afectan al proyecto real.
+      </p>
+      <section id="config">
+        <label for="publica">Publishable key</label>
+        <input
+          id="publica"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="sb_publishable_…"
+          maxlength="170"
+        />
+        <div id="legacy">
+          <label for="anon">Legacy anon · para fotos publicadas</label>
+          <input
+            id="anon"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="eyJ…"
+            maxlength="1800"
+          />
+        </div>
+        <small
+          >Usa únicamente claves públicas de Zona Hidalgo en Supabase → Settings → API Keys. Nunca
+          introduzcas una clave secret, service_role o de usuario.</small
+        >
+        <button id="conectar">Comprobar conexión</button>
+      </section>
+      <p role="status"></p>
+      <section id="destinos" hidden>
+        <button id="sitio">Ver sitio público</button>
+        <button id="panel">Abrir acceso administrativo</button>
+        <p><a href="#" id="cerrar">Olvidar claves de esta pestaña</a></p>
+      </section>
+      <hr />
+      <a href="/demo/" id="demo">Explorar el panel de demostración</a>
+      <small>Sin claves. Puedes probar la edición sin guardar cambios en Supabase.</small>
+    </main>
+    <script src="/inicio.js"></script>
+  </body>
+</html>

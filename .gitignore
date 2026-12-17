@@ -6,3 +6,4 @@ test-results/
 .env
 .env.*
 supabase/functions/medios/codec.js
+dist-privada/
