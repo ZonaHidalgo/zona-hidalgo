@@ -65,6 +65,8 @@ sql -c 'drop policy inesperada on chat_settings'
 echo 'Chat restaurado y rechazo de política desconocida verificados.'
 sql -v respaldo_verificado=true < supabase/operaciones/desactivar-chat.sql
 test "$(sql -Atc "select count(*) from chat_messages,chat_settings where not is_active and not has_table_privilege('anon','chat_messages','INSERT') and not exists(select from pg_publication_tables where pubname='supabase_realtime')")" = 1
+sql < supabase/operaciones/verificar.sql > /dev/null
+echo "Permisos, RLS, publicación y bucket verificados."
 stack up -d api
 for i in {1..30}; do curl -sf http://127.0.0.1:15431/ >/dev/null && break; sleep 1; done
 node scripts/codec.mjs
@@ -74,13 +76,16 @@ trap 'kill "$medios" 2>/dev/null || true; stack down -v' EXIT
 for i in {1..20}; do curl -sf -X OPTIONS http://127.0.0.1:15435 >/dev/null && break; sleep 1; done
 if [[ -n "${ZH_UI:-}" ]]; then
   PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local npm run build
+  node tests/seguridad/entrega.mjs
   node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port 4322 --ignore-lock &
   servidor=$!
   trap 'kill "$medios" "$servidor" 2>/dev/null || true; stack down -v' EXIT
   for i in {1..30}; do curl -sf http://127.0.0.1:4322/zona-hidalgo/admin/ >/dev/null && break; sleep 1; done
   kill -0 "$servidor"
 fi
-if [[ -n "${ZH_RESPALDO:-}" ]]; then
+if [[ -n "${ZH_CONTINUIDAD:-}" ]]; then
+  node tests/seguridad/continuidad.mjs
+elif [[ -n "${ZH_RESPALDO:-}" ]]; then
   node tests/seguridad/respaldo.mjs
 elif [[ -n "${ZH_DIRECTORIO:-}" ]]; then
   node tests/seguridad/directorio.mjs

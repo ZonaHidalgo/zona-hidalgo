@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:entrega": "astro build && node scripts/verificar-entrega.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run tests/unit",
@@ -16,6 +17,8 @@
     "test:panel": "ZH_UI=1 bash tests/seguridad/local.sh",
     "test:actualizacion": "ZH_REVISION=1 ZH_UI=1 bash tests/seguridad/local.sh",
     "demo": "node scripts/demo.mjs",
+    "test:continuidad": "ZH_CONTINUIDAD=1 bash tests/seguridad/local.sh",
+    "test:motores": "npm run demo && node tests/demo/navegadores.mjs",
     "test:demo": "npm run demo && node tests/demo/verificar.mjs",
     "test:directorio": "ZH_DIRECTORIO=1 ZH_UI=1 bash tests/seguridad/local.sh",
     "test:respaldo": "ZH_RESPALDO=1 ZH_UI=1 bash tests/seguridad/local.sh"

@@ -1,0 +1,59 @@
+// Control adicional para la futura entrega. Las revisiones locales sin Supabase
+// siguen pudiendo usar npm run build.
+import { readFileSync, readdirSync, lstatSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+
+export function verificar(dir, clave) {
+  assert(
+    /^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(clave),
+    'Falta una clave publicable de entrega',
+  );
+  const archivos = readdirSync(dir, { recursive: true });
+  let configurado = false;
+  for (const ruta of archivos) {
+    const destino = join(dir, ruta),
+      stat = lstatSync(destino);
+    assert(!stat.isSymbolicLink() && !ruta.split('/').some((n) => n.startsWith('.')));
+    if (stat.isDirectory()) continue;
+    assert(
+      /^(?:index\.html|admin\/index\.html|archivo-OFL\.txt|_astro\/[\w.-]+\.(?:js|css|woff2|webp|avif|png|svg|jpe?g))$/.test(
+        ruta,
+      ),
+      'Archivo inesperado en dist',
+    );
+    if (!/\.(?:js|html)$/.test(ruta)) continue;
+    const texto = readFileSync(destino, 'utf8');
+    assert(
+      !/sb_secret_[a-zA-Z0-9_-]{16,}|sbp_[a-z0-9]{30,}|sb_publishable_local|BEGIN (?:RSA |EC )?PRIVATE KEY|eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/.test(
+        texto,
+      ),
+      'Revisar credenciales de la entrega',
+    );
+    if (texto.includes(clave)) configurado = true;
+    if (!ruta.endsWith('html')) continue;
+    assert(texto.includes('Content-Security-Policy') && texto.includes('no-referrer'));
+    for (const [, attrs, body] of texto.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+      if (/\bsrc=/.test(attrs)) continue;
+      assert(
+        texto.includes(
+          'sha256-' + createHash('sha256').update(body.replaceAll('\r\n', '\n')).digest('base64'),
+        ),
+        'Script sin huella CSP',
+      );
+    }
+    if (ruta === 'index.html')
+      assert(
+        texto.includes('data-espera') &&
+          texto.includes('data-horarios="[]"') &&
+          !/Cotorreando y Anime|527751641031|zonahidalgo38@gmail\.com/i.test(texto),
+        'La portada contiene datos originales',
+      );
+  }
+  assert(
+    configurado && archivos.includes('index.html') && archivos.includes('admin/index.html'),
+    'Entrega incompleta',
+  );
+}
+if (import.meta.main) verificar('dist', process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY);
