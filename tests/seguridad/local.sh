@@ -111,13 +111,18 @@ for i in {1..20}; do curl -sf -X OPTIONS http://127.0.0.1:15435 >/dev/null && br
 if [[ -n "${ZH_UI:-}" ]]; then
   PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local npm run build
   node tests/seguridad/entrega.mjs
-  node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port 4322 --ignore-lock &
+  if [[ -n "${ZH_VISTA:-}" ]];then
+    node tests/seguridad/vista.mjs &
+  else
+    node node_modules/astro/bin/astro.mjs preview --host 127.0.0.1 --port 4322 --ignore-lock &
+  fi
   servidor=$!
   trap 'kill "$medios" "$servidor" 2>/dev/null || true; stack down -v' EXIT
   for i in {1..30}; do curl -sf http://127.0.0.1:4322/zona-hidalgo/admin/ >/dev/null && break; sleep 1; done
   kill -0 "$servidor"
 fi
 if [[ -n "${ZH_INTEGRACION:-}" ]]; then
+  if [[ -n "${ZH_VISTA:-}" ]];then wait "$servidor"; exit 0;fi
   node tests/seguridad/integracion.mjs
   node tests/seguridad/consumo.mjs
 elif [[ -n "${ZH_CONTINUIDAD:-}" ]]; then
