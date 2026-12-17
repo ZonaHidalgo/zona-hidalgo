@@ -16,7 +16,8 @@
     "test:panel": "ZH_UI=1 bash tests/seguridad/local.sh",
     "test:actualizacion": "ZH_REVISION=1 ZH_UI=1 bash tests/seguridad/local.sh",
     "demo": "node scripts/demo.mjs",
-    "test:demo": "npm run demo && node tests/demo/verificar.mjs"
+    "test:demo": "npm run demo && node tests/demo/verificar.mjs",
+    "test:directorio": "ZH_DIRECTORIO=1 ZH_UI=1 bash tests/seguridad/local.sh"
   },
   "dependencies": {
     "@jsquash/webp": "1.5.0",

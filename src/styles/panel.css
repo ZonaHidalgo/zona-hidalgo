@@ -799,3 +799,4 @@ input[type='date'] {
 .miniatura{max-width:min(100%,290px);max-height:215px;object-fit:contain;}
 .campo{min-width:0;grid-template-columns:minmax(0,1fr);}
 input[type=time],input[type=datetime-local]{appearance:none;}
+.secreto { overflow-wrap:anywhere; user-select:all; }

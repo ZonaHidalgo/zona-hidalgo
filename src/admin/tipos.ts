@@ -36,6 +36,7 @@ export type Base = {
     Functions: {
       uso_fotos: { Args: Record<never, never>; Returns: number };
       es_editor: { Args: Record<never, never>; Returns: boolean };
+      exigir_segundo_factor: { Args: Record<never, never>; Returns: boolean };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

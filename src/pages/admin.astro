@@ -27,7 +27,7 @@ import '../styles/panel.css';
       import { panel } from '../admin/panel';
       const root = document.querySelector('main')!;
       root.style.setProperty('--foto','url("'+root.dataset.fondo+'")');
-      if (self === top) acceso(root,async (db,email,salir)=>panel(root,archivo(db),email,salir,conectarCartelera(db),conectarDirectorio(db)))
+      if (self === top) acceso(root,async (db,email,salir)=>panel(root,archivo(db),email,salir,conectarCartelera(db),conectarDirectorio(db),db))
         .catch(()=>root.textContent='No pudimos iniciar el panel. Revisa el acceso al almacenamiento del navegador.');
     </script>
   </body>

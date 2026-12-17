@@ -1,3 +1,4 @@
+import { segundoPaso } from './seguridad';
 import { ArrowRight, Eye, EyeOff, Radio } from 'lucide';
 import { aviso, boton, campo, el, icono, marca } from './dom';
 import { conectar, configurado, type Cliente } from './cliente';
@@ -223,7 +224,7 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
         } else {
           const { error } = await auth.signInWithPassword({ email, password });
           if (error) throw error;
-          await entrar();
+          await segundoPaso(root, db, entrar, salir);
         }
       },
       () =>
@@ -243,9 +244,16 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       }
       const { error } = await auth.exchangeCodeForSession(code);
       if (error) throw error;
-      await comprobar();
-      mostrar('cambiar');
-    } else if ((await auth.getSession()).data.session) await entrar();
+      await segundoPaso(
+        root,
+        db,
+        async () => {
+          await comprobar();
+          mostrar('cambiar');
+        },
+        salir,
+      );
+    } else if ((await auth.getSession()).data.session) await segundoPaso(root, db, entrar, salir);
     else mostrar();
   } catch {
     mostrar(

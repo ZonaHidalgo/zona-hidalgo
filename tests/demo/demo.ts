@@ -222,7 +222,7 @@ function inicio() {
   portada(
     root,
     'demo',
-    async () => panel(root, db, 'demo local', inicio, cartelera, directorio, true),
+    async () => panel(root, db, 'demo local', inicio, cartelera, directorio),
     () => {},
     temporal ? 'Este navegador solo conservará los cambios hasta cerrar la página.' : '',
   );

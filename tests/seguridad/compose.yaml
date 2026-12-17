@@ -33,6 +33,9 @@ services:
       GOTRUE_DB_DATABASE_URL: postgres://postgres:${ZH_DB:?}@db/postgres?sslmode=disable&search_path=auth
       GOTRUE_SITE_URL: http://127.0.0.1:4322/zona-hidalgo/admin/
       GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      GOTRUE_PASSWORD_MIN_LENGTH: 12
       GOTRUE_JWT_SECRET: ${ZH_JWT:?}
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_JWT_AUD: authenticated

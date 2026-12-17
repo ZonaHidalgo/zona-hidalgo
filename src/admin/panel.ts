@@ -1,5 +1,8 @@
+import type { Cliente } from './cliente';
+import { seguridad } from './seguridad';
 import { gestionar, type Cartelera } from './cartelera';
 import {
+  ShieldCheck,
   LayoutDashboard,
   Images,
   CalendarDays,
@@ -40,6 +43,7 @@ const secciones: [string, IconNode][] = [
   ['Videos', Clapperboard],
   ['Patrocinadores', Handshake],
   ['Contacto y redes', AtSign],
+  ['Seguridad', ShieldCheck],
 ];
 export function panel(
   root: HTMLElement,
@@ -48,8 +52,9 @@ export function panel(
   salir: () => void,
   cartelera: Cartelera,
   directorio: Directorio,
-  demo = false,
+  cliente?: Cliente,
 ) {
+  const demo = !cliente;
   const shell = el('div', 'panel'),
     side = el('aside'),
     nav = el('nav'),
@@ -68,6 +73,7 @@ export function panel(
     ...links.slice(2, 7),
     el('p', 'ceja', 'Configuración'),
     links[7],
+    links[8],
   );
   function dejarFormulario() {
     if (zona.querySelector('form[aria-busy="true"]')) return false;
@@ -245,6 +251,10 @@ export function panel(
         mensaje,
         directorio,
       );
+      return;
+    }
+    if (i === 8) {
+      void seguridad(zona, cliente);
       return;
     }
     if (i > 1) {
