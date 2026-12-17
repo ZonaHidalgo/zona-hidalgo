@@ -1,3 +1,4 @@
+import { proteger } from './scripts/csp.mjs';
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -6,6 +7,7 @@ export default defineConfig({
   base: '/zona-hidalgo/',
   trailingSlash: 'always',
   output: 'static',
+  integrations: [{ name: 'csp-publica', hooks: { 'astro:build:done': proteger } }],
   vite: {
     plugins: [
       tailwindcss(),

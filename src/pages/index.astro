@@ -13,6 +13,8 @@ import '../styles/sitio.css';
 import logo from '../../logo.jpg';
 import marca from '../../logo-radio.webp';
 
+import Plantilla from '../components/Plantilla.astro';
+const conectado = Boolean(import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 const equipo = await getCollection('equipo');
 const navegacion = {
   videos: 'YouTube',
@@ -33,6 +35,7 @@ const descripcion =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <meta name="theme-color" content="#131313" />
@@ -53,6 +56,7 @@ const descripcion =
     <a class="saltar" href="#contenido">
       Saltar al contenido
     </a>
+    {conectado && <noscript>Activa JavaScript para consultar los datos actualizados de la emisora.</noscript>}
     <header>
       <div class="ancho cabecera flex items-center justify-between gap-3">
         <Marca />
@@ -76,7 +80,7 @@ const descripcion =
             <Icono nombre="sonido" />
             Radio
           </a>
-          <a class="whatsapp flex items-center gap-2" href={whatsapp} aria-label="WhatsApp">
+          <a class="whatsapp flex items-center gap-2" data-whatsapp hidden={conectado} href={conectado ? undefined : whatsapp} aria-label="WhatsApp">
             <Icono nombre="whatsapp" />
             <span>WhatsApp</span>
           </a>
@@ -103,9 +107,9 @@ const descripcion =
             <h2 id="titulo-canal">Zona Hidalgo en YouTube</h2>
             <p>Explora los videos en nuestro canal oficial. Allí puedes suscribirte y activar los avisos de nuevas publicaciones.</p>
           </div>
-          <a class="tira" href={estacion.redes.YouTube} target="_blank" rel="noopener noreferrer">
+          <a class="tira" hidden={conectado} href={conectado ? undefined : estacion.redes.YouTube} target="_blank" rel="noopener noreferrer">
             <Icono nombre="youtube" />
-            <span>@ZonaHidalgoRadio</span>
+            <span>{conectado ? 'Canal oficial' : '@ZonaHidalgoRadio'}</span>
             <Icono nombre="externo" />
             <span class="sr-only">Abrir YouTube en otra pestaña</span>
           </a>
@@ -122,6 +126,10 @@ const descripcion =
       </section>
       <script>
         const clave = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        if (clave) {
+          window.addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); });
+          window.addEventListener('pagehide',e=>{ if(e.persisted) document.body.hidden=true; });
+        }
         if (clave) import('../scripts/directorio').then(({cargarDirectorio})=>cargarDirectorio(clave));
         if (clave) import('../scripts/cartelera').then(({cargarCartelera})=>cargarCartelera(clave));
       </script>
@@ -130,6 +138,8 @@ const descripcion =
       <section class="ancho bloque" id="equipo">
         <h2 class="titulo">Equipo</h2>
         <div class="personas grid grid-cols-2 md:max-w-[620px]">
+          {conectado && <p data-espera role="status">Equipo pendiente de consulta.</p>}
+          <Plantilla>
           {equipo.map(({ id, data }) => (
             <details data-persona={id}>
               <summary>
@@ -146,13 +156,14 @@ const descripcion =
                   )}
                 </span>
                 <span class="nombre">
-                  {data.nombre}
+                  {conectado ? '' : data.nombre}
                   <Icono nombre="sumar" />
                 </span>
               </summary>
-              <p>{data.bio}</p>
+              <p>{conectado ? '' : data.bio}</p>
             </details>
           ))}
+          </Plantilla>
         </div>
       </section>
       <Galeria />
@@ -166,15 +177,16 @@ const descripcion =
         <div class="contactos grid md:grid-cols-2 gap-8">
           <div>
             <h2>Contacto</h2>
-            <a href={'mailto:' + estacion.correo}>{estacion.correo}</a>
-            <a href={'tel:+' + estacion.telefono}>+52 775 164 1031</a>
-            <a href={whatsapp}>
+            {conectado && <p data-espera role="status">Contacto pendiente de consulta.</p>}
+            <a data-correo hidden={conectado} href={conectado ? undefined : 'mailto:' + estacion.correo}>{conectado ? '' : estacion.correo}</a>
+            <a data-telefono hidden={conectado} href={conectado ? undefined : 'tel:+' + estacion.telefono}>{conectado ? '' : '+52 775 164 1031'}</a>
+            <a data-whatsapp hidden={conectado} href={conectado ? undefined : whatsapp}>
               WhatsApp <Icono nombre="externo" />
             </a>
           </div>
           <div class="redes">
             {Object.entries(estacion.redes).map(([nombre, href]) => (
-              <a href={href} data-red={nombre.toLowerCase()}>
+              <a hidden={conectado} href={conectado ? undefined : href} data-red={nombre.toLowerCase()}>
                 {nombre}
                 <Icono nombre="externo" />
               </a>

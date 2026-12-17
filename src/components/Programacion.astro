@@ -4,6 +4,8 @@ import { Image } from 'astro:assets';
 import Icono from './Icono.astro';
 import { estacion } from '../lib/estacion';
 import { dias } from '../lib/horario';
+import Plantilla from '../components/Plantilla.astro';
+const conectado = Boolean(import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 const programas = await getCollection('programas');
 const horarios = programas.map(({ data: { nombre, dias, inicio, fin } }) => ({
   nombre,
@@ -13,7 +15,7 @@ const horarios = programas.map(({ data: { nombre, dias, inicio, fin } }) => ({
 }));
 ---
 
-<aside class="guia" aria-label="Horario de radio" data-horarios={JSON.stringify(horarios)} hidden>
+<aside class="guia" aria-label="Horario de radio" data-horarios={JSON.stringify(conectado ? [] : horarios)} hidden>
   <div class="ancho flex items-center justify-between gap-5">
     <div id="actual" hidden>
       <span class="etiqueta">En horario ahora</span>
@@ -39,36 +41,39 @@ const horarios = programas.map(({ data: { nombre, dias, inicio, fin } }) => ({
       <Icono nombre="reloj" /> Hora del centro de México
     </span>
   </div>
+  {conectado && <p data-espera role="status">Programación pendiente de consulta.</p>}
+  <Plantilla>
   {programas.map(({ id, data }) => (
     <article class="programa" id={id}>
       <Image
         src={data.cartel}
         widths={[280, 480, 720]}
         sizes="(max-width: 800px) 90vw, 300px"
-        alt={data.nombre}
+        alt={conectado ? '' : data.nombre}
       />
       <div>
         <p class="etiqueta">
-          {data.dias.map((d) => dias[d]).join(' / ')} · {data.inicio} – {data.fin}
+          {!conectado && data.dias.map((d) => dias[d]).join(' / ') + ' · '+data.inicio+' – '+data.fin}
         </p>
-        <h3>{data.nombre}</h3>
+        <h3>{conectado ? '' : data.nombre}</h3>
         <details>
           <summary>
             Sobre el programa <Icono nombre="sumar" />
           </summary>
-          <p>{data.descripcion}</p>
+          <p>{conectado ? '' : data.descripcion}</p>
         </details>
         <a href={estacion.radio} class="enlace" target="_blank" rel="noopener noreferrer">
           <Icono nombre="sonido" /> Escuchar la radio en vivo
           <span class="sr-only">en otra pestaña</span>
         </a>
       </div>
-      <button hidden class="compartir redondo" data-id={id} aria-label={'Compartir ' + data.nombre}>
+      <button hidden class="compartir redondo" data-id={id} aria-label={conectado ? 'Compartir' : 'Compartir ' + data.nombre}>
         <Icono nombre="compartir" />
       </button>
       <div class="resultado" role="status"></div>
     </article>
   ))}
+  </Plantilla>
 </section>
 <script>
   import { emisiones, dias, type Programa } from '../lib/horario';

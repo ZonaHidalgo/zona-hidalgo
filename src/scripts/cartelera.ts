@@ -6,7 +6,7 @@ export async function cargarCartelera(clave: string) {
   try {
     const r = await fetch('https://xqakbslqwrujbiezzvqm.supabase.co/rest/v1/cartelera?' + query, {
       headers: { apikey: clave },
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(4500),
       cache: 'no-store',
     });
     if (!r.ok) return;
@@ -37,6 +37,6 @@ export async function cargarCartelera(clave: string) {
       seccion.hidden = false;
     }
   } catch {
-    /* La programación estática y el canal siguen disponibles. */
+    /* Las secciones independientes siguen disponibles. */
   }
 }

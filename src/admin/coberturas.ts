@@ -71,11 +71,15 @@ export function archivo(db: Cliente): Archivo {
       xhr.upload.onprogress = (e) => {
         if (e.lengthComputable) avance?.(Math.round((e.loaded * 100) / e.total));
       };
-      xhr.onerror = xhr.ontimeout = () =>
+      xhr.onerror = xhr.ontimeout = () => {
+        window.dispatchEvent(new Event('zh-interrupcion'));
         reject(
           new ErrorEditorial('Conexión interrumpida. Revisa la lista antes de volver a guardar.'),
         );
+      };
       xhr.onload = () => {
+        if (xhr.status >= 500 || xhr.status === 429)
+          window.dispatchEvent(new Event('zh-interrupcion'));
         if (xhr.status === 200 && xhr.response?.registro) {
           resolve(xhr.response.registro);
           return;

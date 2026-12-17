@@ -103,10 +103,34 @@ export async function editar(page) {
   await expect(web.locator('.personas details')).toHaveCount(2);
   caida = true;
   await web.reload();
-  await expect(web.locator('#programacion .etiqueta')).toContainText('20:00');
-  await expect(web.locator('.hero .boton')).toHaveAttribute('href', /ZonaHidalgoRadio/);
+  await expect(web.locator('#programacion [data-espera]')).toContainText('temporalmente');
+  await expect(
+    web.locator('.programa,.personas details,[href^="mailto:"],[href^="tel:"]'),
+  ).toHaveCount(0);
+  await expect(web.locator('.hero .boton')).toBeHidden();
   await expect(web.locator('.radio-fija')).toHaveAttribute('href', /radiostream123/);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  caida = false;
+  await web.locator('#programacion [data-espera] button').click();
+  await expect(web.locator('#programacion .etiqueta')).toContainText('20:15');
+  await expect(web.locator('.personas details')).toHaveCount(2);
+  await web.route('**/rest/v1/contacto?*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 5500));
+    await route.abort().catch(() => {});
+  });
+  await web.reload({ waitUntil: 'domcontentloaded' });
+  await expect(web.locator('#programacion .etiqueta')).toContainText('20:15');
+  await expect(web.locator('#contacto [data-espera]')).toContainText('temporalmente', {
+    timeout: 6500,
+  });
+  await expect(web.locator('[href^="mailto:"]')).toHaveCount(0);
+  await page.context().setOffline(true);
+  await expect(page.getByText(/Servicio interrumpido/)).toBeVisible();
+  await page.context().setOffline(false);
+  await btn('Comprobar conexión').click();
+  await expect(page.getByText(/Servicio interrumpido/)).toBeHidden();
   await web.close();
-  console.log('Edición AAL2, móvil, publicación, retirada, enlaces y reserva estática correctos.');
+  console.log(
+    'Edición AAL2, móvil, publicación, retirada, enlaces y caída, reintento y espera acotada correctos.',
+  );
 }

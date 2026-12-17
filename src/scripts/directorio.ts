@@ -6,24 +6,33 @@ function contacto(c: Contacto) {
   for (const k of Object.keys(reglas) as (keyof Contacto)[]) {
     const v = c[k];
     if (v === null && ['instagram', 'facebook', 'tiktok', 'twitch'].includes(k)) continue;
-    if (!v || !reglas[k].test(v)) return;
+    if (!v || !reglas[k].test(v)) throw Error();
   }
-  const tel = document.querySelector<HTMLAnchorElement>('a[href^="tel:"]')!;
-  const mail = document.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')!;
-  if (tel.href !== 'tel:+' + c.telefono) tel.textContent = '+' + c.telefono;
+  const tel = document.querySelector<HTMLAnchorElement>('[data-telefono]')!;
+  const mail = document.querySelector<HTMLAnchorElement>('[data-correo]')!;
+  tel.textContent = c.telefono.replace(/^52(\d{3})(\d{3})(\d{4})$/, '52 $1 $2 $3');
+  tel.prepend('+');
   tel.href = 'tel:+' + c.telefono;
   mail.href = 'mailto:' + c.correo;
   mail.textContent = c.correo;
-  for (const enlace of document.querySelectorAll<HTMLAnchorElement>('a[href^="https://wa.me/"]'))
+  tel.hidden = mail.hidden = false;
+  for (const enlace of document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp]')) {
     enlace.href = 'https://wa.me/' + c.whatsapp;
+    enlace.hidden = false;
+  }
   for (const red of canales) {
     const enlace = document.querySelector<HTMLAnchorElement>('[data-red=' + red + ']')!;
     const v = c[red];
-    if (v) enlace.href = v;
-    else enlace.remove();
+    if (v) {
+      enlace.href = v;
+      enlace.hidden = false;
+    } else enlace.remove();
   }
-  for (const a of document.querySelectorAll<HTMLAnchorElement>('.hero .boton,#videos .tira'))
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.hero .boton,#videos .tira')) {
     a.href = c.youtube;
+    a.hidden = false;
+  }
+  document.querySelector('#contacto [data-espera]')?.remove();
   const nombre = new URL(c.youtube).pathname.split('/')[1];
   document.querySelector('#videos .tira span')!.textContent = nombre.startsWith('@')
     ? nombre
@@ -34,8 +43,9 @@ function directorio(filas: Fila[]) {
   const programas = document.querySelector<HTMLElement>('#programacion')!;
   const personas = document.querySelector<HTMLElement>('.personas')!;
   const patrocinadores = document.querySelector<HTMLElement>('#patrocinadores')!;
-  const plantilla = programas.querySelector('article')!;
-  const modelo = personas.querySelector('details')!;
+  const plantilla = programas.querySelector('template')!.content.querySelector('article')!;
+  const retratos = personas.querySelector('template')!.content;
+  const modelo = retratos.querySelector('details')!;
   const marca = document.querySelector<HTMLImageElement>('.sello')!.src;
   const radio = document.createDocumentFragment(),
     equipo = document.createDocumentFragment(),
@@ -61,7 +71,7 @@ function directorio(filas: Fila[]) {
       compartir.setAttribute('aria-label', 'Compartir ' + f.nombre);
       radio.append(tarjeta);
     } else if (f.clase === 'persona') {
-      const base = Array.from(personas.querySelectorAll('details')).find(
+      const base = Array.from(retratos.querySelectorAll('details')).find(
         (d) => d.dataset.persona === f.origen,
       );
       const ficha = (base ?? modelo).cloneNode(true) as HTMLDetailsElement;
@@ -106,7 +116,7 @@ function directorio(filas: Fila[]) {
       marcas.append(tarjeta);
     }
   }
-  programas.querySelectorAll('article').forEach((a) => a.remove());
+  programas.querySelector('[data-espera]')?.remove();
   if (!radio.childElementCount) radio.append('Próximamente anunciaremos nuevos horarios.');
   programas.append(radio);
   if (!equipo.childElementCount) equipo.append('Próximamente compartiremos más información.');
@@ -126,14 +136,27 @@ export async function cargarDirectorio(clave: string) {
     const r = await fetch('https://xqakbslqwrujbiezzvqm.supabase.co/rest/v1/' + ruta, {
       headers: { apikey: clave },
       cache: 'no-store',
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(4500),
     });
     if (!r.ok || r.status === 206) throw Error();
     return r.json();
   }
-  // Cada consulta conserva su propia reserva estática cuando falla la red.
+  function fallo(selector: string) {
+    for (const p of document.querySelectorAll(selector)) {
+      p.textContent = 'Información temporalmente no disponible. ';
+      const reintentar = document.createElement('button');
+      reintentar.className = 'underline';
+      reintentar.textContent = 'Reintentar';
+      reintentar.onclick = () => location.reload();
+      p.append(reintentar);
+    }
+  }
   await Promise.allSettled([
-    leer('contacto?select=*&limit=1').then((rows) => contacto(rows[0])),
-    leer('directorio?select=*&publicado=eq.true&order=espacio.asc&limit=90').then(directorio),
+    leer('contacto?select=*&limit=1')
+      .then((rows) => contacto(rows[0]))
+      .catch(() => fallo('#contacto [data-espera]')),
+    leer('directorio?select=*&publicado=eq.true&order=espacio.asc&limit=90')
+      .then(directorio)
+      .catch(() => fallo('#equipo [data-espera],#programacion [data-espera]')),
   ]);
 }

@@ -14,14 +14,23 @@ export function conectar() {
       storageKey: 'zh-editor-v1',
     },
     global: {
-      fetch: (url, options) =>
-        fetch(url, {
-          ...options,
-          signal: AbortSignal.any([
-            AbortSignal.timeout(18000),
-            ...(options?.signal ? [options.signal] : []),
-          ]),
-        }),
+      async fetch(url, options) {
+        try {
+          const r = await fetch(url, {
+            ...options,
+            signal: AbortSignal.any([
+              AbortSignal.timeout(options?.method === 'POST' ? 18000 : 8000),
+              ...(options?.signal ? [options.signal] : []),
+            ]),
+          });
+          if (r.status >= 500 || r.status === 429)
+            window.dispatchEvent(new Event('zh-interrupcion'));
+          return r;
+        } catch (e) {
+          window.dispatchEvent(new Event('zh-interrupcion'));
+          throw e;
+        }
+      },
     },
   });
 }

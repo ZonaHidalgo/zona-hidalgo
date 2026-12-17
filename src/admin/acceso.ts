@@ -126,6 +126,35 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
   }
   const db = conectar(),
     auth = db.auth;
+  const interrupcion = aviso();
+  interrupcion.hidden = true;
+  root.before(interrupcion);
+  function avisar() {
+    interrupcion.hidden = false;
+    interrupcion.textContent =
+      'Servicio interrumpido. Conserva tu texto y revisa la lista antes de repetir una operación. ';
+    interrupcion.append(
+      boton(
+        'Comprobar conexión',
+        async () => {
+          try {
+            const { error } = await db.from('contacto').select('version').limit(1);
+            if (!error) {
+              interrupcion.hidden = true;
+              await revisar();
+            }
+          } catch {
+            /* conservar el aviso */
+          }
+        },
+        undefined,
+        'texto',
+      ),
+    );
+  }
+  window.addEventListener('offline', avisar);
+  window.addEventListener('zh-interrupcion', avisar);
+  if (!navigator.onLine) avisar();
   // El verificador PKCE debe estar disponible si el correo abre otra pestaña.
   const pkce = 'zh-editor-v1-code-verifier';
   let abierta = false;

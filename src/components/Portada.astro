@@ -4,6 +4,7 @@ import portada from '../assets/portada.jpeg';
 import marca from '../../logo-radio.webp';
 import Cielo from './Cielo.astro';
 import Icono from './Icono.astro';
+const conectado = Boolean(import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 import { estacion } from '../lib/estacion';
 ---
 
@@ -30,7 +31,7 @@ import { estacion } from '../lib/estacion';
         Historias y entretenimiento desde Tepeapulco. Descubre nuestros videos en YouTube y escucha la radio en vivo.
       </p>
       <div class="acciones flex flex-wrap items-center gap-4">
-        <a class="boton" href={estacion.redes.YouTube} target="_blank" rel="noopener noreferrer">
+        <a class="boton" hidden={conectado} href={conectado ? undefined : estacion.redes.YouTube} target="_blank" rel="noopener noreferrer">
           <Icono nombre="youtube" /> Ver en YouTube
           <span class="sr-only">en otra pestaña</span>
         </a>

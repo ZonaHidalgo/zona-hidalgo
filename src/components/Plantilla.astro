@@ -1,0 +1,4 @@
+---
+const conectado = Boolean(import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+---
+{conectado ? <template><slot /></template> : <slot />}

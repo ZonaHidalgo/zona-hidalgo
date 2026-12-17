@@ -55,6 +55,7 @@ export function iniciar(clave: string) {
   }
   async function cargar() {
     mas.disabled = true;
+    mas.textContent = 'Más coberturas';
     estado.textContent = 'Cargando coberturas…';
     try {
       if (seleccionado && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(seleccionado))
@@ -69,7 +70,7 @@ export function iniciar(clave: string) {
       if (seleccionado) q.set('id', 'eq.' + seleccionado);
       const res = await fetch('https://xqakbslqwrujbiezzvqm.supabase.co/rest/v1/coberturas?' + q, {
         headers: { apikey: clave },
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(4500),
         cache: 'no-store',
       });
       if (!res.ok) throw Error();
