@@ -127,6 +127,8 @@ Con la huella validada de la copia en `ZH_HUELLA_AJUSTES`, generar fuera de Git 
 
 ## Revisión privada con JWT activo
 
+**Lectura real confirmada por el operador.** La vista privada mostró «Lectura de Supabase comprobada en esta pestaña» al consultar el contacto público. El operador pulsó «Ver sitio público» y abrió la portada correctamente. Quedan sin acreditar el acceso administrativo real y la entrega de una foto publicada por el gateway de `medios`. No repetir la lectura. Antes del alta del titular, comprobar en el Dashboard los ajustes de registro, acceso anónimo, correo y TOTP sin guardar cambios.
+
 Ejecutar `node scripts/previa/compilar.mjs` y `node dist-privada/scripts/previa/servidor.mjs` en Node 24. La compilación de revisión queda fuera de `dist/`. Abrir `http://127.0.0.1:3000/` en la misma máquina. En Cloud, iniciar Node con `--use-env-proxy` cuando sea necesario.
 
 El inicio comprueba una lectura real de contacto con la clave publicable. Las claves públicas se conservan en la pestaña. La clave legacy anon se comprueba localmente por formato, proyecto, rol y caducidad. Solo el gateway puede confirmar la firma cuando se solicite una foto. La portada de Pages consulta `medios` directamente. El servidor de revisión reenvía únicamente GET de fotografías con claves públicas al mismo destino fijo, sin sesión de editor ni cookies. No admite escrituras ni borradores. Las rutas administrativas conservan su conexión directa a Supabase. Las operaciones administrativas de medios desde otro origen quedan sujetas a CORS. Reservar las ediciones para la demo.
