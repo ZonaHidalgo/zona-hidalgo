@@ -27,12 +27,7 @@ export function iniciar(clave: string) {
       img.loading = 'lazy';
       img.alt = 'Fotografía ' + n + ' de ' + r.titulo;
       img.onerror = () => img.replaceWith(document.createTextNode('Imagen no disponible.'));
-      if (seleccionado) {
-        img.loading = 'eager';
-        img.decoding = 'async';
-        img.crossOrigin = 'anonymous';
-        img.src = rutaFoto(r, n);
-      } else cargarFoto(img, rutaFoto(r, n));
+      cargarFoto(img, rutaFoto(r, n), Boolean(seleccionado));
       ficha.append(img);
     }
     const texto = document.createElement('p');

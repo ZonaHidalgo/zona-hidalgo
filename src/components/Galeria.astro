@@ -97,7 +97,7 @@ const fotos = album?.data.fotos ?? [];
   });
 </script>
 <script>
-  const clave = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  import { clave } from '../lib/llaves-publicas';
   if (clave && /^sb_publishable_[A-Za-z0-9_-]+$/.test(clave)) {
     import('../scripts/coberturas').then(({ iniciar }) => iniciar(clave));
   }

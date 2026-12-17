@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Base } from './tipos';
 
-const clave = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+import { clave } from '../lib/llaves-publicas';
 export const configurado =
   typeof clave === 'string' && /^sb_publishable_[A-Za-z0-9_-]+$/.test(clave);
 export function conectar() {

@@ -25,7 +25,7 @@ export async function proteger({ dir }) {
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
-    "img-src 'self' data: " + dominio + '/functions/v1/medios',
+    "img-src 'self' data: blob:",
     "connect-src 'self' " + dominio + ' https://api.counterapi.dev',
   ].join('; ');
   if (!html.includes('<head>')) throw Error('No se pudo agregar CSP');

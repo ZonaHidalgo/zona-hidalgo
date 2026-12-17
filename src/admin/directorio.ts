@@ -1,3 +1,4 @@
+import { clave } from '../lib/llaves-publicas';
 import type { Cliente } from './cliente';
 import type { Actual, Clase, Contacto, Fila, Perfil } from './tipos';
 import { urlPerfil } from '../lib/directorio';
@@ -53,7 +54,7 @@ export function conectarDirectorio(db: Cliente): Directorio {
       const resp = await fetch(urlPerfil(r.id, r.version), {
         headers: {
           Authorization: 'Bearer ' + session.access_token,
-          apikey: import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+          apikey: clave,
         },
         signal: AbortSignal.timeout(15000),
       });

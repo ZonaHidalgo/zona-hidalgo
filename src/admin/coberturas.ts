@@ -1,3 +1,4 @@
+import { clave } from '../lib/llaves-publicas';
 import type { Ficha, Registro, Resumen } from './tipos';
 import type { Cliente } from './cliente';
 
@@ -64,7 +65,7 @@ export function archivo(db: Cliente): Archivo {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', medios);
       xhr.setRequestHeader('Content-Type', 'application/json');
-      xhr.setRequestHeader('apikey', import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+      xhr.setRequestHeader('apikey', clave);
       xhr.setRequestHeader('Authorization', auth);
       xhr.timeout = 45000;
       xhr.responseType = 'json';
@@ -144,7 +145,7 @@ export function archivo(db: Cliente): Archivo {
       async function descargar(n: number) {
         if (data!.fotos < n) return null;
         const r = await fetch(rutaFoto(data!, n), {
-          headers: { Authorization: auth, apikey: import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY },
+          headers: { Authorization: auth, apikey: clave },
           signal: AbortSignal.timeout(15000),
         });
         if (!r.ok || !r.headers.get('Content-Type')?.startsWith('image/webp')) throw Error();

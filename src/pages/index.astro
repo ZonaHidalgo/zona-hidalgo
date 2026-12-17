@@ -125,7 +125,7 @@ const descripcion =
         <div class="coberturas"></div>
       </section>
       <script>
-        const clave = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        import { clave } from '../lib/llaves-publicas';
         if (clave) {
           window.addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); });
           window.addEventListener('pagehide',e=>{ if(e.persisted) document.body.hidden=true; });
