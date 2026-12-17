@@ -16,7 +16,7 @@ Los cambios se conservan en el almacenamiento local de esa copia si el navegador
 ## Crear una cobertura
 
 1. En **Inicio** revisa cuántas publicaciones, borradores, fotografías y espacios hay. Pulsa **Nueva cobertura**.
-2. Completa título, fecha del evento, ubicación y descripción. Pega el enlace HTTPS de un video específico de YouTube. Comprueba que sea el video correcto y que esté disponible para los visitantes. El panel comprueba el formato del enlace.
+2. Completa título, fecha del evento, ubicación y descripción. Pega el enlace HTTPS de un video específico de YouTube. Comprueba que sea el video correcto y que esté disponible para los visitantes. El panel comprueba el formato del enlace. Los archivos de video se gestionan exclusivamente en YouTube.
 3. Pulsa **Añadir fotos**. Admite hasta dos imágenes JPG, PNG o WebP de máximo 12 MB y 32 megapíxeles cada una. Usa solo fotografías que puedas publicar. El panel prepara copias ligeras de hasta 180 KiB. Conserva tus originales fuera del sitio.
 4. Espera a que aparezcan las miniaturas. Revisa el texto, la fecha, las fotos y el video en **Vista previa**. Usa **Quitar** para cambiar una foto.
 5. Pulsa **Guardar borrador** para revisarla después o **Publicar** para hacerla visible. Ambas opciones requieren completar los campos de texto. Espera el mensaje de confirmación. Cerrar o recargar el navegador puede perder cambios sin guardar.
@@ -35,12 +35,38 @@ Para borrar una ficha, ábrela con el lápiz y selecciona **Eliminar**. Se borra
 2. En **Videos**, pulsa **Añadir video**. Escribe un título y pega el enlace HTTPS de un video concreto de YouTube. Verifica antes que el video pueda verlo el público. El panel valida el enlace sin consultar YouTube.
 3. Usa **Editar** para corregir una ficha, retirarla o eliminarla. Hay espacio para 60 eventos y tres videos destacados en total, incluidos borradores. Estos son límites editoriales. El canal oficial permanece accesible aunque no haya videos destacados.
 
+## Programas y horarios
+
+1. En **Programas**, elige **Editar** junto a la emisión o **Nuevo programa**. Completa su nombre y descripción. Selecciona los días en los que empieza el programa.
+2. Introduce la hora de inicio y la de fin en horario de Ciudad de México. Si usas un reloj de 12 horas, revisa AM y PM. Por ejemplo, 8 PM equivale a las 20 h. Si termina antes que la hora de inicio, se entiende que acaba al día siguiente.
+3. Puedes añadir un cartel. Revisa los días y pulsa **Publicar**. Si dos programas se solapan, guarda el nuevo como borrador y corrige las horas. Es posible empezar justo cuando termina el anterior.
+4. Recarga la portada. Comprueba la ficha, el programa actual y el próximo. Los cambios del equipo se administran por separado.
+
+## Equipo y patrocinadores
+
+- En **Equipo**, pulsa **Añadir integrante**. Escribe nombre y biografía. Añade un retrato con autorización de la persona.
+- En **Patrocinadores**, pulsa **Añadir patrocinador**. Escribe nombre y descripción. Puedes añadir el logotipo y un enlace HTTPS. Abre la dirección antes de publicarla y comprueba el destino. Esta sección aparece en la portada al publicar la primera ficha.
+- En los tres módulos hay 30 espacios por sección, incluidos los borradores. Cada ficha admite una imagen opcional. Usa nombres distintos dentro de cada sección. Al quitar una foto personalizada de las fichas originales, vuelve la foto incluida con el sitio.
+- Pulsa **Editar** para cambiar la ficha. **Pasar a borrador** la oculta al recargar. **Eliminar** pide confirmación y retira también el archivo asociado. En caso de dudas, cancela la operación.
+
+## Contacto y redes
+
+En **Contacto y redes** revisa el teléfono, WhatsApp, el correo público y el canal principal de YouTube. Son obligatorios. Escribe el código de país en ambos números. Puedes usar números distintos. El correo del sitio y la cuenta de acceso se administran por separado.
+
+Pega la URL completa del perfil de cada red. En YouTube usa el enlace del canal con @ o su identificador de canal. Para ocultar Instagram, Facebook, TikTok o Twitch deja vacío el campo correspondiente. Pulsa **Guardar contacto**, confirma y comprueba los enlaces del encabezado, la portada y el pie.
+
+## Proteger tu cuenta
+
+En el sitio conectado, entra en **Seguridad** y pulsa **Activar verificación**. Usa una aplicación de autenticación de confianza que genere códigos temporales. Escanea el QR o usa **Usar clave manual en este teléfono** si solo tienes un dispositivo. Introduce los seis dígitos y espera la confirmación. La demo descargable únicamente explica esta opción.
+
+Conserva un respaldo protegido de tu autenticador. Cierra sesión y prueba que puedes volver a entrar. Se te pedirá la contraseña y un código nuevo. Si el código caducó, comprueba la hora automática del teléfono y espera el siguiente. No compartas capturas, códigos ni claves. Si pierdes el dispositivo, solicita una recuperación con verificación de identidad. Cambiar la contraseña por correo no sustituye el segundo factor.
+
 ## Qué significa el indicador de espacio
 
-La demo muestra una estimación. En el panel conectado se miden los archivos del espacio de fotografías de coberturas. La cifra excluye el resto del proyecto, las visitas y las descargas. Al recibir un aviso, pide al responsable técnico revisar el consumo antes de añadir más material. No es necesario contratar servicios.
+La demo muestra una estimación. En el panel conectado se miden los archivos del espacio compartido por las coberturas, el equipo, los programas y los patrocinadores. La cifra excluye el resto del proyecto, las visitas y las descargas. Al recibir un aviso, pide al responsable técnico revisar el consumo antes de añadir más material. No es necesario contratar servicios.
 
 ## Si algo falla
 
 - Si falla una carga, comprueba tu conexión. Antes de repetir un guardado abre la lista y verifica si se completó. Copia el texto antes de recargar. Si otra persona editó la misma ficha, revisa su versión y aplica de nuevo tus cambios.
 - Si el archivo llega a 300 fichas, revisa el espacio con el responsable antes de continuar. No elimines material sin copia.
-- Programas, equipo y contacto están disponibles para consulta. La edición de estos apartados y la gestión de patrocinadores siguen pendientes.
+- Si la portada muestra información anterior, comprueba la conexión y recarga. Durante una interrupción se muestra una copia estática de los datos originales. Para una retirada urgente, avisa al responsable del sitio.
