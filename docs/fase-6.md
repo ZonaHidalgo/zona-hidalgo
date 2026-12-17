@@ -4,6 +4,17 @@
 
 **Decisión de salida — mantener la publicación detenida.** La revisión 7 del entorno activo permite únicamente `mcp.supabase.com` entre los dominios de Supabase. El proxy rechazó con HTTP 403 el acceso al Dashboard, la API de gestión y el endpoint del proyecto. El secreto temporal comunicado no está en la instancia ni en el borrador de este chat. El único secreto de Supabase que recibió el proceso fue el de lectura. No hubo permisos de escritura disponibles para usar o retirar aquí. Si se creó un token fuera del entorno, debe revocarse en origen. No está confirmada su revocación.
 
+## Actualización de autorización de medios tras la integración SQL
+
+El operador aplicó el lote 02. MCP confirmó el cierre del chat, las políticas y la restricción de MFA. La versión alojada recibió la corrección de WebP. La siguiente corrección de autorización se probó **solo en aislamiento**. La configuración vigente es `verify_jwt = true`. Mantenerla incluso si una guía de una fase anterior indica lo contrario. Las secciones posteriores conservan el inventario histórico anterior a la intervención manual.
+
+El rechazo de Auth por falta de `sub` coincidió dos veces con el POST de prueba. La implementación anterior enviaba a Auth cualquier Bearer que no coincidiera exactamente con dos valores de entorno. Se desconoce la diferencia exacta entre las cadenas alojadas. No registrar credenciales ni intentar recuperarlas para diagnosticarlo.
+
+- El JWT del usuario viaja en `Authorization`. El filtro local únicamente rechaza entradas incompatibles. Auth valida la identidad y la función exige que corresponda al sujeto del JWT. PostgREST usa ese mismo JWT al evaluar `es_editor()`. En la base con `segundo_factor_obligatorio`, se exige administrador autorizado, sesión vigente, AAL2 en sesión y JWT, y TOTP verificado. Se vuelve a comprobar antes de confirmar una edición. Nunca desplegar sobre una base que carezca de este control.
+- La función elige internamente sus claves de servidor. Usa las entradas `default` de `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` mediante `apikey`, con compatibilidad para los valores heredados si faltan esas entradas. Ninguna cabecera del visitante puede seleccionar la identidad de servicio. Las respuestas de error no incluyen tokens ni detalles de Auth.
+- Comprobar en aislamiento con `ZH_INTEGRACION=1 ZH_PRUEBA_MEDIOS=1 bash tests/seguridad/local.sh`. La prueba específica de claves modernas en `tests/seguridad/codec-edge.mjs` usa respuestas simuladas sin acceso a red. La pila local valida el flujo desde la función con Auth, PostgREST y Storage reales locales, sin el gateway alojado.
+- Pendiente de autorización para sustituir únicamente `index.ts`. Conservar `codec.js` ya corregido y el JWT activado. Verificar el rechazo de una clave anónima antes de Auth, el acceso con una sesión real AAL2 y la retirada de permisos. La imagen pública solicitada directamente mediante `img` no envía credenciales al gateway. Validar esta ruta por separado antes de publicar y mantener el bucket privado. Para revertir la función conservar la versión anterior de `index.ts` con el mismo `codec.js` corregido.
+
 ## Estado observado en el proyecto real
 
 | Comprobación | Evidencia obtenida |

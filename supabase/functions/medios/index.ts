@@ -5,8 +5,23 @@ const local = base === 'http://127.0.0.1:15431';
 const rest = local ? base : base + '/rest/v1';
 const storage = local ? 'http://127.0.0.1:15434' : base + '/storage/v1';
 const auth = local ? 'http://127.0.0.1:15432' : base + '/auth/v1';
-const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
-const servicio = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+// Supabase inyecta mapas por nombre. Las claves opacas solo viajan en apikey.
+function clave(mapa: string, prefijo: string, anterior: string) {
+  const claves = Deno.env.get(mapa);
+  const valor = claves ? JSON.parse(claves)?.default : undefined;
+  if (valor !== undefined) {
+    if (typeof valor !== 'string' || !valor.startsWith(prefijo)) throw Error('Clave incompatible');
+    return { apikey: valor, legacy: false };
+  }
+  const jwt = Deno.env.get(anterior);
+  if (!jwt) throw Error('Falta configuración de Supabase');
+  return { apikey: jwt, legacy: true };
+}
+const publica = clave('SUPABASE_PUBLISHABLE_KEYS', 'sb_publishable_', 'SUPABASE_ANON_KEY');
+const privada = clave('SUPABASE_SECRET_KEYS', 'sb_secret_', 'SUPABASE_SERVICE_ROLE_KEY');
+// Solo el propio código puede seleccionar la identidad de servicio.
+const servicio = Symbol('servicio');
+type Sesion = { jwt: string; sub: string };
 const bucket = 'zh-coberturas';
 const origen = local ? 'http://127.0.0.1:4322' : 'https://zonahidalgo.github.io';
 const cabeceras = {
@@ -29,17 +44,57 @@ function exigir(ok: unknown, estado = 400): asserts ok {
   if (!ok) throw new Fallo(estado);
 }
 const json = (valor: unknown) => ({ method: 'POST', body: JSON.stringify(valor) });
-async function solicitar(url: string, token: string, op: RequestInit = {}) {
+// Este filtro solo descarta credenciales que no pueden ser sesiones. No verifica
+// firmas ni autoriza. Auth y PostgREST deben validar el mismo JWT original.
+function sesion(req: Request): Sesion | null {
+  const header = req.headers.get('authorization');
+  if (header === null) return null;
+  exigir(header.length <= 16384, 401);
+  const partes = /^Bearer ([a-zA-Z0-9_-]+\.([a-zA-Z0-9_-]+)\.[a-zA-Z0-9_-]+)$/i.exec(header);
+  exigir(partes, 401);
+  try {
+    const raw = atob(partes[2].replaceAll('-', '+').replaceAll('_', '/'));
+    const datos = JSON.parse(
+      new TextDecoder('utf-8', { fatal: true }).decode(
+        Uint8Array.from(raw, (c) => c.charCodeAt(0)),
+      ),
+    );
+    // Para imágenes públicas un JWT anon nunca se reenvía. Solo se usa el
+    // cliente público configurado en el servidor y RLS sigue decidiendo.
+    if (req.method === 'GET' && datos?.role === 'anon') return null;
+    exigir(
+      datos?.role === 'authenticated' &&
+        datos.is_anonymous !== true &&
+        typeof datos.sub === 'string' &&
+        uuid.test(datos.sub) &&
+        typeof datos.session_id === 'string' &&
+        uuid.test(datos.session_id) &&
+        Number.isSafeInteger(datos.exp) &&
+        datos.exp > Date.now() / 1000,
+      401,
+    );
+    return { jwt: partes[1], sub: datos.sub };
+  } catch {
+    throw new Fallo(401);
+  }
+}
+async function solicitar(
+  url: string,
+  acceso: Sesion | null | typeof servicio,
+  op: RequestInit = {},
+) {
+  const key = acceso === servicio ? privada : publica;
+  const headers = new Headers(op.headers);
+  if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  headers.set('apikey', key.apikey);
+  const bearer = acceso && acceso !== servicio ? acceso.jwt : key.legacy ? key.apikey : null;
+  if (bearer) headers.set('Authorization', 'Bearer ' + bearer);
+  else headers.delete('Authorization');
   const res = await fetch(url, {
     ...op,
     redirect: 'error',
     signal: AbortSignal.timeout(12000),
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: token === servicio ? servicio : anon,
-      Authorization: 'Bearer ' + token,
-      ...op.headers,
-    },
+    headers,
   });
   if (!res.ok) {
     await res.body?.cancel();
@@ -49,15 +104,22 @@ async function solicitar(url: string, token: string, op: RequestInit = {}) {
   }
   return res;
 }
-async function editor(token: string) {
-  exigir(token !== anon && token !== servicio, 401);
-  const usuario = await (await solicitar(auth + '/user', token)).json();
-  exigir(usuario?.id, 401);
-  const puede = await (await solicitar(rest + '/rpc/es_editor', token, json({}))).json();
+async function editor(cuenta: Sesion) {
+  let usuario;
+  try {
+    usuario = await (await solicitar(auth + '/user', cuenta)).json();
+  } catch (error) {
+    if (error instanceof Fallo && [401, 403].includes(error.estado)) throw new Fallo(401);
+    throw error;
+  }
+  exigir(usuario?.id === cuenta.sub && usuario.is_anonymous !== true, 401);
+  // es_editor es la autoridad de MFA: sesión activa y titular autorizado,
+  // JWT y sesión AAL2, TOTP verificado (constraint segundo_factor_obligatorio).
+  const puede = await (await solicitar(rest + '/rpc/es_editor', cuenta, json({}))).json();
   exigir(puede === true, 403);
-  return usuario.id as string;
+  return cuenta.sub;
 }
-async function leer(id: string, token: string, dir: boolean) {
+async function leer(id: string, cuenta: Sesion | null, dir: boolean) {
   exigir(typeof id === 'string' && uuid.test(id));
   const filas = await (
     await solicitar(
@@ -67,7 +129,7 @@ async function leer(id: string, token: string, dir: boolean) {
         id +
         '&select=id,foto1,version,publicado,' +
         (dir ? 'clase' : 'foto2'),
-      token,
+      cuenta,
     )
   ).json();
   exigir(filas.length === 1, 404);
@@ -156,7 +218,6 @@ export async function procesar(req: Request) {
   try {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabeceras });
     if (req.headers.has('origin')) exigir(req.headers.get('origin') === origen, 403);
-    const token = req.headers.get('authorization')?.match(/^Bearer (.+)$/)?.[1] ?? anon;
     if (req.method === 'GET') {
       const q = new URL(req.url).searchParams;
       const num = q.get('foto');
@@ -165,7 +226,7 @@ export async function procesar(req: Request) {
         (!q.has('tabla') || q.get('tabla') === 'directorio') &&
           /^[1-9]\d{0,9}$/.test(q.get('v') ?? ''),
       );
-      const r = await leer(q.get('id') ?? '', token, q.get('tabla') === 'directorio');
+      const r = await leer(q.get('id') ?? '', sesion(req), q.get('tabla') === 'directorio');
       const ruta = r['foto' + num];
       exigir(ruta && String(r.version) === q.get('v'), 404);
       // Siempre consultar RLS y versión antes de revalidar. Un 304 también
@@ -194,7 +255,9 @@ export async function procesar(req: Request) {
     }
     exigir(req.method === 'POST', 405);
     exigir(Number(req.headers.get('content-length')) <= 520000, 413);
-    limitar(await editor(token));
+    const cuenta = sesion(req);
+    exigir(cuenta, 401);
+    limitar(await editor(cuenta));
     const op = await cuerpo(req);
     exigir(op && typeof op === 'object');
     if (op.accion === 'limpiar') {
@@ -203,7 +266,7 @@ export async function procesar(req: Request) {
     exigir(op.accion === 'guardar' || op.accion === 'eliminar');
     exigir(op.tabla === undefined || op.tabla === 'directorio');
     const dir = op.tabla === 'directorio';
-    const original = op.id === undefined ? null : await leer(op.id, token, dir);
+    const original = op.id === undefined ? null : await leer(op.id, cuenta, dir);
     if (original) exigir(original.version === op.version, 409);
     const id = original?.id ?? crypto.randomUUID();
     const conservar = op.conservar === true;
@@ -309,7 +372,7 @@ export async function procesar(req: Request) {
     }
     try {
       // Revalidar el permiso tras procesar las imágenes. Nunca confiar en el UUID enviado por el formulario.
-      await editor(token);
+      await editor(cuenta);
       const res = await solicitar(consulta, servicio, {
         method: eliminar ? 'DELETE' : original ? 'PATCH' : 'POST',
         headers: { Prefer: 'return=representation' },

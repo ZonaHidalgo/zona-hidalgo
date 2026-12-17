@@ -105,10 +105,15 @@ echo "Permisos, RLS, publicación y bucket verificados."
 stack up -d api
 for i in {1..30}; do curl -sf http://127.0.0.1:15431/ >/dev/null && break; sleep 1; done
 node scripts/codec.mjs
-SUPABASE_URL=http://127.0.0.1:15431 SUPABASE_ANON_KEY="$ZH_ANON" SUPABASE_SERVICE_ROLE_KEY="$ZH_SERVICE" deno run --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY --allow-net=127.0.0.1:15431,127.0.0.1:15432,127.0.0.1:15434,127.0.0.1:15435 supabase/functions/medios/index.ts &
+SUPABASE_PUBLISHABLE_KEYS='{}' SUPABASE_SECRET_KEYS='{}' SUPABASE_URL=http://127.0.0.1:15431 SUPABASE_ANON_KEY="$ZH_ANON" SUPABASE_SERVICE_ROLE_KEY="$ZH_SERVICE" deno run --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_PUBLISHABLE_KEYS,SUPABASE_SECRET_KEYS --allow-net=127.0.0.1:15431,127.0.0.1:15432,127.0.0.1:15434,127.0.0.1:15435 supabase/functions/medios/index.ts &
 medios=$!
 trap 'kill "$medios" 2>/dev/null || true; stack down -v' EXIT
 for i in {1..20}; do curl -sf -X OPTIONS http://127.0.0.1:15435 >/dev/null && break; sleep 1; done
+if [[ "${ZH_PRUEBA_MEDIOS:-}" == 1 ]]; then
+  [[ "${ZH_INTEGRACION:-}" == 1 ]]
+  node tests/seguridad/autorizacion-medios.mjs
+  exit 0
+fi
 if [[ -n "${ZH_UI:-}" ]]; then
   PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local npm run build
   node tests/seguridad/entrega.mjs
