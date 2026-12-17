@@ -1,17 +1,20 @@
 # Zona Hidalgo Radio · Guía de edición
 
-## Probar con tranquilidad
+## Activar tu cuenta por primera vez
 
-Descarga el HTML y ábrelo en un navegador actualizado. Pulsa **Explorar el panel**. Las dos fichas con la palabra «Ejemplo» son ficticias. Puedes modificarlas, quitarlas o crear otras. Usa datos y fotos de prueba. Todo ocurre en tu navegador, aunque pulses **Publicar**. El botón de YouTube se sustituye en esta copia por el texto del enlace.
+Espera a que el responsable confirme por una vía de confianza que tu correo está habilitado. Para editar solo necesitas el panel de Zona Hidalgo, acceso a tu buzón y una aplicación de autenticación. No necesitas entrar a GitHub, Codex ni al panel de Supabase.
 
-Los cambios se conservan en el almacenamiento local de esa copia si el navegador lo permite. Mover el archivo o usar otro navegador puede hacer que dejes de verlos. Los enlaces de la demo solo sirven en el mismo navegador y con el mismo archivo. Si el navegador impide guardar datos, la demo funciona en memoria y los enlaces entre pestañas no conservarán los cambios. Puedes borrar los datos locales del archivo para reiniciar la prueba.
+1. En el enlace oficial que te comuniquen, comprueba el dominio y la conexión segura. Pulsa **Olvidé mi contraseña**, escribe tu correo autorizado y selecciona **Enviar enlace**. Conserva la pestaña abierta.
+2. Abre el mensaje más reciente desde el mismo perfil del navegador. En el teléfono evita el navegador integrado de la aplicación de correo. Si el enlace caducó, solicita uno nuevo. Si no esperabas el mensaje, no lo abras.
+3. Pulsa **Activar verificación**. Escanea el QR con tu autenticador o utiliza **Usar clave manual en este teléfono**. Guarda el acceso en tu aplicación y escribe los seis dígitos. El sistema comprobará el código antes de abrir el formulario de contraseña.
+4. Crea una contraseña única de al menos 12 caracteres y guárdala en un gestor de confianza. Vuelve a entrar con tu correo, contraseña y un código nuevo. Si todavía se muestra el código anterior, espera a que cambie.
+5. En **Seguridad** vincula un segundo dispositivo de confianza y guárdalo separado. No envíes al soporte contraseñas, enlaces de recuperación, códigos ni imágenes del QR.
 
-## Acceder al sitio una vez habilitado
+## Volver a entrar y recuperar la contraseña
 
-1. Usa la dirección del panel que te facilite el responsable del sitio. Comprueba el dominio y el candado antes de escribir tu contraseña.
-2. Introduce el correo autorizado y tu contraseña. Cada persona usa su propia cuenta. Guarda la contraseña en un gestor y evita reutilizarla.
-3. Si la olvidaste, selecciona **Olvidé mi contraseña**. Escribe tu correo. Conserva la pestaña y abre el último enlace recibido en el mismo perfil del navegador. Escribe una contraseña nueva de al menos 12 caracteres e inicia sesión.
-4. Si no llega el correo, revisa el correo no deseado y consulta al responsable. Nunca envíes la contraseña ni reenvíes el enlace de recuperación.
+Entra siempre con tu cuenta individual. Si olvidas la contraseña, repite los dos primeros pasos. Selecciona el autenticador que conservas, introduce el código y guarda la nueva contraseña. Si no recibes el mensaje, comprueba el correo no deseado y avisa al responsable. Evita pedir varios enlaces seguidos.
+
+Si aparece **Descartar vinculación incompleta**, cierra la otra pantalla de configuración antes de pulsarlo y vuelve a generar el QR. Para salir, usa **Cerrar sesión**. Si pierdes el teléfono, consulta la sección de protección de la cuenta.
 
 ## Crear una cobertura
 
@@ -57,7 +60,7 @@ Pega la URL completa del perfil de cada red. En YouTube usa el enlace del canal 
 
 ## Proteger tu cuenta
 
-En el sitio conectado, entra en **Seguridad** y pulsa **Activar verificación**. Usa una aplicación de autenticación de confianza que genere códigos temporales. Escanea el QR o usa **Usar clave manual en este teléfono** si solo tienes un dispositivo. Introduce los seis dígitos y espera la confirmación. La demo descargable únicamente explica esta opción.
+El primer autenticador se vincula durante la activación. Para revisar los dispositivos, entra en **Seguridad**. Usa una aplicación de autenticación de confianza que genere códigos temporales. Escanea el QR o usa **Usar clave manual en este teléfono** si solo tienes un dispositivo. Introduce los seis dígitos y espera la confirmación. La demo descargable únicamente explica esta opción.
 
 Si cierras la pantalla antes de confirmar el primer código, vuelve a **Seguridad**. Usa **Descartar vinculación incompleta** si aparece, confirma y vuelve a empezar.
 
@@ -82,3 +85,10 @@ La demo muestra una estimación. En el panel conectado se miden los archivos del
 - Si aparece **Servicio interrumpido**, conserva tu texto y pulsa **Comprobar conexión**. Si el aviso continúa, espera. Antes de volver a guardar, abre la lista para comprobar si ya se recibió el cambio.
 - En la portada conectada se ocultan los datos que el sitio no puede confirmar. La radio sigue disponible. Usa **Reintentar** cuando vuelva la conexión. Una pestaña que ya estaba abierta puede mostrar la información anterior hasta recargarla.
 - Para una retirada urgente avisa al responsable del sitio. Si se eliminó una ficha por accidente, anota su título, fecha y hora aproximada del cambio. Evita crear otra con el mismo nombre hasta que revisen el respaldo.
+
+
+## Practicar sin publicar
+
+En la copia HTML descargable pulsa **Explorar el panel**. Las fichas de ejemplo son ficticias y el botón **Publicar** solo modifica la demostración en ese navegador. Usa contenido de prueba. Los enlaces funcionan en el mismo archivo y navegador si el almacenamiento está permitido. Esta copia no envía correos ni registra autenticadores.
+
+La vista técnica aislada utiliza un buzón de prueba y datos temporales. No uses allí tu contraseña, tu correo personal ni fotografías privadas. Para entrar al sitio real espera la confirmación del responsable.

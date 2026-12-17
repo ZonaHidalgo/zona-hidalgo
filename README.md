@@ -89,3 +89,11 @@ La rama de trabajo es `develop`. La etiqueta local `respaldo/pages-b74f29c` señ
 ## Preparación vigente de Zona Hidalgo 2.0
 
 Consultar [la auditoría y el procedimiento de Fase 5](docs/fase-5.md) antes de cualquier intervención. Las referencias de fases anteriores al contenido de reserva y al empaquetado del mantenimiento son históricas. La compilación independiente sin clave conserva las muestras de Astro para regresión. La futura entrega conectada requiere una clave publicable del proyecto, `npm run build:entrega` y revisión del resultado. Ninguna tarea de prueba publica el sitio.
+
+## Integración controlada de Fase 6
+
+Consultar [estado real, comprobaciones y reversión](docs/fase-6.md) y el [manual del propietario](docs/manual-panel.md). El comando `npm run test:integracion` ensaya el lote sobre una pila local desechable, con la exigencia de MFA desde el alta. Las baterías anteriores también conservan escenarios de compatibilidad con la configuración previa. Ejecutar una batería a la vez.
+
+Para ensayar el acceso en el escritorio de Cloud, ejecutar `npm run preview:aislada` y abrir `http://127.0.0.1:4322/zona-hidalgo/admin/` en ese mismo escritorio. En **Olvidé mi contraseña**, introducir únicamente `editor@example.invalid` y abrir el enlace más reciente del buzón simulado en `http://127.0.0.1:15433/` en el mismo perfil. La aplicación de prueba usa TOTP temporal. Evitar datos reales y retirar del autenticador la entrada de ensayo al finalizar. El servidor de prueba escucha solo en la interfaz local y se cierra después de una hora. No exponer el buzón ni los servicios de ensayo a internet.
+
+`node scripts/capacidad.mjs` genera las proyecciones en CSV. El contenido de `dist/` inmediatamente después de una prueba de integración contiene una clave ficticia y queda excluido de cualquier entrega alojada.
