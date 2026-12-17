@@ -31,6 +31,8 @@ export function portada(
   const msg = aviso();
   const email = campo('Correo electrónico', 'email', 'email', '', 254);
   email.input.autocomplete = 'username';
+  email.input.pattern = '.+@.+[.].+';
+  email.input.title = 'Usa tu dirección completa de correo electrónico.';
   const pass = campo(
     modo === 'cambiar' ? 'Contraseña nueva' : 'Contraseña',
     'password',

@@ -10,7 +10,7 @@ function codigo(
   Object.assign(input, {
     inputMode: 'numeric',
     pattern: '[0-9]{6}',
-    autoComplete: 'one-time-code',
+    autocomplete: 'one-time-code',
   });
   const enviar = el('button', 'primario', 'Verificar código'),
     estado = aviso();

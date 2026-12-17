@@ -1,3 +1,4 @@
+import { comprobarOriginal } from './dimensiones';
 const limite = 180 * 1024;
 // Extraer VP8 simple. Algunos navegadores añaden perfiles de color al exportar.
 async function simple(blob: Blob) {
@@ -21,18 +22,7 @@ async function simple(blob: Blob) {
   );
 }
 export async function optimizar(f: File): Promise<string> {
-  if (f.size > 12 * 1024 * 1024) throw Error('El archivo supera los 12 MB.');
-  const h = new Uint8Array(await f.slice(0, 12).arrayBuffer());
-  const tipo =
-    h[0] === 255 && h[1] === 216 && h[2] === 255
-      ? 'jpeg'
-      : h[0] === 137 && h[1] === 80 && h[2] === 78 && h[3] === 71
-        ? 'png'
-        : String.fromCharCode(...h.slice(8)) === 'WEBP'
-          ? 'webp'
-          : null;
-  if (!tipo || f.type !== 'image/' + tipo)
-    throw Error('Selecciona una fotografía JPG, PNG o WebP válida.');
+  await comprobarOriginal(f);
   const img = await createImageBitmap(f).catch(() => {
     throw Error('No se pudo leer la fotografía.');
   });

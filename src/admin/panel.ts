@@ -350,7 +350,7 @@ export function panel(
           db.uso()
             .then((bytes) => {
               uso.textContent =
-                'Fotos en ' +
+                'Fotos del sitio en ' +
                 (demo ? 'la demo' : 'Storage') +
                 ' · ' +
                 (bytes / 1048576).toFixed(2) +

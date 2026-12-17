@@ -4,7 +4,9 @@ import type { Cliente } from './cliente';
 export const videoUrl = (id: string) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
 export function videoId(raw: string) {
   try {
+    if (raw.length > 2048 || !/^https:\/\//i.test(raw) || /[\s\\<>]/.test(raw)) return null;
     const url = new URL(raw);
+    if (url.pathname !== '/watch' && url.searchParams.has('v')) return null;
     if (url.protocol !== 'https:' || url.username || url.password || url.port) return null;
     if (url.searchParams.getAll('v').length > 1) return null;
     const { hostname: host, pathname: path } = url;
