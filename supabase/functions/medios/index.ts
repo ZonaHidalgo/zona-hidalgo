@@ -11,7 +11,8 @@ const bucket = 'zh-coberturas';
 const origen = local ? 'http://127.0.0.1:4322' : 'https://zonahidalgo.github.io';
 const cabeceras = {
   'Access-Control-Allow-Origin': origen,
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Headers':
+    'authorization, apikey, content-type, x-client-info, if-none-match',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Cache-Control': 'private, no-store',
   'X-Content-Type-Options': 'nosniff',
@@ -167,11 +168,29 @@ export async function procesar(req: Request) {
       const r = await leer(q.get('id') ?? '', token, q.get('tabla') === 'directorio');
       const ruta = r['foto' + num];
       exigir(ruta && String(r.version) === q.get('v'), 404);
+      // Siempre consultar RLS y versión antes de revalidar. Un 304 también
+      // cuenta como invocación, pero evita leer el cuerpo desde Storage.
+      const headers = new Headers(cabeceras);
+      if (!req.headers.has('authorization') && r.publicado === true) {
+        const huella = Array.from(
+          new Uint8Array(
+            await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ruta + ':' + r.version)),
+          ),
+          (n) => n.toString(16).padStart(2, '0'),
+        ).join('');
+        const etiqueta = '"' + huella + '"';
+        headers.set('ETag', etiqueta);
+        headers.set('Cache-Control', 'private, no-cache, max-age=0, must-revalidate');
+        headers.set('Vary', 'Authorization, Origin');
+        if (req.headers.get('if-none-match') === etiqueta)
+          return new Response(null, { status: 304, headers });
+      }
+      headers.set('Content-Type', 'image/webp');
       const res = await solicitar(
         storage + '/object/authenticated/' + bucket + '/' + ruta,
         servicio,
       );
-      return new Response(res.body, { headers: { ...cabeceras, 'Content-Type': 'image/webp' } });
+      return new Response(res.body, { headers });
     }
     exigir(req.method === 'POST', 405);
     exigir(Number(req.headers.get('content-length')) <= 520000, 413);

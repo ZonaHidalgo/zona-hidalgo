@@ -1,3 +1,4 @@
+import { cargarFoto } from './foto-publica';
 import type { Registro } from '../admin/tipos';
 import { columnas, enlace, fechaTexto, rutaFoto, videoUrl } from '../admin/coberturas';
 
@@ -11,7 +12,9 @@ export function iniciar(clave: string) {
   const estado = document.createElement('p');
   estado.setAttribute('role', 'status');
   galeria.insertBefore(estado, lista);
-  let offset = 0;
+  let cursor: Pick<Registro, 'fecha' | 'id'> | undefined;
+  const visibles = new Set<string>();
+  const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
   function tarjeta(r: Registro) {
     const ficha = document.createElement('article');
     const h = document.createElement('h3');
@@ -24,7 +27,12 @@ export function iniciar(clave: string) {
       img.loading = 'lazy';
       img.alt = 'Fotografía ' + n + ' de ' + r.titulo;
       img.onerror = () => img.replaceWith(document.createTextNode('Imagen no disponible.'));
-      img.src = rutaFoto(r, n);
+      if (seleccionado) {
+        img.loading = 'eager';
+        img.decoding = 'async';
+        img.crossOrigin = 'anonymous';
+        img.src = rutaFoto(r, n);
+      } else cargarFoto(img, rutaFoto(r, n));
       ficha.append(img);
     }
     const texto = document.createElement('p');
@@ -58,16 +66,25 @@ export function iniciar(clave: string) {
     mas.textContent = 'Más coberturas';
     estado.textContent = 'Cargando coberturas…';
     try {
-      if (seleccionado && !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(seleccionado))
-        throw Error();
+      if (seleccionado && !uuid.test(seleccionado)) throw Error();
       const q = new URLSearchParams({
-        select: columnas,
+        select: seleccionado ? columnas : 'id,titulo,lugar,fecha,descripcion,fotos,version',
         publicado: 'eq.true',
         order: 'fecha.desc,id.asc',
-        limit: '3',
-        offset: String(offset),
+        limit: seleccionado ? '1' : '4',
       });
       if (seleccionado) q.set('id', 'eq.' + seleccionado);
+      else if (cursor)
+        q.set(
+          'or',
+          '(fecha.lt.' +
+            cursor.fecha +
+            ',and(fecha.eq.' +
+            cursor.fecha +
+            ',id.gt.' +
+            cursor.id +
+            '))',
+        );
       const res = await fetch('https://xqakbslqwrujbiezzvqm.supabase.co/rest/v1/coberturas?' + q, {
         headers: { apikey: clave },
         signal: AbortSignal.timeout(4500),
@@ -82,10 +99,15 @@ export function iniciar(clave: string) {
         const menu = document.querySelector('nav a[href="#galeria"]');
         if (menu) menu.textContent = 'Coberturas';
         if (vacia) vacia.hidden = true;
-        lista.append(...rows.map(tarjeta));
-        offset += rows.length;
+        const pagina = rows.slice(0, 3);
+        if (pagina.some((r) => !uuid.test(r.id) || !/^\d{4}-\d{2}-\d{2}$/.test(r.fecha)))
+          throw Error();
+        const nuevas = pagina.filter((r) => !visibles.has(r.id));
+        lista.append(...nuevas.map(tarjeta));
+        for (const r of nuevas) visibles.add(r.id);
+        cursor = pagina.at(-1);
       }
-      if (rows.length === 3 && !seleccionado) lista.after(mas);
+      if (rows.length > 3 && !seleccionado) lista.after(mas);
       else mas.remove();
     } catch {
       estado.textContent = seleccionado

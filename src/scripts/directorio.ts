@@ -1,3 +1,4 @@
+import { cargarFoto } from './foto-publica';
 import { dias } from '../lib/horario';
 import { canales, reglas, sitio, urlPerfil } from '../lib/directorio';
 import type { Contacto, Fila } from '../admin/tipos';
@@ -59,7 +60,9 @@ function directorio(filas: Fila[]) {
       img.alt = f.nombre;
       if (f.foto1 || !f.origen) {
         img.removeAttribute('srcset');
-        img.src = src;
+        img.removeAttribute('src');
+        if (f.foto1) cargarFoto(img, src);
+        else img.src = src;
         img.loading = 'lazy';
       }
       tarjeta.querySelector('h3')!.textContent = f.nombre;
@@ -78,7 +81,8 @@ function directorio(filas: Fila[]) {
       ficha.dataset.persona = f.origen ?? f.id;
       if (f.foto1 || !base) {
         const foto = document.createElement('img');
-        foto.src = src;
+        if (f.foto1) cargarFoto(foto, src);
+        else foto.src = src;
         foto.alt = '';
         foto.loading = 'lazy';
         const retrato = ficha.querySelector('.retrato')!;
@@ -96,7 +100,7 @@ function directorio(filas: Fila[]) {
         const img = document.createElement('img');
         img.alt = '';
         img.loading = 'lazy';
-        img.src = src;
+        cargarFoto(img, src);
         tarjeta.append(img);
       }
       const nombre = document.createElement('h3'),
@@ -152,10 +156,14 @@ export async function cargarDirectorio(clave: string) {
     }
   }
   await Promise.allSettled([
-    leer('contacto?select=*&limit=1')
+    leer(
+      'contacto?select=telefono,whatsapp,correo,youtube,instagram,facebook,tiktok,twitch&limit=1',
+    )
       .then((rows) => contacto(rows[0]))
       .catch(() => fallo('#contacto [data-espera]')),
-    leer('directorio?select=*&publicado=eq.true&order=espacio.asc&limit=90')
+    leer(
+      'directorio?select=id,clase,origen,nombre,descripcion,dias,inicio,fin,enlace,foto1,version&publicado=eq.true&order=espacio.asc,id.asc&limit=90',
+    )
       .then(directorio)
       .catch(() => fallo('#equipo [data-espera],#programacion [data-espera]')),
   ]);
