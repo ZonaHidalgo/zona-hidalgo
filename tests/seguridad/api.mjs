@@ -2,6 +2,7 @@ import { request, pruebas, id, email, password, token, otro, sql, jwt } from './
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+let adicionales=0;
 await request('/auth/signup', 422, 'POST', null, { email: 'alta@example.invalid', password });
 const ficha = {
   titulo: 'Prueba',
@@ -41,7 +42,7 @@ async function medios(credencial, body, code = 200, query = '') {
     code,
     'medios ' + (body?.accion ?? 'foto') + ' ' + res.status + ' esperado ' + code,
   );
-  pruebas++;
+  adicionales++;
   return body ? res.json() : res;
 }
 const total = () =>
@@ -108,7 +109,7 @@ for (const rol of [undefined, otro, token]) {
       },
     );
     assert.ok([400, 401, 403, 404].includes(res.status), 'Storage ' + method + ' ' + res.status);
-    pruebas++;
+    adicionales++;
     await res.body.cancel();
   }
 }
@@ -120,7 +121,7 @@ const carga = await fetch(storage + temporal, {
   body: Buffer.from(ficha.foto1, 'base64'),
 });
 assert.ok(carga.ok);
-pruebas++;
+adicionales++;
 assert.equal((await medios(token, { accion: 'limpiar' })).retiradas, 0);
 // Solo en el contenedor desechable se simula el paso de 25 horas.
 sql("update storage.objects set created_at=now()-interval '25 hours'");
@@ -163,5 +164,5 @@ assert.equal(await request('/rpc/es_editor', 200, 'POST', token, {}), false);
 sql("update auth.sessions set not_after=null where user_id='" + id + "'");
 await request('/auth/logout?scope=local', 204, 'POST', token, {});
 assert.equal(await request('/rpc/es_editor', 200, 'POST', token, {}), false);
-console.log(pruebas + ' solicitudes HTTP verificadas');
+console.log(pruebas + adicionales + ' solicitudes HTTP verificadas');
 if (process.env.ZH_UI) await (await import('./panel.mjs')).probar(email, password);
