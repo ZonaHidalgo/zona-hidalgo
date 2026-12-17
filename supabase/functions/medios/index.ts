@@ -55,11 +55,16 @@ async function editor(token: string) {
   const puede = await (await solicitar(rest + '/rpc/es_editor', token, json({}))).json();
   exigir(puede === true, 403);
 }
-async function leer(id: string, token: string) {
+async function leer(id: string, token: string, dir: boolean) {
   exigir(uuid.test(id));
   const filas = await (
     await solicitar(
-      rest + '/coberturas?id=eq.' + id + '&select=id,foto1,foto2,version,publicado',
+      rest +
+        (dir ? '/directorio' : '/coberturas') +
+        '?id=eq.' +
+        id +
+        '&select=id,foto1,version,publicado,' +
+        (dir ? 'clase' : 'foto2'),
       token,
     )
   ).json();
@@ -144,7 +149,7 @@ export async function procesar(req: Request) {
       const q = new URL(req.url).searchParams;
       const num = q.get('foto');
       exigir(num === '1' || num === '2');
-      const r = await leer(q.get('id') ?? '', token);
+      const r = await leer(q.get('id') ?? '', token, q.get('tabla') === 'directorio');
       const ruta = r['foto' + num];
       exigir(ruta && String(r.version) === q.get('v'), 404);
       const res = await solicitar(
@@ -161,49 +166,81 @@ export async function procesar(req: Request) {
       return salida(200, { retiradas: await reconciliar() });
     }
     exigir(op.accion === 'guardar' || op.accion === 'eliminar');
-    const original = op.id === undefined ? null : await leer(op.id, token);
+    const dir = op.tabla === 'directorio';
+    const original = op.id === undefined ? null : await leer(op.id, token, dir);
     if (original) exigir(original.version === op.version, 409);
     const id = original?.id ?? crypto.randomUUID();
     const anteriores = [original?.foto1, original?.foto2].filter(Boolean);
     const consulta =
-      rest + '/coberturas' + (original ? '?id=eq.' + id + '&version=eq.' + original.version : '');
+      rest +
+      (dir ? '/directorio' : '/coberturas') +
+      (original ? '?id=eq.' + id + '&version=eq.' + original.version : '');
     const eliminar = op.accion === 'eliminar';
     exigir(!eliminar || original);
     const nuevas: string[] = [];
     let datos;
     if (!eliminar) {
       const f = op.ficha;
-      const campos = [
-        'titulo',
-        'fecha',
-        'lugar',
-        'descripcion',
-        'video',
-        'publicado',
-        'foto1',
-        'foto2',
-      ];
+      const campos = dir
+        ? [
+            'clase',
+            'nombre',
+            'descripcion',
+            'dias',
+            'inicio',
+            'fin',
+            'enlace',
+            'publicado',
+            'foto1',
+          ]
+        : ['titulo', 'fecha', 'lugar', 'descripcion', 'video', 'publicado', 'foto1', 'foto2'];
       exigir(
         f && Object.keys(f).length === campos.length && campos.every((k) => Object.hasOwn(f, k)),
       );
-      for (const [k, max] of [
-        ['titulo', 120],
-        ['lugar', 140],
-        ['descripcion', 3000],
-      ] as const) {
-        exigir(typeof f[k] === 'string' && f[k].trim() && f[k].length <= max && !/[<>]/.test(f[k]));
-      }
-      exigir(
-        typeof f.publicado === 'boolean' &&
+      exigir(typeof f.publicado === 'boolean');
+      const texto = (v: unknown, max: number) =>
+        typeof v === 'string' && v.trim() && v.length <= max && !/[<>]/.test(v);
+      if (dir) {
+        exigir(
+          ['programa', 'persona', 'patrocinador'].includes(f.clase) &&
+            (!original || f.clase === original.clase),
+        );
+        exigir(texto(f.nombre, 100) && texto(f.descripcion, 800));
+        exigir(
+          Array.isArray(f.dias) &&
+            f.dias.length <= 7 &&
+            f.dias.every(
+              (d: unknown) => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d < 7,
+            ),
+        );
+        exigir(
+          f.clase === 'programa'
+            ? f.dias.length &&
+                [f.inicio, f.fin].every(
+                  (v) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v),
+                ) &&
+                f.inicio !== f.fin
+            : !f.dias.length && f.inicio === null && f.fin === null,
+        );
+        exigir(
+          f.enlace === null ||
+            (f.clase === 'patrocinador' && texto(f.enlace, 512) && f.enlace.startsWith('https://')),
+        );
+        if (original) delete f.clase;
+      } else {
+        exigir(texto(f.titulo, 120) && texto(f.lugar, 140) && texto(f.descripcion, 3000));
+        exigir(
           typeof f.video === 'string' &&
-          /^[\w-]{11}$/.test(f.video) &&
-          typeof f.fecha === 'string' &&
-          /^\d{4}-\d\d-\d\d$/.test(f.fecha),
-      );
-      exigir(f.foto2 === null || f.foto1 !== null);
+            /^[\w-]{11}$/.test(f.video) &&
+            typeof f.fecha === 'string' &&
+            /^\d{4}-\d\d-\d\d$/.test(f.fecha),
+        );
+        exigir(f.foto2 === null || f.foto1 !== null);
+      }
       const carpeta = id + '/' + crypto.randomUUID().replaceAll('-', '') + '/';
       const imagenes = [];
-      for (const valor of [f.foto1, f.foto2]) if (valor !== null) imagenes.push(await foto(valor));
+      for (const valor of dir ? [f.foto1] : [f.foto1, f.foto2])
+        if (valor !== null) imagenes.push(await foto(valor));
       try {
         for (const [i, b] of imagenes.entries()) {
           const path = carpeta + (i + 1) + '.webp';
@@ -222,7 +259,7 @@ export async function procesar(req: Request) {
       datos = {
         ...f,
         foto1: nuevas[0] ?? null,
-        foto2: nuevas[1] ?? null,
+        ...(dir ? {} : { foto2: nuevas[1] ?? null }),
         ...(original ? {} : { id }),
       };
     }

@@ -3,7 +3,7 @@ import { el, boton, campo, aviso } from './dom';
 import { videoId, videoUrl, fechaTexto } from './coberturas';
 import type { Cliente } from './cliente';
 import type { Nota, Entrada } from './tipos';
-import { estacion } from '../lib/estacion';
+import type { Directorio } from './directorio';
 
 export interface Cartelera {
   listar(tipo: Nota['tipo']): Promise<Entrada[]>;
@@ -47,6 +47,7 @@ export function gestionar(
   tipo: Nota['tipo'],
   volver: (msg?: string) => void,
   mensaje: string,
+  directorio: Directorio,
 ) {
   const esVideo = tipo === 'video',
     cantidad = esVideo ? 3 : 60;
@@ -56,7 +57,11 @@ export function gestionar(
   estado.textContent = 'Cargando…';
   bloque.append(estado);
   zona.append(titulo, bloque);
-  if (esVideo) bloque.append(el('p', 'muted', 'Canal oficial · ' + estacion.redes.YouTube));
+  if (esVideo)
+    directorio
+      .contacto()
+      .then((c) => bloque.prepend(el('p', 'muted', 'Canal oficial · ' + c.youtube)))
+      .catch(() => {});
   function editar(prev?: Entrada) {
     const form = el('form', 'tarjeta datos'),
       msg = aviso();

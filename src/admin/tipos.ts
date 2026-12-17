@@ -22,6 +22,8 @@ export type Entrada = Nota & { id: string; version: number; espacio: number };
 export type Base = {
   public: {
     Tables: {
+      directorio: { Row: Fila; Insert: never; Update: never; Relationships: [] };
+      contacto: { Row: Actual; Insert: never; Update: Contacto; Relationships: [] };
       cartelera: {
         Row: Entrada;
         Insert: Nota;
@@ -39,3 +41,28 @@ export type Base = {
     CompositeTypes: Record<never, never>;
   };
 };
+
+export type Clase = 'programa' | 'persona' | 'patrocinador';
+export type Perfil = {
+  clase: Clase;
+  nombre: string;
+  descripcion: string;
+  publicado: boolean;
+  dias: number[];
+  inicio: string | null;
+  fin: string | null;
+  enlace: string | null;
+  foto1: string | null;
+};
+export type Fila = Perfil & { id: string; version: number; origen: string | null; espacio: number };
+export type Contacto = {
+  telefono: string;
+  whatsapp: string;
+  correo: string;
+  youtube: string;
+  instagram: string | null;
+  facebook: string | null;
+  tiktok: string | null;
+  twitch: string | null;
+};
+export type Actual = Contacto & { version: number; id: boolean };

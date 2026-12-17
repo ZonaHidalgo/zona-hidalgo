@@ -28,9 +28,8 @@ import { aviso, boton, el, icono, marca } from './dom';
 import { editor, vista, compartir } from './editor';
 import type { Resumen, Registro } from './tipos';
 import { enlace, fechaTexto, type Archivo } from './coberturas';
-import programas from '../content/programas.json';
-import equipo from '../content/equipo.json';
-import { estacion } from '../lib/estacion';
+import { gestionarPerfiles, horario } from './perfiles';
+import type { Directorio } from './directorio';
 
 const secciones: [string, IconNode][] = [
   ['Inicio', LayoutDashboard],
@@ -42,25 +41,13 @@ const secciones: [string, IconNode][] = [
   ['Patrocinadores', Handshake],
   ['Contacto y redes', AtSign],
 ];
-const dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-const horario = (p: (typeof programas)[number]) =>
-  p.dias.map((i) => dias[i]).join(' y ') + ' · ' + p.inicio + ' – ' + p.fin;
-const lectura: Record<string, string[][]> = {
-  Programas: programas.map((p) => [p.nombre, horario(p), p.descripcion]),
-  Equipo: equipo.map((p) => [p.nombre, p.bio]),
-  'Contacto y redes': [
-    ['Teléfono', '+' + estacion.telefono],
-    ['Correo', estacion.correo],
-    ...Object.entries(estacion.redes),
-  ],
-};
-
 export function panel(
   root: HTMLElement,
   db: Archivo,
   email: string,
   salir: () => void,
   cartelera: Cartelera,
+  directorio: Directorio,
   demo = false,
 ) {
   const shell = el('div', 'panel'),
@@ -250,25 +237,20 @@ export function panel(
     window.scrollTo(0, 0);
     zona.focus();
     if (i === 2 || i === 5) {
-      gestionar(zona, cartelera, i === 2 ? 'agenda' : 'video', (msg) => abrir(i, msg), mensaje);
+      gestionar(
+        zona,
+        cartelera,
+        i === 2 ? 'agenda' : 'video',
+        (msg) => abrir(i, msg),
+        mensaje,
+        directorio,
+      );
       return;
     }
     if (i > 1) {
-      const bloque = el('section', 'tarjeta datos');
-      const info = lectura[nombre];
-      bloque.append(
-        el('p', 'ceja', info ? 'Solo consulta' : 'En preparación'),
-        el(
-          'p',
-          'muted',
-          info
-            ? 'Datos actuales del sitio. La edición se habilitará en una próxima etapa.'
-            : 'El módulo de ' + nombre.toLowerCase() + ' se habilitará en una próxima etapa.',
-        ),
-      );
-      for (const [titulo, ...lineas] of info ?? [])
-        bloque.append(el('h2', '', titulo), ...lineas.map((l) => el('p', '', l)));
-      zona.append(titulo, bloque);
+      const clase =
+        i === 3 ? 'programa' : i === 4 ? 'persona' : i === 6 ? 'patrocinador' : 'contacto';
+      void gestionarPerfiles(zona, directorio, clase, (msg) => abrir(i, msg), mensaje);
       return;
     }
     const nueva = boton('Nueva cobertura', () => editar(), Plus, 'primario');
@@ -325,11 +307,18 @@ export function panel(
           programa = el('section', 'tarjeta recurso'),
           ayuda = el('section', 'tarjeta recurso');
         programa.append(icono(Radio), el('h2', '', 'Programación de radio'));
-        for (const p of programas)
-          programa.append(
-            el('strong', '', p.nombre),
-            el('p', 'muted', horario(p) + ' · Ciudad de México'),
-          );
+        directorio
+          .listar('programa')
+          .then((rows) => {
+            const activos = rows.filter((r) => r.publicado);
+            for (const p of activos)
+              programa.append(
+                el('strong', '', p.nombre),
+                el('p', 'muted', horario(p) + ' · Ciudad de México'),
+              );
+            if (!activos.length) programa.append(el('p', 'muted', 'Sin programas publicados.'));
+          })
+          .catch(() => programa.append(el('p', 'muted', 'No se pudo consultar la programación.')));
         ayuda.append(
           icono(BookOpen),
           el('h2', '', 'Archivo de coberturas'),

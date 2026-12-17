@@ -2,7 +2,7 @@ import { request, pruebas, id, email, password, token, otro, sql, jwt } from './
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
-let adicionales=0;
+let adicionales = 0;
 await request('/auth/signup', 422, 'POST', null, { email: 'alta@example.invalid', password });
 const ficha = {
   titulo: 'Prueba',

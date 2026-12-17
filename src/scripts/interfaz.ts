@@ -40,24 +40,36 @@ function seccion() {
 seccion();
 window.addEventListener('hashchange', seccion);
 
-document.querySelectorAll<HTMLButtonElement>('.compartir').forEach((boton) => {
-  boton.hidden = false;
-  boton.addEventListener('click', async () => {
-    const enlace = new URL(document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href);
-    enlace.hash = boton.dataset.id ?? '';
-    const salida = boton.closest('article, .presentacion')!.querySelector<HTMLElement>('.resultado')!;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: document.title, url: enlace.href });
-      } else {
-        await navigator.clipboard.writeText(enlace.href);
-        salida.textContent = 'Enlace copiado';
-        setTimeout(() => (salida.textContent = ''), 3000);
+function compartir() {
+  document.querySelectorAll<HTMLButtonElement>('.compartir').forEach((boton) => {
+    if (botones.has(boton)) return;
+    botones.add(boton);
+    boton.hidden = false;
+    boton.addEventListener('click', async () => {
+      const enlace = new URL(document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href);
+      enlace.hash = boton.dataset.id ?? '';
+      const salida = boton
+        .closest('article, .presentacion')!
+        .querySelector<HTMLElement>('.resultado')!;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url: enlace.href });
+        } else {
+          await navigator.clipboard.writeText(enlace.href);
+          salida.textContent = 'Enlace copiado';
+          setTimeout(() => (salida.textContent = ''), 3000);
+        }
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') salida.textContent = enlace.href;
       }
-    } catch (error) {
-      if ((error as Error).name !== 'AbortError') salida.textContent = enlace.href;
-    }
+    });
   });
+}
+const botones = new WeakSet<HTMLButtonElement>();
+compartir();
+document.addEventListener('zh-horarios', () => {
+  compartir();
+  seccion();
 });
 
 // Conserva los marcadores del sitio anterior. Las pruebas y vistas locales no usan CounterAPI.

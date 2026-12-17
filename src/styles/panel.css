@@ -793,3 +793,9 @@ input[type='date'] {
     transition: none !important;
   }
 }
+.semana {display:flex;flex-wrap:wrap;gap:8px 16px;border:1px solid var(--linea);border-radius:9px;min-width:0;padding:12px;}
+.semana label{display:flex;align-items:center;gap:8px;min-height:44px;}
+.semana input{width:20px;height:20px;accent-color:var(--rojo);}
+.miniatura{max-width:min(100%,290px);max-height:215px;object-fit:contain;}
+.campo{min-width:0;grid-template-columns:minmax(0,1fr);}
+input[type=time],input[type=datetime-local]{appearance:none;}

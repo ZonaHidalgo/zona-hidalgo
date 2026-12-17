@@ -122,6 +122,7 @@ const descripcion =
       </section>
       <script>
         const clave = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        if (clave) import('../scripts/directorio').then(({cargarDirectorio})=>cargarDirectorio(clave));
         if (clave) import('../scripts/cartelera').then(({cargarCartelera})=>cargarCartelera(clave));
       </script>
       <Nosotros />
@@ -129,8 +130,8 @@ const descripcion =
       <section class="ancho bloque" id="equipo">
         <h2 class="titulo">Equipo</h2>
         <div class="personas grid grid-cols-2 md:max-w-[620px]">
-          {equipo.map(({ data }) => (
-            <details>
+          {equipo.map(({ id, data }) => (
+            <details data-persona={id}>
               <summary>
                 <span class:list={['retrato', { 'con-rotulo': data.rotulo }]}>
                   <Image
@@ -155,6 +156,10 @@ const descripcion =
         </div>
       </section>
       <Galeria />
+      <section class="ancho bloque" id="patrocinadores" hidden>
+        <h2 class="titulo">Patrocinadores</h2>
+        <div class="coberturas"></div>
+      </section>
     </main>
     <footer id="contacto">
       <div class="ancho bloque">
@@ -169,7 +174,7 @@ const descripcion =
           </div>
           <div class="redes">
             {Object.entries(estacion.redes).map(([nombre, href]) => (
-              <a href={href}>
+              <a href={href} data-red={nombre.toLowerCase()}>
                 {nombre}
                 <Icono nombre="externo" />
               </a>

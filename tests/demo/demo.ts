@@ -56,9 +56,12 @@ function datos(): Registro[] {
 }
 const db: Archivo = {
   async uso() {
-    return datos().reduce(
-      (total, r) => total + atob(r.foto1 ?? '').length + atob(r.foto2 ?? '').length,
-      0,
+    return (
+      fichas.reduce((sum, p) => sum + atob(p.foto1 ?? '').length, 0) +
+      datos().reduce(
+        (total, r) => total + atob(r.foto1 ?? '').length + atob(r.foto2 ?? '').length,
+        0,
+      )
     );
   },
   async listar() {
@@ -116,7 +119,9 @@ const cartelera: Cartelera = {
       resto.some((r) =>
         n.video
           ? r.video === n.video
-          : r.titulo === n.titulo && n.inicio === r.inicio && r.lugar === n.lugar,
+          : normalizar(r.titulo) === normalizar(n.titulo) &&
+            n.inicio === r.inicio &&
+            normalizar(r.lugar ?? '') === normalizar(n.lugar ?? ''),
       )
     )
       throw Error();
@@ -134,11 +139,90 @@ const cartelera: Cartelera = {
     actualizar(notas.filter((r) => r.id !== n.id));
   },
 };
+import type { Directorio } from '../../src/admin/directorio';
+import type { Fila, Actual } from '../../src/admin/tipos';
+import { estacion } from '../../src/lib/estacion';
+import { normalizar } from '../../src/lib/directorio';
+import programas from '../../src/content/programas.json';
+import personas from '../../src/content/equipo.json';
+const inicial = { version: 1, enlace: null, foto1: null, publicado: true };
+const semillas: Fila[] = [
+  ...programas.map((p, i) => ({
+    ...inicial,
+    ...p,
+    clase: 'programa' as const,
+    espacio: i + 1,
+    origen: p.id,
+  })),
+  ...personas.map((p, i) => ({
+    ...inicial,
+    clase: 'persona' as const,
+    nombre: p.nombre,
+    descripcion: p.bio,
+    dias: [],
+    inicio: null,
+    fin: null,
+    id: p.id,
+    espacio: i + 1,
+    origen: p.id,
+  })),
+];
+const contactoBase: Actual = {
+  id: true,
+  version: 1,
+  telefono: estacion.telefono,
+  whatsapp: estacion.telefono,
+  correo: estacion.correo,
+  youtube: estacion.redes.YouTube,
+  instagram: estacion.redes.Instagram,
+  facebook: estacion.redes.Facebook,
+  tiktok: estacion.redes.TikTok,
+  twitch: estacion.redes.Twitch,
+};
+let fichas: Fila[] = temporal
+  ? semillas
+  : (JSON.parse(localStorage.getItem(key + '-fichas') ?? 'null') ?? semillas);
+let contacto: Actual = temporal
+  ? contactoBase
+  : (JSON.parse(localStorage.getItem(key + '-contacto') ?? 'null') ?? contactoBase);
+function guardarFichas(f: Fila[]) {
+  if (!temporal) localStorage.setItem(key + '-fichas', JSON.stringify(f));
+  fichas = f;
+}
+const directorio: Directorio = {
+  async listar(clase) {
+    return fichas.filter((p) => p.clase === clase);
+  },
+  async foto(p) {
+    return p.foto1;
+  },
+  async guardar(f, p) {
+    const r = {
+      ...f,
+      id: p?.id ?? crypto.randomUUID(),
+      espacio: p?.espacio ?? fichas.length + 1,
+      version: (p?.version ?? 0) + 1,
+      origen: p?.origen ?? null,
+    };
+    guardarFichas(p ? fichas.map((row) => (row.id === p.id ? r : row)) : [...fichas, r]);
+  },
+  async quitar(p) {
+    guardarFichas(fichas.filter((row) => row.id !== p.id));
+  },
+  async contacto() {
+    return contacto;
+  },
+  async cambiar(c, version) {
+    const nuevo = { ...c, version: version + 1, id: true };
+    if (!temporal) localStorage.setItem(key + '-contacto', JSON.stringify(nuevo));
+    contacto = nuevo;
+  },
+};
 function inicio() {
   portada(
     root,
     'demo',
-    async () => panel(root, db, 'demo local', inicio, cartelera, true),
+    async () => panel(root, db, 'demo local', inicio, cartelera, directorio, true),
     () => {},
     temporal ? 'Este navegador solo conservará los cambios hasta cerrar la página.' : '',
   );

@@ -73,7 +73,8 @@ const horarios = programas.map(({ data: { nombre, dias, inicio, fin } }) => ({
 <script>
   import { emisiones, dias, type Programa } from '../lib/horario';
   const guia = document.querySelector<HTMLElement>('.guia')!;
-  const programas: Programa[] = JSON.parse(guia.dataset.horarios!);
+  let programas: Programa[] = JSON.parse(guia.dataset.horarios!);
+  document.addEventListener('zh-horarios',()=>{ programas=JSON.parse(guia.dataset.horarios!); actualizar(); });
   function actualizar() {
     const { actual, proximo } = emisiones(programas, new Date());
     guia.hidden = !proximo;
