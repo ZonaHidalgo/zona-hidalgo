@@ -12,14 +12,17 @@ export interface Directorio {
   cambiar(c: Contacto, version: number): Promise<void>;
 }
 export function conectarDirectorio(db: Cliente): Directorio {
+  const originales = new WeakMap<Fila, string>();
   async function enviar(ficha: Perfil | null, previo?: Fila) {
+    const conservar = Boolean(previo && ficha?.foto1 && originales.get(previo) === ficha.foto1);
     const { error, response } = await db.functions.invoke('medios', {
       body: {
         tabla: 'directorio',
         accion: ficha ? 'guardar' : 'eliminar',
         id: previo?.id,
         version: previo?.version,
-        ficha,
+        conservar,
+        ficha: conservar ? { ...ficha, foto1: null } : ficha,
       },
     });
     if (!error) return;
@@ -59,7 +62,9 @@ export function conectarDirectorio(db: Cliente): Directorio {
       let bin = '';
       for (let i = 0; i < bytes.length; i += 8192)
         bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      return btoa(bin);
+      const foto = btoa(bin);
+      originales.set(r, foto);
+      return foto;
     },
     guardar: enviar,
     quitar: (r) => enviar(null, r),

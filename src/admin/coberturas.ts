@@ -99,7 +99,21 @@ export function archivo(db: Cliente): Archivo {
           ),
         );
       };
-      xhr.send(JSON.stringify({ accion, id: original?.id, version: original?.version, ficha }));
+      const conservar = Boolean(
+        original?.foto1 &&
+        ficha &&
+        original.foto1 === ficha.foto1 &&
+        original.foto2 === ficha.foto2,
+      );
+      xhr.send(
+        JSON.stringify({
+          accion,
+          id: original?.id,
+          version: original?.version,
+          conservar,
+          ficha: conservar ? { ...ficha, foto1: null, foto2: null } : ficha,
+        }),
+      );
     });
   }
 

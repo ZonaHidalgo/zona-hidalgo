@@ -137,10 +137,18 @@ try {
   await page.getByText('Borrador guardado.').waitFor();
   await pausa(1500);
   await page.getByTitle('Editar').click();
+  const escritura = page.waitForRequest(
+    (r) => r.method() === 'POST' && r.url().endsWith('/functions/v1/medios'),
+  );
   await btn('Publicar').waitFor();
   await pausa();
   await btn('Publicar').click();
   await page.getByText('Cobertura publicada.').waitFor();
+  const op = (await escritura).postDataJSON();
+  assert.equal(op.conservar, true);
+  assert.equal(op.ficha.foto1, null);
+  assert.equal(op.ficha.foto2, null);
+  console.log('Publicación sin retransmitir las dos fotografías.');
   await pausa();
   await page.getByTitle('Compartir').click();
   const url = await input('enlace').inputValue();

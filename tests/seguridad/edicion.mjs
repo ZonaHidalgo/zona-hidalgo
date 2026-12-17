@@ -101,6 +101,18 @@ export async function editar(page) {
   await web.reload();
   await expect(web.locator('#programacion .etiqueta')).toContainText('20:15');
   await expect(web.locator('.personas details')).toHaveCount(2);
+  // Retirar también un registro que se incluía antes en la compilación.
+  await menu('Equipo');
+  await page
+    .locator('.barra.cab')
+    .filter({ hasText: /Argel/i })
+    .getByRole('button', { name: 'Editar' })
+    .click();
+  page.once('dialog', (d) => d.accept());
+  await btn('Eliminar').click();
+  await page.getByText('Ficha eliminada.').waitFor();
+  await web.reload();
+  await expect(web.locator('.personas details')).toHaveCount(1);
   caida = true;
   await web.reload();
   await expect(web.locator('#programacion [data-espera]')).toContainText('temporalmente');
@@ -113,7 +125,7 @@ export async function editar(page) {
   caida = false;
   await web.locator('#programacion [data-espera] button').click();
   await expect(web.locator('#programacion .etiqueta')).toContainText('20:15');
-  await expect(web.locator('.personas details')).toHaveCount(2);
+  await expect(web.locator('.personas details')).toHaveCount(1);
   await web.route('**/rest/v1/contacto?*', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 5500));
     await route.abort().catch(() => {});
@@ -129,6 +141,23 @@ export async function editar(page) {
   await page.context().setOffline(false);
   await btn('Comprobar conexión').click();
   await expect(page.getByText(/Servicio interrumpido/)).toBeHidden();
+  const limite = await page.evaluate(async () => {
+    const session = JSON.parse(sessionStorage.getItem('zh-editor-v1'));
+    for (let i = 0; i < 46; i++) {
+      const res = await fetch('https://xqakbslqwrujbiezzvqm.supabase.co/functions/v1/medios', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + session.access_token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ accion: 'invalida' }),
+      });
+      if (res.status !== 400) return res.status;
+    }
+    return 0;
+  });
+  assert.equal(limite, 429);
+  console.log('Límite de operaciones del editor devuelve 429.');
   await web.close();
   console.log(
     'Edición AAL2, móvil, publicación, retirada, enlaces y caída, reintento y espera acotada correctos.',

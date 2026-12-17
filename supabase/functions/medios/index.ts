@@ -54,9 +54,10 @@ async function editor(token: string) {
   exigir(usuario?.id, 401);
   const puede = await (await solicitar(rest + '/rpc/es_editor', token, json({}))).json();
   exigir(puede === true, 403);
+  return usuario.id as string;
 }
 async function leer(id: string, token: string, dir: boolean) {
-  exigir(uuid.test(id));
+  exigir(typeof id === 'string' && uuid.test(id));
   const filas = await (
     await solicitar(
       rest +
@@ -140,6 +141,16 @@ async function cuerpo(req: Request) {
     throw new Fallo(400);
   }
 }
+// Presupuesto local por instancia. Las cuotas globales requieren vigilancia aparte.
+const escrituras = new Map<string, { hasta: number; cantidad: number }>();
+function limitar(usuario: string) {
+  const ahora = Date.now();
+  for (const [id, dato] of escrituras) if (dato.hasta <= ahora) escrituras.delete(id);
+  const dato = escrituras.get(usuario) ?? { hasta: ahora + 60000, cantidad: 0 };
+  exigir(dato.cantidad < 45 && (dato.cantidad > 0 || escrituras.size < 256), 429);
+  dato.cantidad++;
+  escrituras.set(usuario, dato);
+}
 export async function procesar(req: Request) {
   try {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabeceras });
@@ -149,6 +160,10 @@ export async function procesar(req: Request) {
       const q = new URL(req.url).searchParams;
       const num = q.get('foto');
       exigir(num === '1' || num === '2');
+      exigir(
+        (!q.has('tabla') || q.get('tabla') === 'directorio') &&
+          /^[1-9]\d{0,9}$/.test(q.get('v') ?? ''),
+      );
       const r = await leer(q.get('id') ?? '', token, q.get('tabla') === 'directorio');
       const ruta = r['foto' + num];
       exigir(ruta && String(r.version) === q.get('v'), 404);
@@ -159,18 +174,28 @@ export async function procesar(req: Request) {
       return new Response(res.body, { headers: { ...cabeceras, 'Content-Type': 'image/webp' } });
     }
     exigir(req.method === 'POST', 405);
-    await editor(token);
+    exigir(Number(req.headers.get('content-length')) <= 520000, 413);
+    limitar(await editor(token));
     const op = await cuerpo(req);
     exigir(op && typeof op === 'object');
     if (op.accion === 'limpiar') {
       return salida(200, { retiradas: await reconciliar() });
     }
     exigir(op.accion === 'guardar' || op.accion === 'eliminar');
+    exigir(op.tabla === undefined || op.tabla === 'directorio');
     const dir = op.tabla === 'directorio';
     const original = op.id === undefined ? null : await leer(op.id, token, dir);
     if (original) exigir(original.version === op.version, 409);
     const id = original?.id ?? crypto.randomUUID();
-    const anteriores = [original?.foto1, original?.foto2].filter(Boolean);
+    const conservar = op.conservar === true;
+    exigir(
+      !conservar ||
+        (original?.foto1 &&
+          op.accion === 'guardar' &&
+          op.ficha?.foto1 === null &&
+          (dir || op.ficha?.foto2 === null)),
+    );
+    const anteriores = conservar ? [] : [original?.foto1, original?.foto2].filter(Boolean);
     const consulta =
       rest +
       (dir ? '/directorio' : '/coberturas') +
@@ -258,8 +283,8 @@ export async function procesar(req: Request) {
       }
       datos = {
         ...f,
-        foto1: nuevas[0] ?? null,
-        ...(dir ? {} : { foto2: nuevas[1] ?? null }),
+        foto1: conservar ? original.foto1 : (nuevas[0] ?? null),
+        ...(dir ? {} : { foto2: conservar ? original.foto2 : (nuevas[1] ?? null) }),
         ...(original ? {} : { id }),
       };
     }
