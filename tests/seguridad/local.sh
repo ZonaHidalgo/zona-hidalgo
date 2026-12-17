@@ -88,6 +88,7 @@ if [[ -n "${ZH_CONTINUIDAD:-}" ]]; then
 elif [[ -n "${ZH_RESPALDO:-}" ]]; then
   node tests/seguridad/respaldo.mjs
 elif [[ -n "${ZH_DIRECTORIO:-}" ]]; then
+  node tests/seguridad/disponibilidad.mjs
   node tests/seguridad/directorio.mjs
 elif [[ -n "${ZH_REVISION:-}" ]]; then
   node tests/seguridad/actualizacion.mjs
