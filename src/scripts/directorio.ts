@@ -14,8 +14,8 @@ function contacto(c: Contacto) {
   tel.href = 'tel:+' + c.telefono;
   mail.href = 'mailto:' + c.correo;
   mail.textContent = c.correo;
-  document.querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]')!.href =
-    'https://wa.me/' + c.whatsapp;
+  for (const enlace of document.querySelectorAll<HTMLAnchorElement>('a[href^="https://wa.me/"]'))
+    enlace.href = 'https://wa.me/' + c.whatsapp;
   for (const red of canales) {
     const enlace = document.querySelector<HTMLAnchorElement>('[data-red=' + red + ']')!;
     const v = c[red];
