@@ -79,4 +79,6 @@ La demo muestra una estimación. En el panel conectado se miden los archivos del
 
 - Si falla una carga, comprueba tu conexión. Antes de repetir un guardado abre la lista y verifica si se completó. Copia el texto antes de recargar. Si otra persona editó la misma ficha, revisa su versión y aplica de nuevo tus cambios.
 - Si el archivo llega a 300 fichas, revisa el espacio con el responsable antes de continuar. No elimines material sin copia.
-- Si la portada muestra información anterior, comprueba la conexión y recarga. Durante una interrupción se muestra una copia estática de los datos originales. Para una retirada urgente, avisa al responsable del sitio.
+- Si aparece **Servicio interrumpido**, conserva tu texto y pulsa **Comprobar conexión**. Si el aviso continúa, espera. Antes de volver a guardar, abre la lista para comprobar si ya se recibió el cambio.
+- En la portada conectada se ocultan los datos que el sitio no puede confirmar. La radio sigue disponible. Usa **Reintentar** cuando vuelva la conexión. Una pestaña que ya estaba abierta puede mostrar la información anterior hasta recargarla.
+- Para una retirada urgente avisa al responsable del sitio. Si se eliminó una ficha por accidente, anota su título, fecha y hora aproximada del cambio. Evita crear otra con el mismo nombre hasta que revisen el respaldo.
