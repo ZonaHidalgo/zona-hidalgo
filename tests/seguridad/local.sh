@@ -69,6 +69,7 @@ if [[ -n "${ZH_INTEGRACION:-}" ]];then
   real=$(sql -Atc "select encode(sha256(convert_to(jsonb_agg(to_jsonb(s) order by id)::text,'UTF8')),'hex') from public.chat_settings s")
   export ZH_HUELLA_AJUSTES="${ZH_HUELLA_AJUSTES:-$real}"
   test "$real" = "$ZH_HUELLA_AJUSTES"
+  if [[ "${ZH_PANEL_SQL:-}" == 1 ]]; then bash tests/seguridad/panel-sql.sh; exit 0; fi
   node supabase/operaciones/lote.mjs | sql >/dev/null
   test "$(sql -Atc "select to_regnamespace('zh_privado') is null and has_table_privilege('anon','chat_messages','INSERT')")" = t
   echo 'Ensayo atómico con rollback correcto.'

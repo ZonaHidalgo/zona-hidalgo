@@ -1,0 +1,32 @@
+Zona Hidalgo Radio · Fase 6 · Guía de ejecución manual
+Proyecto xqakbslqwrujbiezzvqm · Supabase Free · Sin token de escritura
+https://supabase.com/dashboard/project/xqakbslqwrujbiezzvqm/sql/new
+
+ANTES DE EMPEZAR
+Conserva el respaldo privado del chat fuera de Git. Su restauración se probó en aislamiento. No ejecutes los SQL del respaldo en Supabase. Si hubo actividad nueva, cambios de esquema o falló la copia, detente. Guarda en privado los ajustes actuales de Auth y las redirecciones, sin copiar secretos.
+En Authentication → Sign In / Providers, desactiva «Allow new users to sign up» y los accesos anónimos. Mantén Email y contraseña habilitados, mínimo 12 caracteres. En Multi-Factor Authentication activa inscripción y verificación TOTP. Guarda y confirma los ajustes. No crees usuarios ni buckets todavía.
+
+EN SQL EDITOR
+Selecciona Primary Database y el rol postgres. Para cada archivo abre New query, pega todo el contenido como texto, sin selección parcial, y pulsa Run una vez. Usa No limit si está disponible. 01 y 02 pueden generar avisos por retirar políticas, restricciones intermedias y tablas de la publicación Realtime. Revisa el aviso. No deben eliminarse tablas ni filas del chat. Detente ante cualquier cambio inesperado.
+
+01-ensayar.sql · Ejecuta y revierte el lote en el proyecto. Espera ENSAYO_OK y sin_instalar = true. Si hay discrepancias o errores, no pases a 02. El chat conserva sus permisos anteriores durante esta etapa.
+
+02-aplicar.sql · Solo tras el ensayo correcto, en la misma ventana de trabajo y sin operaciones concurrentes. Confirma el cierre del chat, las seis migraciones, el bucket privado zh-coberturas de 184320 bytes por WebP y la obligación de MFA para editar. Las fichas iniciales publicadas y el contacto podrán leerse por API bajo RLS aunque Pages siga en mantenimiento. No ejecuta despliegues de funciones ni del sitio. Guarda la fila final y no repitas el lote. Registra las seis versiones 202612160001 a 202612160006 como aplicadas manualmente antes de cualquier sincronización futura con CLI.
+
+03-verificar.sql · Solo lectura, después de 02 si se perdió el resultado, para comprobar el estado o tras activar MFA. Si el resultado de 02 es inequívoco y se verifica por MCP, puedes omitir esta ejecución inmediata. La consulta presupone las tablas instaladas. Si falla, detente y pide revisión. No vuelvas a ejecutar 02 a ciegas.
+
+Resultado esperado en orden de columnas
+resultado | administradores | con_totp | chat_realtime | bucket_publico
+SQL_VERIFICADO | 0 | 0 | 0 | false     después de 02
+SQL_VERIFICADO | 1 | 0 | 0 | false     después de 04
+SQL_VERIFICADO | 1 | 1 | 0 | false     después de vincular el autenticador
+
+PUNTO DE CONTROL
+Antes del alta, confirma con el operador la revisión MCP de permisos, RLS, chat y Storage. Quedan fuera del SQL el origen HTTPS privado, el destino exacto de recuperación del panel en URL Configuration, la función medios, el correo y las pruebas reales de acceso. No uses la página de mantenimiento ni comodines. El correo predeterminado de Supabase limita los destinatarios a miembros del proyecto. Si el propietario no puede recibirlo, detente hasta disponer de un remitente autorizado sin costo. No lo agregues a la organización para resolverlo.
+
+04-vincular-titular.sql · Solo tras completar el punto de control. Comprueba por otra vía la identidad y el correo del titular. En Authentication → Users → Add user → Create new user crea solo esa cuenta, con Autoconfirm tras verificar el correo y una contraseña aleatoria larga de un solo uso que no guardarás ni enviarás. No inicies sesión ni envíes invitaciones. Copia el UID de esa cuenta y sustituye únicamente PEGAR_UID_AQUI dentro de las comillas simples del archivo 04. Comprueba el UID con el correo en Users y ejecuta. No introduzcas credenciales en SQL. El alta no otorga acceso editorial sin una sesión verificada con MFA.
+El titular solicitará la recuperación en el panel privado y abrirá el enlace en el mismo navegador y perfil. Deberá vincular TOTP, crear su contraseña, comprobar el ingreso y configurar un segundo autenticador. Revisa con 03 y comprueba el cierre de sesión. El contador con_totp indica titulares con al menos un TOTP verificado, no el número de dispositivos.
+
+SI ALGO FALLA
+Si una comprobación genera un error antes de COMMIT se aborta la transacción. Si el editor conserva una transacción fallida, ejecuta ROLLBACK en esa misma sesión. Si se pierde la conexión o hay duda sobre el COMMIT, usa 03 y solicita verificación de solo lectura. Comparte solo el resultado o el código y mensaje de error sin datos personales, tokens, enlaces privados ni secretos.
+Después de COMMIT, ROLLBACK no deshace cambios. Emergencia/pausar.sql bloquea las operaciones editoriales de anon y authenticated sin borrar datos ni reabrir el chat. Espera PAUSA_OK. No bloquea service_role, no revoca sesiones y no retira funciones ya desplegadas. Aísla medios si está activo y revoca sesiones implicadas en Auth. Durante la pausa, 03 debe detectar la restricción. Solo tras resolver y revisar la causa ejecuta Emergencia/reanudar.sql y comprueba SQL_VERIFICADO. Para restaurar datos usa una copia aislada y una corrección selectiva revisada. No restaures las políticas públicas históricas.
