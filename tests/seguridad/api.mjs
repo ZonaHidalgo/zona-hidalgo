@@ -45,6 +45,7 @@ async function medios(credencial, body, code = 200, query = '') {
   adicionales++;
   return body ? res.json() : res;
 }
+await (await import('./recuperacion.mjs')).ensayo(medios, guardar, edge);
 const total = () =>
   Number(sql("select count(*) from storage.objects where bucket_id='zh-coberturas'"));
 await medios(null, guardar(), 401);

@@ -43,6 +43,14 @@ if ! curl -sf http://127.0.0.1:15434/status >/dev/null; then
  echo "Storage no respondió en el plazo previsto." >&2
  exit 1
 fi
+# Ensayar el retroceso del lote completo antes del primer commit.
+{
+ echo 'begin;'
+ sed -e '/^begin;$/d' -e '/^commit;$/d' supabase/migrations/*.sql
+ echo 'rollback;'
+} | sql
+test "$(sql -Atc "select to_regnamespace('zh_privado') is null and to_regclass('public.coberturas') is null and not exists(select from storage.buckets where id='zh-coberturas')")" = t
+echo 'Rollback del lote de migraciones comprobado.'
 for migration in supabase/migrations/*.sql;do sql < "$migration";done
 stack exec -T db sh -ec 'printf "[local]\nuser=postgres\ndbname=postgres\n" >/tmp/servicio'
 stack exec -T -e PGSERVICEFILE=/tmp/servicio -e PGSERVICE=local -e DESTINO_PRIVADO=/tmp db bash < supabase/operaciones/respaldo-chat.sh
@@ -50,6 +58,11 @@ stack exec -T db sh -ec 'createdb -U postgres copia; pg_restore -U postgres -d c
 test "$(sql -d copia -Atc 'select count(*) from chat_messages,chat_settings where is_active')" = 1
 sql < supabase/operaciones/desactivar-chat.sql
 test "$(sql -Atc 'select is_active from chat_settings')" = t
+sql -c 'create policy inesperada on chat_settings for select using(true)'
+if sql -v respaldo_verificado=true < supabase/operaciones/desactivar-chat.sql 2>/dev/null; then exit 1; fi
+test "$(sql -Atc 'select is_active from chat_settings')" = t
+sql -c 'drop policy inesperada on chat_settings'
+echo 'Chat restaurado y rechazo de política desconocida verificados.'
 sql -v respaldo_verificado=true < supabase/operaciones/desactivar-chat.sql
 test "$(sql -Atc "select count(*) from chat_messages,chat_settings where not is_active and not has_table_privilege('anon','chat_messages','INSERT') and not exists(select from pg_publication_tables where pubname='supabase_realtime')")" = 1
 stack up -d api

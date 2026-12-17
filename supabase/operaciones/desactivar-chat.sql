@@ -15,6 +15,14 @@ begin;
   drop policy if exists "Anyone can view chat settings" on public.chat_settings;
   update public.chat_settings set is_active=false, updated_at=now() where is_active;
   alter publication supabase_realtime drop table public.chat_messages, public.chat_settings;
+  do $$ begin
+    if exists (select from pg_policies where schemaname='public' and tablename in ('chat_messages','chat_settings'))
+      or exists (select from unnest(array['anon','authenticated','service_role']) as r(rol)
+      cross join unnest(array['public.chat_messages','public.chat_settings']) as t(tabla)
+      where has_any_column_privilege(rol,tabla,'SELECT, INSERT, UPDATE, REFERENCES')
+         or has_table_privilege(rol,tabla,'DELETE, TRUNCATE, TRIGGER'))
+    then raise exception 'Revisar políticas o permisos residuales del chat'; end if;
+  end $$;
   commit;
 \else
   rollback;
