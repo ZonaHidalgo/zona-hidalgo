@@ -67,7 +67,9 @@ if [[ -n "${ZH_UI:-}" ]]; then
   for i in {1..30}; do curl -sf http://127.0.0.1:4322/zona-hidalgo/admin/ >/dev/null && break; sleep 1; done
   kill -0 "$servidor"
 fi
-if [[ -n "${ZH_DIRECTORIO:-}" ]]; then
+if [[ -n "${ZH_RESPALDO:-}" ]]; then
+  node tests/seguridad/respaldo.mjs
+elif [[ -n "${ZH_DIRECTORIO:-}" ]]; then
   node tests/seguridad/directorio.mjs
 elif [[ -n "${ZH_REVISION:-}" ]]; then
   node tests/seguridad/actualizacion.mjs

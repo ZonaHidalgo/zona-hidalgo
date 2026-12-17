@@ -59,7 +59,17 @@ Pega la URL completa del perfil de cada red. En YouTube usa el enlace del canal 
 
 En el sitio conectado, entra en **Seguridad** y pulsa **Activar verificación**. Usa una aplicación de autenticación de confianza que genere códigos temporales. Escanea el QR o usa **Usar clave manual en este teléfono** si solo tienes un dispositivo. Introduce los seis dígitos y espera la confirmación. La demo descargable únicamente explica esta opción.
 
-Conserva un respaldo protegido de tu autenticador. Cierra sesión y prueba que puedes volver a entrar. Se te pedirá la contraseña y un código nuevo. Si el código caducó, comprueba la hora automática del teléfono y espera el siguiente. No compartas capturas, códigos ni claves. Si pierdes el dispositivo, solicita una recuperación con verificación de identidad. Cambiar la contraseña por correo no sustituye el segundo factor.
+Si cierras la pantalla antes de confirmar el primer código, vuelve a **Seguridad**. Usa **Descartar vinculación incompleta** si aparece, confirma y vuelve a empezar.
+
+### Preparar un segundo dispositivo
+
+1. Tras activar el primero, pulsa **Ver dispositivos** y **Vincular otro dispositivo**. En el segundo teléfono o tableta configura la nueva entrada **Respaldo** y confirma sus seis dígitos. Utiliza un dispositivo propio y protegido que puedas guardar por separado.
+2. Abre el acceso en un navegador distinto. Escribe tus datos, elige **Respaldo** en **Autenticador** y usa el código del segundo dispositivo. Antes de cambiar de teléfono comprueba que puedes entrar.
+3. Si pierdes el primero, entra desde un dispositivo de confianza con el respaldo. En **Seguridad**, elige **Retirar Principal**. Usa un código nuevo del dispositivo que conservas. Confirma la operación. Se cerrarán las demás sesiones. Revisa la lista, cambia tu contraseña si sospechas que alguien conoce tus datos y vincula un nuevo dispositivo cuando puedas.
+
+Si un código caduca, revisa la hora automática y espera el siguiente. Nunca compartas capturas, códigos ni claves. El panel no ofrece retirar el último autenticador. Si pierdes todos los dispositivos, contacta al responsable del sitio para verificar tu identidad y suspender el acceso.
+
+Al usar **Olvidé mi contraseña** con la verificación activa, abre el enlace en el mismo navegador. Elige el autenticador que conservas, introduce el código y cambia la contraseña. Usa un código nuevo para iniciar sesión otra vez.
 
 ## Qué significa el indicador de espacio
 

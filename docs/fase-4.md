@@ -8,6 +8,8 @@ El HTML descargable permite editar datos de prueba en el navegador. La función 
 
 Los programas, el equipo y los patrocinadores admiten altas, edición, borradores, publicación, retirada y eliminación confirmada. Se pueden gestionar el teléfono, WhatsApp, correo y cinco canales. La aplicación conserva el cálculo de la emisión actual y la próxima. La sección de patrocinadores aparece solo con contenido publicado. La actualización pública se ve al consultar de nuevo, sin otra compilación.
 
+La revisión 4.1 incorpora un segundo autenticador opcional. Con un dispositivo de respaldo ya verificado, el propietario puede retirar el teléfono perdido sin depender de un desarrollador. La ayuda de la demo explica el proceso sin solicitar secretos.
+
 ## Datos y validación
 
 Aplicar en un entorno aislado las migraciones de `supabase/migrations` en orden. Las cuatro primeras están descritas en `docs/fase-3.md`. La quinta crea el directorio y la ficha única de contacto. La sexta sustituye el control de acceso editorial para incorporar TOTP. El procedimiento para el chat sigue separado de las migraciones. Ningún script de esta entrega autoriza su ejecución remota.
@@ -29,7 +31,9 @@ Los archivos originales nunca se envían. El servidor recibe exclusivamente WebP
 
 **Segundo factor.** El usuario activa el autenticador en Seguridad desde una sesión autorizada. La verificación usa un desafío de Supabase. En cuanto hay un factor verificado, la base deniega el acceso editorial con solo contraseña. Con TOTP verificado se exige AAL2 tanto en el token como en la sesión. La operación exigir_segundo_factor marca exclusivamente la cuenta propia tras verificar AAL2. El panel carece de una operación para rebajar esa exigencia. El primer acceso previo a la vinculación depende de una sola contraseña. Hacer el alta bajo supervisión, probar una segunda entrada y verificar el indicador antes de entregar la cuenta.
 
-**Pérdida de teléfono.** Verificar identidad por una vía independiente, suspender el acceso editorial y revocar las sesiones. Un operador autorizado debe retirar el factor perdido en Auth y preparar la nueva vinculación en una ventana controlada. Restablecer la exigencia y revocar sesiones anteriores antes de reabrir. No compartir claves o QR. Probar esta recuperación y el cambio de contraseña con MFA en un entorno de ensayo antes de activar cuentas reales. La recuperación por correo sin segundo factor se ensayó por separado.
+**Pérdida de teléfono.** El panel permite vincular un segundo TOTP en otro dispositivo de confianza. Para retirar uno de los dos, el titular confirma la operación y demuestra posesión del que conserva. Se solicita el cierre de las otras sesiones antes de retirar el factor. El panel no ofrece eliminar el último dispositivo. En el mismo navegador, el cierre puede propagarse a otras pestañas de la cuenta. Volver a entrar si se solicita.
+
+**Recuperación asistida.** Si se pierden ambos, suspender permisos, revocar sesiones y verificar la identidad por una vía independiente. Un operador autorizado debe gestionar el restablecimiento en Auth. Ensayarlo antes de habilitar cuentas reales. El límite de dos dispositivos y la confirmación de retirada son controles del panel. La API de Auth aplica sus propias reglas. Revisar las políticas alojadas y la concurrencia de cambios. El requisito persistente de AAL2 impide volver al acceso editorial con una sola contraseña tras perder el último factor.
 
 **Permisos y almacenamiento.** RLS limita las filas públicas a publicaciones y a la única ficha de contacto. El cliente no puede escribir directamente en directorio o coberturas. La función medios comprueba la identidad, el permiso editorial y la versión antes de confirmar los cambios. El privilegio de servicio se limita al proceso de servidor y sigue siendo un riesgo si se compromete. El navegador no puede escribir directamente en el bucket privado. La limpieza excluye las referencias de ambos módulos y solo procesa lotes de hasta 20 objetos descartados durante más de 24 horas. Se activa al eliminar o al invocar la limpieza autorizada. No existe una transacción conjunta entre PostgreSQL y Storage.
 
@@ -49,6 +53,8 @@ Se fijaron límites editoriales internos para que el titular pueda ver cuánto e
 
 El contador del panel conectado suma los bytes de los objetos del bucket compartido. Los números de fichas y fotos de Inicio corresponden a coberturas. La demo estima el espacio y puede agotar la cuota del navegador antes que el plan Free. El tráfico real depende de las visitas y del desplazamiento de cada lector. La medición excluye gastos de protocolo, tráfico interno, usuarios del resto de la organización y cómputo. Revisar Storage, transferencia, Auth, base y funciones en Usage antes de habilitar el sitio. Evitar Realtime y ampliaciones de pago. Ante una restricción, pausar las altas, revisar tráfico y objetos y mantener la reserva estática.
 
+**Autenticadores.** Cada factor adicional implica una vinculación en Auth. El acceso utiliza un solo dispositivo por entrada. Se conservan los límites de fotos y las dos lecturas públicas. No se necesitan mensajes SMS ni servicios adicionales. Revisar límites de peticiones y de correo en el plan Free.
+
 **Disponibilidad.** El sitio conserva la información inicial de Astro cuando falla la red. Esto puede volver a mostrar horarios, contactos o retratos originales desactualizados durante una caída o sin JavaScript. Antes de publicar hay que revisar el contenido de reserva y retirar definitivamente del artefacto cualquier dato cuya retirada sea obligatoria. Las publicaciones dinámicas no reciben metadatos individuales en redes sin renderizado de JavaScript.
 
 **Respaldo y reversión.** Pausar ediciones, copiar tablas, lista de administradores y versiones, inventariar y descargar objetos privados con sumas. Restaurar separadamente Auth, base y objetos en un entorno aislado y comprobar referencias. Si aparece un incidente, bloquear edición y, cuando corresponda, lectura y función. Volver al artefacto estático anterior y preservar la evidencia y respaldos. Una copia SQL no incluye los archivos del bucket.
@@ -59,7 +65,7 @@ Los servicios locales fueron PostgreSQL 17, GoTrue, PostgREST, Storage API con s
 
 | Comprobación | Resultado |
 | --- | --- |
-| Código y sitio | 29 pruebas unitarias y 21 E2E de Chromium aprobadas. Astro revisó 53 archivos sin incidencias. Deno comprobó la función. |
+| Código y sitio | 29 pruebas unitarias y 21 E2E de Chromium aprobadas. Astro revisó 55 archivos sin incidencias en la revisión 4.1. Deno comprobó la función. |
 | Directorio y contacto | 54 solicitudes HTTP verificadas. Incluyen casos permitidos y denegados, versiones, acceso por rol, cruces nocturnos, duplicados, datos inválidos, borradores y limpieza de objetos. |
 | Autenticación | Alta individual TOTP, QR decodificable, confirmación local, pérdida del permiso anterior, cierre de sesión, código erróneo rechazado y nuevo acceso AAL2. Se simuló la aplicación del teléfono para una cuenta de prueba. |
 | Integración del panel | 69 solicitudes de autenticación, permisos, chat y fotos. Otras 25 de agenda y videos. El flujo verifica publicación, retirada, recuperación por buzón local, caída del servicio y acceso público. |
@@ -68,7 +74,7 @@ Los servicios locales fueron PostgreSQL 17, GoTrue, PostgREST, Storage API con s
 | Accesibilidad | axe sobre diez vistas de la demo a 320, 390 y 1440 píxeles. Cero infracciones detectadas en los 30 casos y sin desbordamiento de página. No cubre todos los criterios ni sustituye la prueba con lector de pantalla. |
 | Otros navegadores | Firefox ESR y WebKitGTK abrieron el HTML desde archivo local y comprobaron dos fotos, vista previa, borrador, edición y publicación de cobertura. La matriz completa se ejecutó en Chromium. Faltan teléfonos físicos y Safari iOS. |
 
-El contador de la suite original intentaba modificar una importación de JavaScript. Se corrigió para acumular por separado las solicitudes adicionales. Los recuentos HTTP incluyen preparación y operaciones normales. No representan un número de vulnerabilidades ni de ataques.
+La revisión 4.1 conserva la evidencia de la fase 4 para los módulos sin cambios. Los recuentos HTTP incluyen preparación y operaciones normales. Las pruebas complementarias cubren la ayuda de Seguridad con axe a 320, 390 y 1440 px y el ciclo del segundo autenticador. No se probaron dispositivos físicos ni entrega de correo externo.
 
 ## Reproducción y próximos pasos
 
@@ -85,6 +91,7 @@ npm run test:demo
 npm run test:panel
 npm run test:actualizacion
 npm run test:directorio
+npm run test:respaldo
 npm run build
 npm run test:e2e
 ```
