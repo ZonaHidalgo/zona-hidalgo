@@ -1,4 +1,6 @@
-import { request, sql, email, password, token, otro } from './cuentas.mjs';
+import { permisos } from './perfiles.mjs';
+import { editar } from './edicion.mjs';
+import { request, sql, email, password, token } from './cuentas.mjs';
 import { origen, redLocal } from './red-local.mjs';
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
@@ -16,6 +18,7 @@ function pin(clave) {
     .digest();
   return String((firma.readUInt32BE(firma[19] & 15) & 0x7fffffff) % 1000000).padStart(6, '0');
 }
+await permisos();
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   const page = await browser.newPage({ locale: 'es-MX', viewport: { width: 1440, height: 1000 } });
@@ -62,6 +65,7 @@ try {
   console.log(
     'TOTP verificado, contraseña anterior sin acceso, código incorrecto rechazado y nueva sesión AAL2.',
   );
+  await editar(page);
   assert.deepEqual(fallos, []);
 } finally {
   await browser.close();

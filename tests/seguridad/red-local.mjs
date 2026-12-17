@@ -22,7 +22,11 @@ export async function redLocal(page, caida = () => false) {
       body: r.postDataBuffer() ?? undefined,
       redirect: 'manual',
     });
-    console.log(r.method(), u.pathname, response.status);
+    console.log(
+      r.method(),
+      u.pathname.replace(/factors\/[a-f0-9-]+/, 'factors/local'),
+      response.status,
+    );
     await route.fulfill({
       status: response.status,
       headers: {

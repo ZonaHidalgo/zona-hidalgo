@@ -1,0 +1,112 @@
+import { expect } from '@playwright/test';
+import { origen, redLocal } from './red-local.mjs';
+import assert from 'node:assert/strict';
+export async function editar(page) {
+  const btn = (name) => page.getByRole('button', { name, exact: true });
+  const input = (name) => page.locator('[name=' + name + ']');
+  const dir = process.env.ZH_CAPTURAS;
+  const foto = async (n) => {
+    if (dir) await page.screenshot({ path: dir + '/' + n + '.png', fullPage: true });
+  };
+  await page.getByText(/20:00/).waitFor();
+  await foto('Panel');
+  await btn('Programas').click();
+  await btn('Editar').click();
+  await foto('Horario');
+  await input('inicio').fill('20:15');
+  await btn('Actualizar publicación').click();
+  await page.getByText('Cambios publicados.').waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = async (n) => {
+    await btn('Menú').click();
+    await btn(n).click();
+  };
+  await menu('Equipo');
+  await btn('Añadir integrante').click();
+  await input('nombre').fill('Ejemplo de equipo');
+  await input('descripcion').fill('Ficha de prueba para la vista previa local.');
+  const adjunto = page.locator('[type=file]');
+  await adjunto.setInputFiles({
+    name: 'prueba.mp4',
+    mimeType: 'video/mp4',
+    buffer: Buffer.from('prueba'),
+  });
+  await page.getByText(/Selecciona una fotografía/).waitFor();
+  await adjunto.setInputFiles('src/assets/portada.jpeg');
+  await page.getByText(/Imagen lista/).waitFor();
+  await btn('Guardar borrador').click();
+  await page.getByText('Borrador guardado.').waitFor();
+  const editarPersona = () =>
+    page
+      .locator('.barra.cab')
+      .filter({ hasText: 'Ejemplo de equipo' })
+      .getByRole('button', { name: 'Editar' })
+      .click();
+  await editarPersona();
+  await page.getByText(/Imagen lista/).waitFor();
+  await btn('Publicar').click();
+  await page.getByText('Cambios publicados.').waitFor();
+  await menu('Patrocinadores');
+  await btn('Añadir patrocinador').click();
+  await input('nombre').fill('Patrocinador de prueba');
+  await input('descripcion').fill('Ficha local de demostración.');
+  await input('enlace').fill('https://example.org/');
+  await btn('Publicar').click();
+  await page.getByText('Cambios publicados.').waitFor();
+  await menu('Contacto y redes');
+  await input('whatsapp').waitFor();
+  await foto('Movil');
+  await input('whatsapp').fill('52 000 000 0000');
+  await input('correo').fill('prueba@example.org');
+  await input('instagram').fill('');
+  await input('youtube').fill('https://www.youtube.com/@EjemploLocal');
+  page.once('dialog', (d) => d.accept());
+  await btn('Guardar contacto').click();
+  await page.getByText('Contacto actualizado.').waitFor();
+  const web = await page.context().browser().newPage();
+  let caida = false;
+  await redLocal(web, () => caida);
+  web.on('pageerror', () => console.log('Error de portada'));
+  await web.goto(origen);
+  await expect(web.locator('#programacion .etiqueta')).toContainText('20:15');
+  await expect(web.locator('.guia')).toHaveAttribute('data-horarios', /20:15/);
+  await expect(web.locator('.personas details')).toHaveCount(3);
+  await expect(web.locator('.personas .nombre').last()).toContainText('Ejemplo de equipo');
+  await web.locator('.personas img').last().scrollIntoViewIfNeeded();
+  await web
+    .locator('.personas img')
+    .last()
+    .evaluate((i) => i.decode());
+  await expect(web.locator('#patrocinadores a')).toHaveAttribute('href', 'https://example.org/');
+  await expect(web.locator('.hero .boton')).toHaveAttribute(
+    'href',
+    'https://www.youtube.com/@EjemploLocal',
+  );
+  await expect(web.locator('[data-red=instagram]')).toHaveCount(0);
+  await expect(web.locator('[href^="mailto:"]')).toHaveText('prueba@example.org');
+  for (const destino of ['header', 'footer'])
+    await expect(web.locator(destino + ' [href^="https://wa.me/"]')).toHaveAttribute(
+      'href',
+      'https://wa.me/520000000000',
+    );
+  await menu('Equipo');
+  await editarPersona();
+  await page.getByText(/Imagen lista/).waitFor();
+  page.once('dialog', (d) => d.dismiss());
+  await btn('Eliminar').click();
+  await expect(btn('Eliminar')).toBeVisible();
+  page.once('dialog', (d) => d.accept());
+  await btn('Eliminar').click();
+  await page.getByText('Ficha eliminada.').waitFor();
+  await web.reload();
+  await expect(web.locator('#programacion .etiqueta')).toContainText('20:15');
+  await expect(web.locator('.personas details')).toHaveCount(2);
+  caida = true;
+  await web.reload();
+  await expect(web.locator('#programacion .etiqueta')).toContainText('20:00');
+  await expect(web.locator('.hero .boton')).toHaveAttribute('href', /ZonaHidalgoRadio/);
+  await expect(web.locator('.radio-fija')).toHaveAttribute('href', /radiostream123/);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  await web.close();
+  console.log('Edición AAL2, móvil, publicación, retirada, enlaces y reserva estática correctos.');
+}

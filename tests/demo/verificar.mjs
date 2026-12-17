@@ -120,6 +120,67 @@ try {
       await btn('Eliminar').click();
       await page.getByText('Elemento eliminado.').waitFor();
     }
+    const ir = async (nombre) => {
+      if (width < 400) await btn('Menú').click();
+      await btn(nombre).click();
+    };
+    for (const [menu, nueva] of [
+      ['Programas', 'Nuevo programa'],
+      ['Equipo', 'Añadir integrante'],
+      ['Patrocinadores', 'Añadir patrocinador'],
+    ]) {
+      await ir(menu);
+      await btn(nueva).click();
+      await check(menu);
+      const nombre = 'Ejemplo local ' + menu;
+      await input('nombre').fill(nombre);
+      await input('descripcion').fill('Ejercicio de prueba.');
+      if (menu === 'Programas') {
+        await page.getByLabel('Sábado').check();
+        await input('inicio').fill('20:30');
+        await input('fin').fill('22:00');
+        await btn('Publicar').click();
+        await page.getByText(/Este horario coincide/).waitFor();
+        await input('inicio').fill('21:30');
+      }
+      if (menu === 'Patrocinadores') {
+        await input('enlace').fill('https://example.org');
+        await file.setInputFiles('src/assets/Argel.jpg');
+        await page.getByText('Imagen lista para guardar.').waitFor();
+      }
+      await btn('Publicar').click();
+      await page.getByText('Cambios publicados.').waitFor();
+      const editar = () =>
+        page
+          .locator('.barra.cab')
+          .filter({ hasText: nombre })
+          .getByRole('button', { name: 'Editar' })
+          .click();
+      await editar();
+      page.once('dialog', (d) => d.accept());
+      await btn('Pasar a borrador').click();
+      await page.getByText('Borrador guardado.').waitFor();
+      await editar();
+      page.once('dialog', (d) => d.accept());
+      await btn('Eliminar').click();
+      await page.getByText('Ficha eliminada.').waitFor();
+    }
+    await ir('Contacto y redes');
+    await input('correo').waitFor();
+    await check('Contacto');
+    await input('whatsapp').fill('123');
+    await btn('Guardar contacto').click();
+    await page.getByText(/8 a 15 dígitos/).waitFor();
+    await input('whatsapp').fill('527751641031');
+    await input('youtube').fill('https://youtube.com.invalid/@prueba');
+    await btn('Guardar contacto').click();
+    await page.getByText(/perfil oficial/).waitFor();
+    await input('youtube').fill('https://www.youtube.com/@ZonaHidalgoRadio');
+    page.once('dialog', (d) => d.accept());
+    await btn('Guardar contacto').click();
+    await page.getByText('Contacto actualizado.').waitFor();
+    await ir('Seguridad');
+    await check('Seguridad');
     assert.deepEqual(errores, []);
     await page.close();
   }
