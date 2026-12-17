@@ -35,6 +35,7 @@ export type Base = {
     Views: Record<never, never>;
     Functions: {
       uso_fotos: { Args: Record<never, never>; Returns: number };
+      activacion_pendiente: { Args: Record<never, never>; Returns: boolean };
       es_editor: { Args: Record<never, never>; Returns: boolean };
       exigir_segundo_factor: { Args: Record<never, never>; Returns: boolean };
     };

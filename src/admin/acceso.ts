@@ -1,4 +1,4 @@
-import { segundoPaso } from './seguridad';
+import { seguridad, segundoPaso } from './seguridad';
 import { ArrowRight, Eye, EyeOff, Radio } from 'lucide';
 import { aviso, boton, campo, el, icono, marca } from './dom';
 import { conectar, configurado, type Cliente } from './cliente';
@@ -275,15 +275,28 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       }
       const { error } = await auth.exchangeCodeForSession(code);
       if (error) throw error;
-      await segundoPaso(
-        root,
-        db,
-        async () => {
-          await comprobar();
-          mostrar('cambiar');
-        },
-        salir,
-      );
+      const cambiar = async () => {
+        await comprobar();
+        mostrar('cambiar');
+      };
+      // La activación solo se ofrece al canjear un enlace PKCE de la cuenta
+      // individual prevista. AAL1 nunca abre el panel de preproducción.
+      const factores = await auth.mfa.listFactors();
+      if (factores.error) throw factores.error;
+      if (!factores.data.totp.length) {
+        const pendiente = await db.rpc('activacion_pendiente');
+        if (pendiente.data === true && !pendiente.error) {
+          const login = el('div', 'login'),
+            caja = el('div', 'acceso'),
+            zona = el('div', 'sesion');
+          caja.append(zona, boton('Cerrar sesión', salir, undefined, 'texto'));
+          login.append(caja, el('div', 'paisaje'));
+          root.replaceChildren(login);
+          await seguridad(zona, db, '', cambiar);
+          return;
+        }
+      }
+      await segundoPaso(root, db, cambiar, salir);
     } else if ((await auth.getSession()).data.session) await segundoPaso(root, db, entrar, salir);
     else mostrar();
   } catch {

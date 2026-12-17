@@ -94,7 +94,12 @@ export async function segundoPaso(
   form.querySelector('input')!.focus();
 }
 
-export async function seguridad(zona: HTMLElement, db?: Cliente, resultado = '') {
+export async function seguridad(
+  zona: HTMLElement,
+  db?: Cliente,
+  resultado = '',
+  alVincular?: () => Promise<void>,
+) {
   const bloque = el('section', 'tarjeta datos'),
     msg = aviso();
   zona.append(el('h1', '', 'Seguridad'), bloque);
@@ -133,7 +138,7 @@ export async function seguridad(zona: HTMLElement, db?: Cliente, resultado = '')
   function volver(texto = '') {
     if (!bloque.isConnected) return;
     zona.replaceChildren();
-    void seguridad(zona, db, texto);
+    void seguridad(zona, db, texto, alVincular);
   }
   const factores = data.totp;
   const nombre = (i: number) => factores[i].friendly_name || 'Dispositivo ' + (i + 1);
@@ -276,6 +281,7 @@ export async function seguridad(zona: HTMLElement, db?: Cliente, resultado = '')
         form,
         async (pin) => {
           await confirmar(db, data.id, pin);
+          if (alVincular && alta) return alVincular();
           bloque.replaceChildren(
             el('h2', '', alta ? 'Verificación activada' : 'Dispositivo vinculado'),
             el(

@@ -24,6 +24,26 @@ grant usage on schema auth to authenticated;
 create function auth.jwt() returns jsonb stable language sql as 'select current_setting(''request.jwt.claims'',true)::jsonb';
 create function auth.uid() returns uuid stable language sql as 'select (auth.jwt()->>''sub'')::uuid';
 alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
+SQL
+if [[ -n "${ZH_INTEGRACION:-}" ]]; then
+  if [[ -n "${ZH_COPIA_LOCAL:-}" ]]; then
+    # Únicamente el archivo local verificado, nunca restaurar contra un servidor externo.
+    stack exec -T db pg_restore -U postgres --single-transaction --exit-on-error -d postgres < "$ZH_COPIA_LOCAL"
+  else
+    sql <<'SQL'
+create table public.chat_messages(id uuid primary key default gen_random_uuid(), nickname text not null, message text not null, created_at timestamptz not null default now());
+create table public.chat_settings(id uuid primary key default gen_random_uuid(), is_active boolean not null default false, updated_at timestamptz not null default now());
+insert into public.chat_settings(is_active) values(false);
+alter table public.chat_messages enable row level security;
+alter table public.chat_settings enable row level security;
+create policy "Anyone can send messages" on public.chat_messages for insert with check(true);
+create policy "Anyone can view messages" on public.chat_messages for select using(true);
+create policy "Anyone can view chat settings" on public.chat_settings for select using(true);
+create publication supabase_realtime for table public.chat_messages,public.chat_settings;
+SQL
+  fi
+else
+sql <<'SQL'
 create table chat_messages(id uuid primary key default gen_random_uuid(), nickname text, message text, created_at timestamptz default now());
 create table chat_settings(id uuid primary key default gen_random_uuid(), is_active boolean, updated_at timestamptz default now());
 insert into chat_settings(is_active) values(true);
@@ -35,6 +55,7 @@ create policy "Anyone can view messages" on chat_messages for select using(true)
 create policy "Anyone can view chat settings" on chat_settings for select using(true);
 create publication supabase_realtime for table chat_messages,chat_settings;
 SQL
+fi
 stack up -d auth
 for i in {1..30}; do curl -sf http://127.0.0.1:15432/health >/dev/null && break; sleep 1; done
 stack up -d storage
@@ -43,6 +64,18 @@ if ! curl -sf http://127.0.0.1:15434/status >/dev/null; then
  echo "Storage no respondió en el plazo previsto." >&2
  exit 1
 fi
+if [[ -n "${ZH_INTEGRACION:-}" ]];then
+  set -o pipefail
+  real=$(sql -Atc "select encode(sha256(convert_to(jsonb_agg(to_jsonb(s) order by id)::text,'UTF8')),'hex') from public.chat_settings s")
+  export ZH_HUELLA_AJUSTES="${ZH_HUELLA_AJUSTES:-$real}"
+  test "$real" = "$ZH_HUELLA_AJUSTES"
+  node supabase/operaciones/lote.mjs | sql >/dev/null
+  test "$(sql -Atc "select to_regnamespace('zh_privado') is null and has_table_privilege('anon','chat_messages','INSERT')")" = t
+  echo 'Ensayo atómico con rollback correcto.'
+  node supabase/operaciones/lote.mjs --respaldo-restaurado | sql >/dev/null
+  test "$(sql -Atc "select count(*) from public.chat_settings where not is_active")" = 1
+  echo 'Seis migraciones, chat cerrado, fila intacta y MFA obligatorio en la pila local.'
+else
 # Ensayar el retroceso del lote completo antes del primer commit.
 {
  echo 'begin;'
@@ -65,6 +98,7 @@ sql -c 'drop policy inesperada on chat_settings'
 echo 'Chat restaurado y rechazo de política desconocida verificados.'
 sql -v respaldo_verificado=true < supabase/operaciones/desactivar-chat.sql
 test "$(sql -Atc "select count(*) from chat_messages,chat_settings where not is_active and not has_table_privilege('anon','chat_messages','INSERT') and not exists(select from pg_publication_tables where pubname='supabase_realtime')")" = 1
+fi
 sql < supabase/operaciones/verificar.sql > /dev/null
 echo "Permisos, RLS, publicación y bucket verificados."
 stack up -d api
@@ -83,7 +117,10 @@ if [[ -n "${ZH_UI:-}" ]]; then
   for i in {1..30}; do curl -sf http://127.0.0.1:4322/zona-hidalgo/admin/ >/dev/null && break; sleep 1; done
   kill -0 "$servidor"
 fi
-if [[ -n "${ZH_CONTINUIDAD:-}" ]]; then
+if [[ -n "${ZH_INTEGRACION:-}" ]]; then
+  node tests/seguridad/integracion.mjs
+  node tests/seguridad/consumo.mjs
+elif [[ -n "${ZH_CONTINUIDAD:-}" ]]; then
   node tests/seguridad/continuidad.mjs
 elif [[ -n "${ZH_RESPALDO:-}" ]]; then
   node tests/seguridad/respaldo.mjs
