@@ -13,6 +13,7 @@ const huella = process.env.ZH_HUELLA_AJUSTES;
 assert(/^[a-f0-9]{64}$/.test(huella), 'Se requiere la huella comprobada de chat_settings');
 const leer = (n) =>
   readFileSync(new URL(n, import.meta.url), 'utf8')
+    .replaceAll('\r\n', '\n')
     .replaceAll('__HUELLA__', huella)
     .trim();
 const original = execFileSync(

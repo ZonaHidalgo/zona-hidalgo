@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const carpeta = new URL('../migrations/', import.meta.url);
-const leer = (n) => readFileSync(new URL(n, import.meta.url), 'utf8');
+// Una copia de Windows previa a .gitattributes puede conservar CRLF tras git pull.
+// Comprobar la huella del texto LF que se incorpora, sin reescribir la copia.
+const leer = (n) => readFileSync(new URL(n, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const hashes = leer('migraciones.sha256').trim().split('\n');
 assert.equal(hashes.length, 6);
 assert.equal(readdirSync(carpeta).filter((n) => n.endsWith('.sql')).length, 6);
