@@ -4,7 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { validarAnon } from '../anon-publica.mjs';
 
-const origen = 'http://127.0.0.1:3000';
+const host = process.env.CODEX_PREVIEW_HOST;
+if (host && !/^[a-z0-9-]+\.chatgpt\.site$/.test(host))
+  throw Error('Host de vista privada inválido');
+const origen = host ? 'https://' + host : 'http://127.0.0.1:3000';
+const permitidos = new Set(host ? [host, 'localhost:3000', '127.0.0.1:3000'] : ['127.0.0.1:3000']);
 const destino = 'https://xqakbslqwrujbiezzvqm.supabase.co/functions/v1/medios';
 const tipos = {
   '.js': 'text/javascript',
@@ -72,17 +76,25 @@ export function crearVista(solicitar = fetch) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    if (
-      req.headers.host !== '127.0.0.1:3000' ||
-      (req.headers.origin && req.headers.origin !== origen) ||
-      !['same-origin', 'none', undefined].includes(req.headers['sec-fetch-site'])
-    )
-      return res.writeHead(403).end();
+    if (!permitidos.has(req.headers.host)) return res.writeHead(403).end();
     if (req.method !== 'GET') return res.writeHead(405).end();
     try {
       const u = new URL(req.url, origen);
       if (u.origin !== origen) return res.writeHead(403).end();
       const ruta = u.pathname;
+      // Cloud y los enlaces de recuperación llegan desde otro origen.
+      // Solo admitir navegaciones de primer nivel hacia las dos páginas de entrada.
+      const entrada =
+        host &&
+        (ruta === '/' || ruta === '/zona-hidalgo/admin/') &&
+        req.headers['sec-fetch-mode'] === 'navigate' &&
+        req.headers['sec-fetch-dest'] === 'document';
+      if (
+        !entrada &&
+        ((req.headers.origin && req.headers.origin !== origen) ||
+          !['same-origin', 'none', undefined].includes(req.headers['sec-fetch-site']))
+      )
+        return res.writeHead(403).end();
       if (ruta === '/functions/v1/medios') return await foto(u.searchParams, req, res, solicitar);
       const archivo =
         archivos.get(ruta) ??
@@ -96,4 +108,6 @@ export function crearVista(solicitar = fetch) {
   });
 }
 if (import.meta.main)
-  crearVista().listen(3000, '127.0.0.1', () => console.log('Vista privada en ' + origen));
+  crearVista().listen(3000, host ? '0.0.0.0' : '127.0.0.1', () =>
+    console.log('Vista privada en ' + origen),
+  );

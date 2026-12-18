@@ -242,7 +242,14 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
           if (!error && verificador)
             localStorage.setItem(
               pkce,
-              JSON.stringify({ verificador, hasta: Date.now() + 3600000 }),
+              JSON.stringify({
+                verificador,
+                hasta: Date.now() + 3600000,
+                publica:
+                  import.meta.env.PUBLIC_VISTA_PRIVADA === '1'
+                    ? sessionStorage.getItem('zh-publica')
+                    : undefined,
+              }),
             );
           mostrar(
             'entrar',

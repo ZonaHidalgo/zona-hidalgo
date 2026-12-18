@@ -11,7 +11,7 @@ async function recuperar(img: HTMLImageElement, src: string) {
     if (anon) headers.set('Authorization', 'Bearer ' + anon);
     const r = await fetch(puente ? src.slice(new URL(medios).origin.length) : src, {
       headers,
-      credentials: 'omit',
+      credentials: puente ? 'same-origin' : 'omit',
       referrerPolicy: 'no-referrer',
       redirect: 'error',
       cache: 'no-cache',

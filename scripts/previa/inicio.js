@@ -71,6 +71,7 @@ campo('cerrar').onclick = (e) => {
   e.preventDefault();
   sessionStorage.removeItem('zh-publica');
   sessionStorage.removeItem('zh-anon');
+  if (!archivo) localStorage.removeItem('zh-editor-v1-code-verifier');
   mostrar(false);
 };
 campo('sitio').onclick = () => (location.href = archivo ? '?vista=sitio' : '/zona-hidalgo/');
