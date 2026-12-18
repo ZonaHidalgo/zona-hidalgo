@@ -1,11 +1,12 @@
 // Ensayo sin tocar el dist de publicación, sin credenciales y con la red interceptada.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { verificar } from '../../scripts/verificar-entrega.mjs';
 
-const dir = mkdtempSync(join(tmpdir(), 'zh-publicable-'));
+// Astro mueve archivos desde .astro mediante rename en el mismo volumen.
+mkdirSync('dist-privada', { recursive: true });
+const dir = mkdtempSync(join(process.cwd(), 'dist-privada', 'zh-publicable-'));
 const env = {
   ...process.env,
   PUBLIC_VISTA_PRIVADA: '',
