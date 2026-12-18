@@ -25,6 +25,7 @@ for (const ruta of [
   'previa/inicio.js',
   'previa/inicio.html',
   'previa/servidor.mjs',
+  'previa/local.mjs',
   'anon-publica.mjs',
 ])
   cpSync('scripts/' + ruta, join(salida, 'scripts', ruta));

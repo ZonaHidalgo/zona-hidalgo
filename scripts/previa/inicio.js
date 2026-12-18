@@ -24,7 +24,7 @@ campo('conectar').onclick = async () => {
     estado.textContent = 'Revisa la clave pública sb_publishable_.';
     return;
   }
-  if (!archivo) {
+  if (!archivo && anon) {
     try {
       if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(anon)) throw Error();
       const p = JSON.parse(atob(anon.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')));
@@ -57,7 +57,8 @@ campo('conectar').onclick = async () => {
     );
     if (!res.ok || !(await res.json())[0]?.youtube) throw Error();
     sessionStorage.setItem('zh-publica', key);
-    if (!archivo) sessionStorage.setItem('zh-anon', anon);
+    if (!archivo && anon) sessionStorage.setItem('zh-anon', anon);
+    else sessionStorage.removeItem('zh-anon');
     campo('publica').value = campo('anon').value = '';
     mostrar(true);
   } catch {

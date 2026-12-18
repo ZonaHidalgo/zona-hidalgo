@@ -85,8 +85,7 @@ export function crearVista(solicitar = fetch) {
       // Cloud y los enlaces de recuperación llegan desde otro origen.
       // Solo admitir navegaciones de primer nivel hacia las dos páginas de entrada.
       const entrada =
-        host &&
-        (ruta === '/' || ruta === '/zona-hidalgo/admin/') &&
+        ((host && ruta === '/') || ruta === '/zona-hidalgo/admin/') &&
         req.headers['sec-fetch-mode'] === 'navigate' &&
         req.headers['sec-fetch-dest'] === 'document';
       if (
