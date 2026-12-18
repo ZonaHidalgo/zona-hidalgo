@@ -72,11 +72,13 @@ export async function editar(page) {
   await expect(web.locator('.guia')).toHaveAttribute('data-horarios', /20:15/);
   await expect(web.locator('.personas details')).toHaveCount(3);
   await expect(web.locator('.personas .nombre').last()).toContainText('Ejemplo de equipo');
-  await web.locator('.personas img').last().scrollIntoViewIfNeeded();
-  await web
-    .locator('.personas img')
-    .last()
-    .evaluate((i) => i.decode());
+  const retrato = web.locator('.personas img').last();
+  await retrato.scrollIntoViewIfNeeded();
+  // El observador inicia fetch solo al acercarse a la imagen. decode() sin src
+  // falla aunque la descarga esté pendiente.
+  await expect(retrato).toHaveAttribute('src', /^blob:/);
+  await retrato.evaluate((i) => i.decode());
+  expect(await retrato.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
   await expect(web.locator('#patrocinadores a')).toHaveAttribute('href', 'https://example.org/');
   await expect(web.locator('.hero .boton')).toHaveAttribute(
     'href',
