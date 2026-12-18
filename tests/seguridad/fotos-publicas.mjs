@@ -9,7 +9,9 @@ const base = pages + '/zona-hidalgo/';
 const id = '44444444-4444-4444-8444-444444444444';
 const publica = process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const anon = process.env.PUBLIC_SUPABASE_ANON_KEY;
-assert(anon && publica);
+const moderno = process.argv.includes('--moderno');
+const dir = moderno ? process.argv[3] : 'dist';
+assert(publica && (moderno ? !anon && dir : anon));
 validarAnon(anon);
 for (const cambio of [
   { role: 'service_role' },
@@ -42,14 +44,14 @@ try {
       const u = new URL(r.request().url());
       if (u.origin === pages && u.pathname.startsWith('/zona-hidalgo/')) {
         const archivo = u.pathname.slice(14) || 'index.html';
-        return r.fulfill({ path: 'dist/' + archivo });
+        return r.fulfill({ path: dir + '/' + archivo });
       }
       if (u.origin !== api) return r.abort();
       const headers = { 'access-control-allow-origin': pages };
       if (u.pathname === '/functions/v1/medios') {
         const h = r.request().headers();
         fotos.push(
-          h.apikey === publica && h.authorization === 'Bearer ' + anon && !h.cookie && !h.referer,
+          h.apikey === publica && h.authorization === (moderno ? undefined : 'Bearer ' + anon) && !h.cookie && !h.referer,
         );
         if (modo === '404') return r.fulfill({ headers, status: 404, body: '' });
         if (modo === 'tipo') return r.fulfill({ headers, contentType: 'text/html', body: 'error' });
@@ -116,7 +118,8 @@ try {
     await p.close();
     console.log(
       width,
-      'px · carga diferida, directorio, detalle, JWT público, Blob y liberación OK',
+      'px · carga diferida, directorio, detalle, Blob y liberación OK',
+      moderno ? 'solo apikey' : 'JWT público',
     );
   }
 } finally {

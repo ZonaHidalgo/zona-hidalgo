@@ -17,6 +17,7 @@
     "check:cadena": "node scripts/verificar-cadena.mjs",
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
+    "test:claves": "node tests/seguridad/claves-modernas.mjs",
     "test:seguridad": "bash tests/seguridad/local.sh",
     "test:titular": "node tests/seguridad/asistente-titular.mjs && ZH_INTEGRACION=1 ZH_TITULAR=1 bash tests/seguridad/local.sh",
     "test:reversion-pages": "node tests/seguridad/reversion.mjs && node tests/seguridad/reversion-pages.mjs",
