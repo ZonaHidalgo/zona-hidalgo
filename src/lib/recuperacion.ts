@@ -32,6 +32,14 @@ export function solicitud() {
   return dato;
 }
 
+// El SDK escribe tanto la clave fija como una copia por flujo. En este panel
+// solo existe un flujo PKCE, la recuperación más reciente del mismo perfil.
+export function limpiarVerificadores() {
+  for (const clave of Object.keys(sessionStorage))
+    if (clave === pkce || /^zh-editor-v1-(?:flows|flow-[\w-]{8,64})-code-verifier$/.test(clave))
+      sessionStorage.removeItem(clave);
+}
+
 export function guardarSolicitud() {
   const raw = JSON.stringify({
     hasta: Date.now() + hora,
@@ -43,8 +51,6 @@ export function guardarSolicitud() {
   });
   if (!validarSolicitud(raw)) throw Error('No se pudo preparar la recuperación.');
   localStorage.setItem(pkce, raw);
-  // No dejar una copia reutilizable en la pestaña inicial.
-  sessionStorage.removeItem(pkce);
   window.setTimeout(() => {
     solicitud();
   }, hora + 1);

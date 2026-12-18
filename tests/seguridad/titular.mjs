@@ -153,6 +153,11 @@ try {
   errorEnvio = 0;
   await enviar.click();
   await original.getByText(/Si la cuenta/).waitFor();
+  assert(
+    await original.evaluate(
+      () => !Object.keys(sessionStorage).some((k) => k.endsWith('-code-verifier')),
+    ),
+  );
   await expect.poll(async () => (await correo('messages')).total).toBe(1);
   const mensaje = await correo('message/' + (await correo('messages')).messages[0].ID);
   const link = new URL(mensaje.HTML.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&'));
@@ -184,6 +189,7 @@ try {
   await duplicado.getByText(/mismo navegador y perfil/).waitFor();
   assert.equal(canjes, 2);
   await duplicado.close();
+  await p.reload();
   await btn('Activar verificación').click();
   const secret = await p.locator('.secreto').textContent();
   const incorrecto = String((Number(pin(secret)) + 1) % 1000000).padStart(6, '0');
@@ -195,11 +201,22 @@ try {
   await p.fill('[name=codigo]', pin(secret));
   await btn('Verificar código').click();
   const clave = p.locator('[name=password]');
+  await btn('Guardar contraseña').waitFor();
+  await p.reload();
+  await btn('Guardar contraseña').waitFor();
+  await expect(btn('Nueva cobertura')).toHaveCount(0);
+  console.log('Recarga antes y después del segundo factor conserva el paso correcto.');
   await clave.fill('corta');
   assert(!(await clave.evaluate((input) => input.checkValidity())));
   await clave.fill(randomUUID());
   await btn('Guardar contraseña').click();
   await btn('Iniciar sesión').waitFor();
+  assert(
+    await p.evaluate(
+      () =>
+        !sessionStorage.getItem('zh-cambio-pendiente') && !sessionStorage.getItem('zh-editor-v1'),
+    ),
+  );
   assert.equal(ejecutar(verificar), 'SQL_VERIFICADO|1|1|0|f');
   assert.equal(ejecutar('select count(*) from auth.sessions'), '0');
   assert.equal((await post('/token?grant_type=password', { email, password })).status, 400);

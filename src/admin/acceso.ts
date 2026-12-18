@@ -1,10 +1,18 @@
-import { consumirSolicitud, guardarSolicitud, pkce, solicitud } from '../lib/recuperacion';
+import {
+  consumirSolicitud,
+  guardarSolicitud,
+  limpiarVerificadores,
+  pkce,
+  solicitud,
+} from '../lib/recuperacion';
 import { seguridad, segundoPaso } from './seguridad';
 import { ArrowRight, Eye, EyeOff, Radio } from 'lucide';
 import { aviso, boton, campo, el, icono, marca } from './dom';
 import { conectar, configurado, type Cliente } from './cliente';
 
 export type Abrir = (db: Cliente, correo: string, salir: () => Promise<void>) => Promise<void>;
+// Solo indica la pantalla al recargar. La autorización siempre se consulta al servidor.
+const cambioPendiente = 'zh-cambio-pendiente';
 const fallo = 'No pudimos verificar tu acceso. Revisa tus datos y la conexión.';
 const enlaceInvalido =
   'El enlace no es válido o caducó. Abre el más reciente en el mismo navegador y perfil donde lo pediste.';
@@ -231,7 +239,8 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       cerrado = !error;
     } finally {
       sessionStorage.removeItem('zh-editor-v1');
-      sessionStorage.removeItem(pkce);
+      limpiarVerificadores();
+      sessionStorage.removeItem(cambioPendiente);
       if (!cerrado) sessionStorage.setItem('zh-aviso-cierre', '1');
       location.replace(location.pathname);
     }
@@ -259,19 +268,23 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       modo,
       async (email, password) => {
         if (modo === 'recuperar') {
-          const { error } = await auth.resetPasswordForEmail(email, {
-            redirectTo: location.origin + location.pathname,
-          });
-          if (error?.status === 429)
-            throw new AvisoAcceso(
-              'Se alcanzó el límite de solicitudes. Espera unos minutos antes de reintentar.',
-            );
-          if (error && (error.status === 0 || !error.status || error.status >= 500))
-            throw new AvisoAcceso(
-              'No pudimos confirmar el envío. Revisa tu conexión o inténtalo más tarde.',
-            );
-          // Mantener la misma respuesta para cuentas desconocidas o no habilitadas.
-          if (!error) guardarSolicitud();
+          try {
+            const { error } = await auth.resetPasswordForEmail(email, {
+              redirectTo: location.origin + location.pathname,
+            });
+            if (error?.status === 429)
+              throw new AvisoAcceso(
+                'Se alcanzó el límite de solicitudes. Espera unos minutos antes de reintentar.',
+              );
+            if (error && (error.status === 0 || !error.status || error.status >= 500))
+              throw new AvisoAcceso(
+                'No pudimos confirmar el envío. Revisa tu conexión o inténtalo más tarde.',
+              );
+            // Mantener la misma respuesta para cuentas desconocidas o no habilitadas.
+            if (!error) guardarSolicitud();
+          } finally {
+            limpiarVerificadores();
+          }
           mostrar(
             'entrar',
             'Si la cuenta está habilitada, recibirás un enlace. Revisa también el correo no deseado.',
@@ -287,6 +300,7 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
         } else {
           const { error } = await auth.signInWithPassword({ email, password });
           if (error) throw error;
+          sessionStorage.removeItem(cambioPendiente);
           await segundoPaso(root, db, entrar, () => salir());
         }
       },
@@ -301,10 +315,19 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
     if (retorno) {
       const guardada = solicitud();
       if (!guardada || !code || errorEnlace) return mostrar('entrar', enlaceInvalido);
-      sessionStorage.setItem(pkce, guardada.verificador);
-      const { error } = await auth.exchangeCodeForSession(code);
-      if (error) throw error;
-      consumirSolicitud(guardada);
+      try {
+        sessionStorage.setItem(pkce, guardada.verificador);
+        const { error, data } = await auth.exchangeCodeForSession(code);
+        if (error || !data.session) throw Error();
+        sessionStorage.setItem(cambioPendiente, '1');
+        consumirSolicitud(guardada);
+      } finally {
+        limpiarVerificadores();
+      }
+    }
+    const sesion = (await auth.getSession()).data.session;
+    if (!sesion) sessionStorage.removeItem(cambioPendiente);
+    if (sesion && sessionStorage.getItem(cambioPendiente) === '1') {
       const cambiar = async () => {
         await comprobar();
         mostrar('cambiar');
@@ -319,7 +342,10 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
           const login = el('div', 'login'),
             caja = el('div', 'acceso'),
             zona = el('div', 'sesion');
-          caja.append(zona, boton('Cerrar sesión', () => salir(), undefined, 'texto'));
+          caja.append(
+            zona,
+            boton('Cerrar sesión', () => salir(), undefined, 'texto'),
+          );
           login.append(caja, el('div', 'paisaje'));
           root.replaceChildren(login);
           await seguridad(zona, db, '', cambiar);
@@ -327,8 +353,7 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
         }
       }
       await segundoPaso(root, db, cambiar, () => salir());
-    } else if ((await auth.getSession()).data.session)
-      await segundoPaso(root, db, entrar, () => salir());
+    } else if (sesion) await segundoPaso(root, db, entrar, () => salir());
     else
       mostrar(
         'entrar',
