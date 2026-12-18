@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
 import { strict as assert } from 'node:assert';
 
+const solo = process.argv[2] === '--imprimir' ? process.argv[3] : null;
+if (process.argv[2] === '--imprimir')
+  assert(solo === '03-verificar.sql' || solo === '04-vincular-titular.sql');
 const dir = resolve(process.argv[2] || 'dist-panel-local');
 const huella = process.env.ZH_HUELLA_AJUSTES;
 assert(/^[a-f0-9]{64}$/.test(huella), 'Se requiere la huella comprobada de chat_settings');
@@ -59,7 +62,7 @@ const archivos = {
   ].join('\n'),
   'Emergencia/reanudar.sql': [cabecera, leer('reanudar.sql'), comprobar, cierre, estado].join('\n'),
 };
-mkdirSync(join(dir, 'Emergencia'), { recursive: true });
+if (!solo) mkdirSync(join(dir, 'Emergencia'), { recursive: true });
 for (const [nombre, contenido] of Object.entries(archivos)) {
   assert(!/^\s*\\/m.test(contenido) && !contenido.includes('__HUELLA__'));
   assert.equal(contenido.match(/^begin(?: read only)?;/gm)?.length, 1);
@@ -73,14 +76,15 @@ for (const [nombre, contenido] of Object.entries(archivos)) {
     : nombre.startsWith('03')
       ? 'SOLO LECTURA.'
       : 'CAMBIOS PERSISTENTES. Revisar la guía antes de continuar.';
-  writeFileSync(
-    join(dir, nombre),
+  if (solo && nombre !== solo) continue;
+  const archivo =
     '-- Zona Hidalgo Radio | ' +
-      nombre +
-      ' | ' +
-      advertencia +
-      '\n-- Proyecto xqakbslqwrujbiezzvqm. Ejecutar el archivo completo, sin seleccionar fragmentos.\n' +
-      contenido +
-      '\n',
-  );
+    nombre +
+    ' | ' +
+    advertencia +
+    '\n-- Proyecto xqakbslqwrujbiezzvqm. Ejecutar el archivo completo, sin seleccionar fragmentos.\n' +
+    contenido +
+    '\n';
+  if (solo) process.stdout.write(archivo);
+  else writeFileSync(join(dir, nombre), archivo);
 }
