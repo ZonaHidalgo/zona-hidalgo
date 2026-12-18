@@ -1,3 +1,4 @@
+import { fotoEditor } from '../lib/webp';
 import { clave } from '../lib/llaves-publicas';
 import type { Cliente } from './cliente';
 import type { Actual, Clase, Contacto, Fila, Perfil } from './tipos';
@@ -51,19 +52,7 @@ export function conectarDirectorio(db: Cliente): Directorio {
       if (!r.foto1) return null;
       const session = (await db.auth.getSession()).data.session;
       if (!session) throw Error();
-      const resp = await fetch(urlPerfil(r.id, r.version), {
-        headers: {
-          Authorization: 'Bearer ' + session.access_token,
-          apikey: clave,
-        },
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!resp.ok || resp.headers.get('content-type') !== 'image/webp') throw Error();
-      const bytes = new Uint8Array(await resp.arrayBuffer());
-      let bin = '';
-      for (let i = 0; i < bytes.length; i += 8192)
-        bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      const foto = btoa(bin);
+      const foto = await fotoEditor(urlPerfil(r.id, r.version), 'Bearer ' + session.access_token, clave);
       originales.set(r, foto);
       return foto;
     },

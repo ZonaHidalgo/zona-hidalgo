@@ -203,6 +203,13 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       mostrar('entrar', 'La sesión terminó o cambió tu permiso. Vuelve a iniciar sesión.');
     }
   }
+  // También limpiar una petición vencida si se cerró la pestaña antes del temporizador.
+  try {
+    solicitud();
+  } catch {
+    // El bloqueo del almacenamiento persistente no impide el acceso normal.
+  }
+
   async function revisar() {
     if (!abierta) return;
     const {

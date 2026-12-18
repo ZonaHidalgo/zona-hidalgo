@@ -1,3 +1,4 @@
+import { fotoEditor } from '../lib/webp';
 import { clave } from '../lib/llaves-publicas';
 import type { Ficha, Registro, Resumen } from './tipos';
 import type { Cliente } from './cliente';
@@ -144,16 +145,7 @@ export function archivo(db: Cliente): Archivo {
       const auth = await sesion();
       async function descargar(n: number) {
         if (data!.fotos < n) return null;
-        const r = await fetch(rutaFoto(data!, n), {
-          headers: { Authorization: auth, apikey: clave },
-          signal: AbortSignal.timeout(15000),
-        });
-        if (!r.ok || !r.headers.get('Content-Type')?.startsWith('image/webp')) throw Error();
-        const bytes = new Uint8Array(await r.arrayBuffer());
-        let str = '';
-        for (let i = 0; i < bytes.length; i += 8192)
-          str += String.fromCharCode(...bytes.subarray(i, i + 8192));
-        return btoa(str);
+        return fotoEditor(rutaFoto(data!, n), auth, clave);
       }
       const [foto1, foto2] = await Promise.all([descargar(1), descargar(2)]);
       return { ...data, foto1, foto2 };

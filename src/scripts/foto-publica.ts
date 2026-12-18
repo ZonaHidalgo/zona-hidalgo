@@ -1,3 +1,4 @@
+import { leerWebp } from '../lib/webp';
 import { clave, anon, puente } from '../lib/llaves-publicas';
 // El sitio público nunca consulta la sesión del panel. La función valida publicación y versión.
 const medios = 'https://xqakbslqwrujbiezzvqm.supabase.co/functions/v1/medios';
@@ -17,16 +18,7 @@ async function recuperar(img: HTMLImageElement, src: string) {
       cache: 'no-cache',
       signal: AbortSignal.timeout(12000),
     });
-    if (
-      r.status !== 200 ||
-      r.headers.get('content-type')?.split(';')[0] !== 'image/webp' ||
-      Number(r.headers.get('content-length')) > 184320
-    ) {
-      await r.body?.cancel();
-      throw Error();
-    }
-    const foto = await r.blob();
-    if (!foto.size || foto.size > 184320) throw Error();
+    const foto = await leerWebp(r);
     if (!img.isConnected || pendientes.get(img) !== src) return;
     const temporal = URL.createObjectURL(foto);
     try {

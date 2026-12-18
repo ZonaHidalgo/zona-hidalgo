@@ -17,6 +17,10 @@ try {
     writeFileSync(ruta, readFileSync(ruta, 'utf8').replaceAll('sb_publishable_local', clave));
   }
   verificar(dir, clave);
+  const css = join(dir, '_astro', 'ejemplo.css');
+  writeFileSync(css, '/* sb_secret_' + 'x'.repeat(24) + ' */');
+  assert.throws(() => verificar(dir, clave), /credenciales/);
+  rmSync(css);
   writeFileSync(join(dir, '.env'), 'prueba');
   assert.throws(() => verificar(dir, clave));
   console.log(
