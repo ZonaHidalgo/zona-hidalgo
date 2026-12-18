@@ -2,8 +2,8 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, cpSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { empaquetar } from './portatil.mjs';
-const salida = resolve(process.argv[2] || 'dist-privada');
+const local = process.argv[2] === '--local';
+const salida = local ? 'dist-privada' : resolve(process.argv[2] || 'dist-privada');
 const env = {
   ...process.env,
   PUBLIC_VISTA_PRIVADA: '1',
@@ -29,4 +29,7 @@ for (const ruta of [
   'anon-publica.mjs',
 ])
   cpSync('scripts/' + ruta, join(salida, 'scripts', ruta));
-await empaquetar(salida);
+if (!local) {
+  const { empaquetar } = await import('./portatil.mjs');
+  await empaquetar(salida);
+}

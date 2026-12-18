@@ -1,4 +1,4 @@
-// Arranque exclusivo de la copia descargada, incluso si hay un host Cloud en el entorno.
+// Arranque exclusivo de la copia local, incluso si hay un host Cloud en el entorno.
 delete process.env.CODEX_PREVIEW_HOST;
 const { crearVista } = await import('./servidor.mjs');
 const servidor = crearVista();

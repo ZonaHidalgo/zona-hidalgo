@@ -2,6 +2,27 @@
 
 Sitio de Zona Hidalgo Radio, plataforma de contenido digital y radio independiente de Tepeapulco, Hidalgo. El canal de YouTube es el destino principal. La cabecera conserva el acceso a la radio durante el recorrido. Astro genera HTML estático para GitHub Pages con la base `/zona-hidalgo/`. El navegador resuelve las interacciones, el calendario y la decoración. La portada esencial funciona sin base de datos. El panel y las coberturas dinámicas requieren Supabase Free y su configuración explícita. Consulta la [guía técnica](docs/fase-3.md) y el [manual del propietario](docs/manual-panel.md).
 
+## Fase 6 · Panel privado en Windows
+
+Requisitos locales de esta rama: Git, Node.js 24 LTS y npm. Abrir PowerShell en una carpeta de trabajo. El primer comando clona solo la rama de pruebas en una carpeta nueva y conserva los finales de línea originales.
+
+```powershell
+git clone --single-branch --branch test/panel-local-fase-6 --config core.autocrlf=false https://github.com/ZonaHidalgo/zona-hidalgo.git ZonaHidalgo-Fase6
+if ($LASTEXITCODE -ne 0) { throw "No se pudo clonar la rama." }
+Set-Location -LiteralPath .\ZonaHidalgo-Fase6
+npm.cmd ci --include=dev --include=optional --no-audit --no-fund
+if ($LASTEXITCODE -ne 0) { throw "No se pudieron instalar las dependencias." }
+npm.cmd run panel:local
+```
+
+Esperar a que aparezca **Vista local lista**. Si el puerto está ocupado, detenerse antes de introducir datos. Abrir `http://127.0.0.1:3000/` en el equipo que ejecutó el comando. Conservar la consola abierta. Para volver a iniciar basta con ejecutar `npm.cmd run panel:local` desde la carpeta clonada. El comando compila en `dist-privada/` y escucha solo en la interfaz local. Detener con Ctrl+C.
+
+1. Introducir la clave pública `sb_publishable_…` en el navegador. Dejar vacía la clave legacy anon para probar el acceso. No se necesitan archivos de entorno, credenciales de servicio, contraseñas SMTP ni tokens en PowerShell.
+2. Pulsar **Comprobar conexión** y **Abrir acceso administrativo**. El acceso apunta al proyecto real. Para ensayar cambios en contenidos usar exclusivamente la demostración.
+3. Antes del alta, comprobar que la lista de redirecciones de Auth incluya exactamente `http://127.0.0.1:3000/zona-hidalgo/admin/` durante la prueba. Usar el mismo navegador y perfil del titular para solicitar y abrir el enlace. No sustituir la dirección por localhost. No solicitar correo antes de autorizar y vincular la cuenta. Retirar la redirección temporal al terminar.
+
+La prueba local de autenticación no exige aplicar SQL, desplegar funciones, cambiar JWT ni abrir Storage. Las operaciones de medios con sesión de editor siguen sujetas al origen autorizado por Supabase. No publicar la carpeta privada.
+
 ## Desarrollo
 
 Usar Node 24 LTS y npm 11. En entornos que restringen la escritura en la carpeta personal, exportar antes `ASTRO_TELEMETRY_DISABLED=1` y `npm_config_cache=/tmp/zh-npm`.
