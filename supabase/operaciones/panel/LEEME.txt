@@ -2,7 +2,10 @@ Zona Hidalgo Radio · Fase 6 · Guía de ejecución manual
 Proyecto xqakbslqwrujbiezzvqm · Supabase Free · Sin token de escritura
 https://supabase.com/dashboard/project/xqakbslqwrujbiezzvqm/sql/new
 
-ANTES DE EMPEZAR
+ESTADO DE ZONA HIDALGO
+01 y 02 ya se completaron. No repetirlos. Seguir docs/continuidad-titular.md para la activación local. El asistente prepara 04 y 03 directamente desde la copia de Git.
+
+REFERENCIA PARA UNA INSTALACIÓN NUEVA
 Conserva el respaldo privado del chat fuera de Git. Su restauración se probó en aislamiento. No ejecutes los SQL del respaldo en Supabase. Si hubo actividad nueva, cambios de esquema o falló la copia, detente. Guarda en privado los ajustes actuales de Auth y las redirecciones, sin copiar secretos.
 En Authentication → Sign In / Providers, desactiva «Allow new users to sign up» y los accesos anónimos. Mantén Email y contraseña habilitados, mínimo 12 caracteres. En Multi-Factor Authentication activa inscripción y verificación TOTP. Guarda y confirma los ajustes. No crees usuarios ni buckets todavía.
 
@@ -22,9 +25,9 @@ SQL_VERIFICADO | 1 | 0 | 0 | false     después de 04
 SQL_VERIFICADO | 1 | 1 | 0 | false     después de vincular el autenticador
 
 PUNTO DE CONTROL
-Antes del alta, confirma con el operador la revisión MCP de permisos, RLS, chat y Storage. Quedan fuera del SQL el origen HTTPS privado, el destino exacto de recuperación del panel en URL Configuration, la función medios, el correo y las pruebas reales de acceso. No uses la página de mantenimiento ni comodines. El correo predeterminado de Supabase limita los destinatarios a miembros del proyecto. Si el propietario no puede recibirlo, detente hasta disponer de un remitente autorizado sin costo. No lo agregues a la organización para resolverlo.
+Mantener JWT activo, registro cerrado, TOTP y bucket privado. Tras autorización, permitir exactamente http://127.0.0.1:3000/zona-hidalgo/admin/ como Redirect URL temporal. Instalar la vista en la misma computadora donde se abre el correo. El operador ya configuró Gmail SMTP. Evitar comodines, invitaciones y acceso a la organización. Si hay cuentas o administradores inesperados, detener el alta.
 
-04-vincular-titular.sql · Solo tras completar el punto de control. Comprueba por otra vía la identidad y el correo del titular. En Authentication → Users → Add user → Create new user crea solo esa cuenta, con Autoconfirm tras verificar el correo y una contraseña aleatoria larga de un solo uso que no guardarás ni enviarás. No inicies sesión ni envíes invitaciones. Copia el UID de esa cuenta y sustituye únicamente PEGAR_UID_AQUI dentro de las comillas simples del archivo 04. Comprueba el UID con el correo en Users y ejecuta. No introduzcas credenciales en SQL. El alta no otorga acceso editorial sin una sesión verificada con MFA.
+04-vincular-titular.sql · Solo tras completar el punto de control. Comprueba por otra vía la identidad y el correo del titular. En Authentication → Users → Add user → Create new user crea solo esa cuenta, con Autoconfirm tras verificar el correo y una contraseña aleatoria larga de un solo uso que no guardarás ni enviarás. No inicies sesión ni envíes invitaciones. En la copia actualizada ejecuta npm.cmd run titular:alta y pega solo el UID cuando se solicite. El asistente comprueba la plantilla, sustituye PEGAR_UID_AQUI y copia el SQL en Windows. Si falla, no uses el portapapeles. Para 03 usa npm.cmd run titular:verificar. Comprueba el UID con el correo en Users y ejecuta. No introduzcas credenciales en SQL. El alta no otorga acceso editorial sin una sesión verificada con MFA.
 El titular solicitará la recuperación en el panel privado y abrirá el enlace en el mismo navegador y perfil. Deberá vincular TOTP, crear su contraseña, comprobar el ingreso y configurar un segundo autenticador. Revisa con 03 y comprueba el cierre de sesión. El contador con_totp indica titulares con al menos un TOTP verificado, no el número de dispositivos.
 
 SI ALGO FALLA

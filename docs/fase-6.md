@@ -1,21 +1,21 @@
 # Fase 6 · Integración y preproducción
 
-**Estado — integración parcial.** El proyecto alojado se inspeccionó por MCP de solo lectura y se obtuvo una copia lógica del chat. El cierre del chat, el lote SQL, la función, el acceso con MFA y el correo se ensayaron en una pila aislada. No se aplicaron cambios al proyecto alojado. Se mantienen la página de mantenimiento, las ramas, los respaldos y la restricción de publicación.
+**Estado actual · preproducción privada.** Continúa con el [informe y la secuencia de alta en Windows](continuidad-titular.md). El operador ya aplicó 01 y 02, desplegó medios con JWT activo, cerró el registro público, configuró SMTP de Gmail y abrió el acceso en Windows. El último control MCP de solo lectura encontró cero cuentas, administradores y factores TOTP verificados, un bucket privado y ninguna tabla del chat en Realtime. Falta autorizar el alta y el envío real. El resto de este documento conserva las mediciones y el contexto de las etapas anteriores.
 
-**Decisión de salida — mantener la publicación detenida.** La revisión 7 del entorno activo permite únicamente `mcp.supabase.com` entre los dominios de Supabase. El proxy rechazó con HTTP 403 el acceso al Dashboard, la API de gestión y el endpoint del proyecto. El secreto temporal comunicado no está en la instancia ni en el borrador de este chat. El único secreto de Supabase que recibió el proceso fue el de lectura. No hubo permisos de escritura disponibles para usar o retirar aquí. Si se creó un token fuera del entorno, debe revocarse en origen. No está confirmada su revocación.
+**Mantener la publicación detenida.** No repetir las migraciones, cambiar el gateway ni utilizar un token de escritura. El panel de pruebas local es el medio elegido para la activación. La página de mantenimiento sigue en producción.
 
 ## Actualización de autorización de medios tras la integración SQL
 
-El operador aplicó el lote 02. MCP confirmó el cierre del chat, las políticas y la restricción de MFA. La versión alojada recibió la corrección de WebP. La siguiente corrección de autorización se probó **solo en aislamiento**. La configuración vigente es `verify_jwt = true`. Mantenerla incluso si una guía de una fase anterior indica lo contrario. Las secciones posteriores conservan el inventario histórico anterior a la intervención manual.
+El operador aplicó el lote 02. MCP confirmó el cierre del chat, las políticas y la restricción de MFA. La versión alojada recibió la corrección de WebP. El operador confirmó las huellas de los dos archivos y el rechazo anónimo con HTTP 401, ejecución presente y ningún nuevo error observado en Auth. La configuración vigente es `verify_jwt = true`. Mantenerla incluso si una guía de una fase anterior indica lo contrario. Las secciones posteriores conservan el inventario histórico anterior a la intervención manual.
 
 El rechazo de Auth por falta de `sub` coincidió dos veces con el POST de prueba. La implementación anterior enviaba a Auth cualquier Bearer que no coincidiera exactamente con dos valores de entorno. Se desconoce la diferencia exacta entre las cadenas alojadas. No registrar credenciales ni intentar recuperarlas para diagnosticarlo.
 
 - El JWT del usuario viaja en `Authorization`. El filtro local únicamente rechaza entradas incompatibles. Auth valida la identidad y la función exige que corresponda al sujeto del JWT. PostgREST usa ese mismo JWT al evaluar `es_editor()`. En la base con `segundo_factor_obligatorio`, se exige administrador autorizado, sesión vigente, AAL2 en sesión y JWT, y TOTP verificado. Se vuelve a comprobar antes de confirmar una edición. Nunca desplegar sobre una base que carezca de este control.
 - La función elige internamente sus claves de servidor. Usa las entradas `default` de `SUPABASE_PUBLISHABLE_KEYS` y `SUPABASE_SECRET_KEYS` mediante `apikey`, con compatibilidad para los valores heredados si faltan esas entradas. Ninguna cabecera del visitante puede seleccionar la identidad de servicio. Las respuestas de error no incluyen tokens ni detalles de Auth.
 - Comprobar en aislamiento con `ZH_INTEGRACION=1 ZH_PRUEBA_MEDIOS=1 bash tests/seguridad/local.sh`. La prueba específica de claves modernas en `tests/seguridad/codec-edge.mjs` usa respuestas simuladas sin acceso a red. La pila local valida el flujo desde la función con Auth, PostgREST y Storage reales locales, sin el gateway alojado.
-- Pendiente de autorización para sustituir únicamente `index.ts`. Conservar `codec.js` ya corregido y el JWT activado. Verificar el rechazo de una clave anónima antes de Auth, el acceso con una sesión real AAL2 y la retirada de permisos. La imagen pública solicitada directamente mediante `img` no envía credenciales al gateway. Validar esta ruta por separado antes de publicar y mantener el bucket privado. Para revertir la función conservar la versión anterior de `index.ts` con el mismo `codec.js` corregido.
+- Pendiente en el proyecto alojado. Probar una sesión real AAL2 y su revocación, así como la lectura de una foto publicada mediante fetch y Blob sin hacer público el bucket. Conservar el código desplegado y JWT activado.
 
-## Estado observado en el proyecto real
+## Inventario histórico anterior al archivo 02
 
 | Comprobación | Evidencia obtenida |
 | --- | --- |
@@ -50,9 +50,9 @@ La copia se guardó en una carpeta privada, fuera de Git. Se entrega aparte para
 
 | Prioridad | Situación y decisión |
 | --- | --- |
-| Alta · real | Permisos públicos del chat confirmados. Los roles de clientes tienen incluso privilegios de tabla como TRUNCATE. No se demostró que ese privilegio sea invocable por REST. Evitar pruebas destructivas. Retirar los privilegios y Realtime en la transacción revisada. |
-| Alta · pendiente | Registro público, accesos anónimos de Auth, correo, redirecciones, MFA y revocación efectiva del proyecto real siguen sin comprobar. Mantener el acceso editorial cerrado. |
-| Alta · pendiente | Falta verificar las políticas definitivas, la función y el gateway reales. La función necesita lectura pública de imágenes publicadas y valida por separado los tokens de escritura. No habilitarla sin revisar origen, secretos y roles. |
+| Alta · corregida | Los permisos públicos del chat se retiraron en 02. Conservar los datos y las tablas fuera de Realtime. |
+| Alta · pendiente | El operador informa que registro y acceso anónimo están desactivados. Faltan redirección temporal, entrega del correo, MFA y revocación en el proyecto real. Mantener el acceso editorial cerrado. |
+| Alta · pendiente | La lectura de las fotografías y las operaciones con sesiones reales requieren validar el gateway y el origen del navegador. El rechazo anónimo ya está comprobado. |
 | Media | Un administrador requiere ahora TOTP obligatorio en la configuración preparada. Una cuenta autorizada sin factor solo puede iniciar la vinculación. El alta depende de la seguridad del correo y de comprobar la identidad fuera de ese buzón. |
 | Media | La revalidación reduce bytes pero sigue consumiendo invocaciones. El límite de escritura es por instancia. El acceso público a fotos sigue expuesto a demanda no prevista y al agotamiento de cuota. |
 
@@ -60,7 +60,7 @@ La copia se guardó en una carpeta privada, fuera de Git. Se entrega aparte para
 
 **MFA.** Después de las seis migraciones, la configuración operativa `mfa-obligatorio.sql` fija el valor predeterminado a verdadero y prohíbe desactivarlo. La función `activacion_pendiente` comprueba la identidad y sesión propias y la ausencia de factores verificados. No da permiso editorial. Tras un enlace PKCE el titular vincula TOTP y luego establece su contraseña. En las pruebas, AAL1 no pudo modificar el contacto ni usar la función para escribir. Una segunda cuenta no pudo solicitar la activación del titular.
 
-**Correo.** La [documentación de Supabase](https://supabase.com/docs/guides/auth/auth-smtp) indica que el SMTP incorporado restringe el envío a miembros del equipo del proyecto. Si el propietario no pertenece al equipo, comprobar un remitente SMTP previamente disponible y autorizado a costo cero. No conceder acceso al Dashboard para resolver la entrega. No se enviaron mensajes reales ni se creó la cuenta definitiva.
+**Correo.** La [documentación de Supabase](https://supabase.com/docs/guides/auth/auth-smtp) indica que el SMTP incorporado restringe el envío a miembros del equipo del proyecto. El operador ya configuró Gmail SMTP. Falta acreditar la entrega al destinatario autorizado. No conceder acceso al Dashboard para resolver la entrega. No se enviaron mensajes reales ni se creó la cuenta definitiva.
 
 ## Capacidad mensual y costos
 
@@ -121,19 +121,13 @@ Las pruebas anteriores de Fase 5 siguen documentadas en `docs/fase-5.md`. No se 
 
 Con la huella validada de la copia en `ZH_HUELLA_AJUSTES`, generar fuera de Git con `node supabase/operaciones/panel/generar.mjs /ruta/privada/vacia`. El generador no se conecta al proyecto. Para probar la reversión ante errores, el alta y la pausa sobre una pila efímera usar `ZH_INTEGRACION=1 ZH_PANEL_SQL=1 bash tests/seguridad/local.sh`.
 
-1. **Base y acceso.** Seguir la guía hasta la comprobación posterior al archivo 02. Conservar la fila resultante y contrastarla por MCP antes de continuar.
-2. **Storage y función.** Verificar `zh-coberturas` privado, tipo WebP y máximo de 184 320 bytes. Generar el decodificador con `node scripts/codec.mjs`, revisar Deno y desplegar únicamente `medios`. Comprobar que no se expone la clave de servicio. El gateway, los orígenes y el dominio de redirección de preproducción deben probarse antes de activar a la persona propietaria.
-3. **Verificar el acceso.** Crear la cuenta individual verificada. Probar el envío al destinatario autorizado, la activación, el respaldo TOTP y recuperación. Verificar permisos efectivos de visitante, cuenta ajena, AAL1, AAL2 y sesión revocada. Usar registros de ensayo separados. Comprobar que las ediciones se reflejan en el sitio y los borradores y objetos privados siguen protegidos. Revocar permisos temporales y comprobar la retirada.
+Para este proyecto los pasos de base, Storage y función ya se aplicaron. Continuar en el [punto de control del titular](continuidad-titular.md). No ejecutar los pasos iniciales para una instalación nueva.
 
 ## Revisión privada con JWT activo
 
 **Lectura real confirmada por el operador.** La vista privada mostró «Lectura de Supabase comprobada en esta pestaña» al consultar el contacto público. El operador pulsó «Ver sitio público» y abrió la portada correctamente. Quedan sin acreditar el acceso administrativo real y la entrega de una foto publicada por el gateway de `medios`. No repetir la lectura. Antes del alta del titular, comprobar en el Dashboard los ajustes de registro, acceso anónimo, correo y TOTP sin guardar cambios.
 
-Ejecutar `node scripts/previa/compilar.mjs` y `node dist-privada/scripts/previa/servidor.mjs` en Node 24. La compilación de revisión queda fuera de `dist/`. Abrir `http://127.0.0.1:3000/` en la misma máquina. En Cloud, iniciar Node con `--use-env-proxy` cuando sea necesario.
-
-Para HTTP Previews en el puerto 3000, usar la URL HTTPS autenticada que indique Cloud para esta instancia. Pasar su nombre de host exacto (sin esquema, ruta ni barra final) en `CODEX_PREVIEW_HOST` al iniciar el servidor de revisión con Node. Solo en este modo escucha en todas las interfaces. La vista pertenece al titular del entorno Cloud. No compartir su sesión. Si el titular del panel es otra persona sin acceso a la vista, posponer el alta.
-
-En Supabase, la redirección temporal corresponde exactamente al origen HTTPS de la vista seguido de `/zona-hidalgo/admin/`. Evitar comodines y retirar la entrada al cerrar la revisión o sustituir la instancia. Iniciar la recuperación en el panel conectado y abrir el correo en el mismo perfil del navegador. El regreso desde otro sitio solo admite navegación de documento hacia las dos entradas de la vista.
+En la computadora del titular, abrir PowerShell en la carpeta de trabajo actualizada, ejecutar `npm.cmd run panel:local` y abrir `http://127.0.0.1:3000/`. Se utiliza exclusivamente el servidor de bucle local durante la prueba. El retorno temporal exacto es `http://127.0.0.1:3000/zona-hidalgo/admin/`. No usar comodines ni intercambiar localhost y 127.0.0.1. Retirar el permiso temporal al terminar la revisión. El portal de Cloud dio un error de acceso y no forma parte del flujo vigente.
 
 El inicio comprueba una lectura real de contacto con la clave publicable. Las claves públicas se conservan en la pestaña. Solo durante la recuperación de la vista privada se copia también la clave publicable junto al verificador PKCE para la nueva pestaña. El panel consume esa copia al volver y la ignora pasada una hora. Olvidar claves también elimina la solicitud pendiente. La clave legacy anon se comprueba localmente por formato, proyecto, rol y caducidad. Solo el gateway puede confirmar la firma cuando se solicite una foto. La portada de Pages consulta `medios` directamente. El servidor de revisión reenvía únicamente GET de fotografías con claves públicas al mismo destino fijo, sin sesión de editor ni cookies. No admite escrituras ni borradores. Las rutas administrativas conservan su conexión directa a Supabase. Las operaciones administrativas de medios desde otro origen quedan sujetas a CORS. Reservar las ediciones para la demo.
 
