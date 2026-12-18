@@ -1,3 +1,4 @@
+import { consumirSolicitud, guardarSolicitud, pkce, solicitud } from '../lib/recuperacion';
 import { seguridad, segundoPaso } from './seguridad';
 import { ArrowRight, Eye, EyeOff, Radio } from 'lucide';
 import { aviso, boton, campo, el, icono, marca } from './dom';
@@ -5,6 +6,9 @@ import { conectar, configurado, type Cliente } from './cliente';
 
 export type Abrir = (db: Cliente, correo: string, salir: () => Promise<void>) => Promise<void>;
 const fallo = 'No pudimos verificar tu acceso. Revisa tus datos y la conexión.';
+const enlaceInvalido =
+  'El enlace no es válido o caducó. Abre el más reciente en el mismo navegador y perfil donde lo pediste.';
+class AvisoAcceso extends Error {}
 type Modo = 'entrar' | 'recuperar' | 'cambiar' | 'demo';
 
 export function portada(
@@ -101,14 +105,17 @@ export function portada(
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (enviarBtn.disabled) return;
-    enviarBtn.disabled = true;
+    const botones = form.querySelectorAll('button');
+    botones.forEach((b) => (b.disabled = true));
+    form.setAttribute('aria-busy', 'true');
     msg.textContent = 'Un momento…';
     try {
       await enviar(email.input.value.trim(), pass.input.value);
-    } catch {
-      msg.textContent = fallo;
+    } catch (error) {
+      msg.textContent = error instanceof AvisoAcceso ? error.message : fallo;
     } finally {
-      enviarBtn.disabled = false;
+      form.removeAttribute('aria-busy');
+      botones.forEach((b) => (b.disabled = false));
       pass.input.value = '';
     }
   };
@@ -118,9 +125,23 @@ export function portada(
 }
 
 export async function acceso(root: HTMLElement, abrir: Abrir) {
+  const url = new URL(location.href);
+  const code = url.searchParams.get('code');
+  const errorEnlace =
+    url.searchParams.has('error') || new URLSearchParams(url.hash.slice(1)).has('error');
+  const retorno = url.searchParams.has('code') || errorEnlace;
+  // También limpiar el historial si el correo se abrió en otro perfil.
+  if (retorno || url.hash.includes('access_token='))
+    history.replaceState(null, '', location.pathname);
   if (!configurado) {
     root.replaceChildren(
-      el('p', 'aviso', 'Panel pendiente de configuración. El sitio público sigue disponible.'),
+      el(
+        'p',
+        'aviso',
+        retorno
+          ? enlaceInvalido
+          : 'Panel pendiente de configuración. El sitio público sigue disponible.',
+      ),
     );
     return;
   }
@@ -156,7 +177,6 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
   window.addEventListener('zh-interrupcion', avisar);
   if (!navigator.onLine) avisar();
   // El verificador PKCE debe estar disponible si el correo abre otra pestaña.
-  const pkce = 'zh-editor-v1-code-verifier';
   let abierta = false;
   let alarma: number | undefined;
   function limpiar() {
@@ -202,13 +222,17 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) void revisar();
   });
-  async function salir() {
+  async function salir(global = false) {
     limpiar();
     root.replaceChildren(el('p', 'aviso', 'Cerrando sesión…'));
+    let cerrado = false;
     try {
-      await auth.signOut({ scope: 'local' });
+      const { error } = await auth.signOut({ scope: global ? 'global' : 'local' });
+      cerrado = !error;
     } finally {
       sessionStorage.removeItem('zh-editor-v1');
+      sessionStorage.removeItem(pkce);
+      if (!cerrado) sessionStorage.setItem('zh-aviso-cierre', '1');
       location.replace(location.pathname);
     }
   }
@@ -227,7 +251,7 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
     if (!user?.email) throw Error(fallo);
     abierta = true;
     programar((await auth.getSession()).data.session?.expires_at);
-    await abrir(db, user.email, salir);
+    await abrir(db, user.email, () => salir());
   }
   function mostrar(modo: Exclude<Modo, 'demo'> = 'entrar', texto = '') {
     portada(
@@ -238,31 +262,32 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
           const { error } = await auth.resetPasswordForEmail(email, {
             redirectTo: location.origin + location.pathname,
           });
-          const verificador = sessionStorage.getItem(pkce);
-          if (!error && verificador)
-            localStorage.setItem(
-              pkce,
-              JSON.stringify({
-                verificador,
-                hasta: Date.now() + 3600000,
-                publica:
-                  import.meta.env.PUBLIC_VISTA_PRIVADA === '1'
-                    ? sessionStorage.getItem('zh-publica')
-                    : undefined,
-              }),
+          if (error?.status === 429)
+            throw new AvisoAcceso(
+              'Se alcanzó el límite de solicitudes. Espera unos minutos antes de reintentar.',
             );
+          if (error && (error.status === 0 || !error.status || error.status >= 500))
+            throw new AvisoAcceso(
+              'No pudimos confirmar el envío. Revisa tu conexión o inténtalo más tarde.',
+            );
+          // Mantener la misma respuesta para cuentas desconocidas o no habilitadas.
+          if (!error) guardarSolicitud();
           mostrar(
             'entrar',
             'Si la cuenta está habilitada, recibirás un enlace. Revisa también el correo no deseado.',
           );
         } else if (modo === 'cambiar') {
           const { error } = await auth.updateUser({ password });
+          if (error?.code === 'same_password')
+            throw new AvisoAcceso('Elige una contraseña distinta de la anterior.');
+          if (error?.code === 'weak_password')
+            throw new AvisoAcceso('Usa una contraseña más segura de al menos 12 caracteres.');
           if (error) throw error;
-          await salir();
+          await salir(true);
         } else {
           const { error } = await auth.signInWithPassword({ email, password });
           if (error) throw error;
-          await segundoPaso(root, db, entrar, salir);
+          await segundoPaso(root, db, entrar, () => salir());
         }
       },
       () =>
@@ -270,18 +295,16 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
       texto,
     );
   }
-  const code = new URL(location.href).searchParams.get('code');
+  const cierrePendiente = sessionStorage.getItem('zh-aviso-cierre');
+  sessionStorage.removeItem('zh-aviso-cierre');
   try {
-    if (code) {
-      history.replaceState(null, '', location.pathname);
-      const v = localStorage.getItem(pkce);
-      if (v) {
-        localStorage.removeItem(pkce);
-        const { verificador, hasta } = JSON.parse(v);
-        if (hasta > Date.now()) sessionStorage.setItem(pkce, verificador);
-      }
+    if (retorno) {
+      const guardada = solicitud();
+      if (!guardada || !code || errorEnlace) return mostrar('entrar', enlaceInvalido);
+      sessionStorage.setItem(pkce, guardada.verificador);
       const { error } = await auth.exchangeCodeForSession(code);
       if (error) throw error;
+      consumirSolicitud(guardada);
       const cambiar = async () => {
         await comprobar();
         mostrar('cambiar');
@@ -296,20 +319,24 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
           const login = el('div', 'login'),
             caja = el('div', 'acceso'),
             zona = el('div', 'sesion');
-          caja.append(zona, boton('Cerrar sesión', salir, undefined, 'texto'));
+          caja.append(zona, boton('Cerrar sesión', () => salir(), undefined, 'texto'));
           login.append(caja, el('div', 'paisaje'));
           root.replaceChildren(login);
           await seguridad(zona, db, '', cambiar);
           return;
         }
       }
-      await segundoPaso(root, db, cambiar, salir);
-    } else if ((await auth.getSession()).data.session) await segundoPaso(root, db, entrar, salir);
-    else mostrar();
+      await segundoPaso(root, db, cambiar, () => salir());
+    } else if ((await auth.getSession()).data.session)
+      await segundoPaso(root, db, entrar, () => salir());
+    else
+      mostrar(
+        'entrar',
+        cierrePendiente
+          ? 'Se cerró el acceso en esta pestaña. No pudimos confirmar el cierre en el servidor. Contacta al responsable si sospechas de otra sesión.'
+          : '',
+      );
   } catch {
-    mostrar(
-      'entrar',
-      code ? 'El enlace caducó o se abrió en otro navegador. Solicita uno nuevo.' : fallo,
-    );
+    mostrar('entrar', retorno ? enlaceInvalido : fallo);
   }
 }

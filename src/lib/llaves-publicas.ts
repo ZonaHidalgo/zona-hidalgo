@@ -1,3 +1,4 @@
+import { solicitud } from './recuperacion';
 // La configuración temporal solo existe en la compilación privada. El sitio de
 // Pages siempre usa sus propias claves públicas, nunca la sesión del editor.
 const previa = import.meta.env.PUBLIC_VISTA_PRIVADA === '1' && typeof window !== 'undefined';
@@ -9,13 +10,8 @@ if (
   new URLSearchParams(location.search).get('code')
 ) {
   try {
-    const v = JSON.parse(localStorage.getItem('zh-editor-v1-code-verifier') ?? 'null');
-    if (
-      v?.hasta > Date.now() &&
-      typeof v.publica === 'string' &&
-      /^sb_publishable_[\w-]{20,150}$/.test(v.publica)
-    )
-      sessionStorage.setItem('zh-publica', v.publica);
+    const publica = solicitud()?.publica;
+    if (publica) sessionStorage.setItem('zh-publica', publica);
   } catch {
     // El panel informa si no dispone de configuración.
   }
