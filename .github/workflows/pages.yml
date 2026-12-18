@@ -1,0 +1,76 @@
+name: Publicación manual de Zona Hidalgo
+on:
+  workflow_dispatch:
+    inputs:
+      destino:
+        description: Contenido aprobado
+        type: choice
+        required: true
+        options:
+          - mantenimiento
+          - astro
+      revision:
+        description: SHA completo y aprobado de main que ejecutará el flujo
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: zona-hidalgo-pages
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    if: >-
+      github.repository == 'ZonaHidalgo/zona-hidalgo' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/main' && inputs.revision == github.sha &&
+      (inputs.destino == 'astro' || inputs.destino == 'mantenimiento')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+      - name: Reconstruir la portada aprobada sin instalar dependencias
+        if: inputs.destino == 'mantenimiento'
+        run: node scripts/reversion.mjs dist
+      - name: Comprobar Astro
+        if: inputs.destino == 'astro'
+        run: |
+          npm ci
+          npm run check
+          npm test
+      - name: Compilar y validar la entrega
+        if: inputs.destino == 'astro'
+        env:
+          PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+        run: npm run build:entrega
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+          retention-days: 1
+
+  publicar:
+    needs: preparar
+    if: github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages

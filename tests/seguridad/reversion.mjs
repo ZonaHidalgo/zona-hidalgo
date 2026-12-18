@@ -1,6 +1,6 @@
 // Simulación local. Ninguna acción de despliegue ni acceso a GitHub.
 import { createServer } from 'node:http';
-import { execFileSync } from 'node:child_process';
+import { preparar } from '../../scripts/reversion.mjs';
 import { createHash } from 'node:crypto';
 import {
   cpSync,
@@ -30,12 +30,7 @@ const server = createServer((req, res) => {
   }
 });
 try {
-  const tar = execFileSync(
-    'git',
-    ['archive', '--format=tar', 'd1e5b50', 'index.html', 'logo-radio.webp', 'mantenimiento'],
-    { maxBuffer: 8e6 },
-  );
-  execFileSync('tar', ['-xf', '-', '--one-top-level=estable', '-C', dir], { input: tar });
+  preparar(join(dir, 'estable'));
   cpSync(process.argv[2] ?? 'dist', join(dir, 'candidato'), { recursive: true });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = 'http://127.0.0.1:' + server.address().port + '/';
