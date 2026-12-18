@@ -1,6 +1,6 @@
 # Fase 6 · Integración y preproducción
 
-**Estado actual · preproducción privada.** Continúa con el [informe y la secuencia de alta en Windows](continuidad-titular.md). El operador ya aplicó 01 y 02, desplegó medios con JWT activo, cerró el registro público, configuró SMTP de Gmail y abrió el acceso en Windows. El último control MCP de solo lectura encontró cero cuentas, administradores y factores TOTP verificados, un bucket privado y ninguna tabla del chat en Realtime. Falta autorizar el alta y el envío real. El resto de este documento conserva las mediciones y el contexto de las etapas anteriores.
+**Estado actual · preproducción privada.** Continúa con el [control de entrega, URL y reversión](entrega-fase-6.md) y el [informe de alta en Windows](continuidad-titular.md). El operador ya aplicó 01 y 02, desplegó medios con JWT activo, cerró el registro público, configuró SMTP de Gmail y abrió el acceso en Windows. El último control MCP de solo lectura encontró cero cuentas, administradores y factores TOTP verificados, un bucket privado y ninguna tabla del chat en Realtime. Falta autorizar el alta y el envío real. El resto de este documento conserva las mediciones y el contexto de las etapas anteriores.
 
 **Mantener la publicación detenida.** No repetir las migraciones, cambiar el gateway ni utilizar un token de escritura. El panel de pruebas local es el medio elegido para la activación. La página de mantenimiento sigue en producción.
 

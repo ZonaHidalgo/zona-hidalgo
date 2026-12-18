@@ -1,5 +1,7 @@
 # Fase 6 · Activación privada del propietario
 
+**Actualización.** GitHub ya contiene `ed5720a` en `test/panel-local-fase-6`. Seguir el [control de entrega](entrega-fase-6.md) para la secuencia vigente. El texto siguiente conserva el estado anterior a esa subida.
+
 **Avance estimado del 80 %.** La activación se completó en aislamiento. El proyecto real aún no tiene usuarios. La siguiente decisión es autorizar la actualización de la rama de pruebas y coordinar la activación con el titular. Costo adicional de **$0 MXN**.
 
 ## Estado y resultados
