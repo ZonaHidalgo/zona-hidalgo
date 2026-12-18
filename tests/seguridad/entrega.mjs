@@ -5,7 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const dir = mkdtempSync(join(tmpdir(), 'zh-entrega-'));
 try {
-  cpSync('dist', dir, { recursive: true });
+  cpSync(process.env.ZH_FOTOS === '1' ? process.env.ZH_DIRECTORIO_ENSAYO : 'dist', dir, {
+    recursive: true,
+  });
   const clave = 'sb_publishable_' + 'x'.repeat(30);
   assert.throws(() => verificar(dir, undefined));
   assert.throws(() => verificar(dir, 'sb_publishable_local'));

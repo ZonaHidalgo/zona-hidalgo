@@ -121,6 +121,13 @@ if [[ "${ZH_PRUEBA_MEDIOS:-}" == 1 ]]; then
   node tests/seguridad/autorizacion-medios.mjs
   exit 0
 fi
+if [[ "${ZH_FOTOS:-}" == 1 ]]; then
+  [[ "$ZH_INTEGRACION" == 1 && -z "${ZH_COPIA_LOCAL:-}" ]]
+  export ZH_VISTA=1 PUBLIC_SUPABASE_ANON_KEY="$ZH_ANON" PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local
+  unset PUBLIC_VISTA_PRIVADA
+  node tests/seguridad/prepublicacion.mjs
+  exit 0
+fi
 if [[ -n "${ZH_UI:-}" ]]; then
   PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_local npm run build
   node tests/seguridad/entrega.mjs

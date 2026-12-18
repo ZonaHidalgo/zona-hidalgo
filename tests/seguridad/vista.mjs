@@ -1,5 +1,6 @@
 // Vista temporal para el escritorio Cloud con GoTrue y Storage locales.
 // Nunca utilizar el proxy con un despliegue ni exponer estos puertos.
+import { createHmac } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -20,10 +21,11 @@ const tipos = {
   '.svg': 'image/svg+xml',
 };
 assert(/^zh_prueba_\d+$/.test(process.env.COMPOSE_PROJECT_NAME) && process.env.ZH_VISTA === '1');
+const carpeta = process.env.ZH_FOTOS === '1' ? process.env.ZH_DIRECTORIO_ENSAYO : 'dist';
 const archivos = new Map();
-for (const ruta of readdirSync('dist', { recursive: true })) {
+for (const ruta of readdirSync(carpeta, { recursive: true })) {
   if (!tipos[extname(ruta)] || !/^(_astro\/[\w.-]+|(?:admin\/)?index\.html)$/.test(ruta)) continue;
-  let bytes = readFileSync(join('dist', ruta));
+  let bytes = readFileSync(join(carpeta, ruta));
   if (/\.(js|html)$/.test(ruta)) {
     const s = bytes.toString().replaceAll(dominio, origen);
     assert(!/sb_publishable_(?!local\b)[a-z\d_-]{20,}/i.test(s));
@@ -33,7 +35,17 @@ for (const ruta of readdirSync('dist', { recursive: true })) {
 }
 assert([...archivos.values()].some((a) => a.bytes.includes('sb_publishable_local')));
 const { email } = await import('./cuentas.mjs');
-const server = createServer(async (req, res) => {
+// El emulador no acepta credenciales del proyecto alojado. Solo la firma
+// efímera del ensayo local, sin omitir la autorización propia de medios.
+function jwtLocal(authorization) {
+  const partes = /^Bearer ([\w-]+\.[\w-]+)\.([\w-]+)$/.exec(authorization ?? '');
+  if (!partes || !process.env.ZH_JWT) return false;
+  const firma = createHmac('sha256', process.env.ZH_JWT).update(partes[1]).digest('base64url');
+  if (firma !== partes[2]) return false;
+  const datos = JSON.parse(Buffer.from(partes[1].split('.')[1], 'base64url').toString());
+  return ['anon', 'authenticated'].includes(datos.role) && datos.exp > Date.now() / 1000;
+}
+export const server = createServer(async (req, res) => {
   const fin = (status) => {
     res.writeHead(status, { 'Cache-Control': 'no-store' });
     res.end();
@@ -63,6 +75,11 @@ const server = createServer(async (req, res) => {
       );
     const medios = u.pathname === '/functions/v1/medios';
     if (!auth && !rest && !medios) return fin(404);
+    if (medios && process.env.ZH_FOTOS === '1') {
+      if (req.headers.apikey !== 'sb_publishable_local' || !jwtLocal(req.headers.authorization))
+        return fin(401);
+      if (req.method === 'POST' && req.headers.origin !== origen) return fin(403);
+    }
     const destino =
       'http://127.0.0.1:' +
       (auth ? 15432 : rest ? 15431 : 15435) +
@@ -108,4 +125,5 @@ const server = createServer(async (req, res) => {
 server.listen(4322, '127.0.0.1', () =>
   console.log('Vista aislada lista', origen + base + 'admin/', email),
 );
-setTimeout(() => server.close(), 3600000).unref();
+const cierre = setTimeout(() => server.close(), 3600000);
+server.once('close', () => clearTimeout(cierre));

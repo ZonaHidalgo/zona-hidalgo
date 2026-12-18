@@ -32,7 +32,7 @@ services:
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://postgres:${ZH_DB:?}@db/postgres?sslmode=disable&search_path=auth
       GOTRUE_SITE_URL: http://127.0.0.1:4322/zona-hidalgo/admin/
-      GOTRUE_URI_ALLOW_LIST: http://127.0.0.1:3000/zona-hidalgo/admin/
+      GOTRUE_URI_ALLOW_LIST: http://127.0.0.1:3000/zona-hidalgo/admin/,https://zonahidalgo.github.io/zona-hidalgo/admin/
       GOTRUE_DISABLE_SIGNUP: "true"
       GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
       GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
