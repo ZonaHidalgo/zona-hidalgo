@@ -1,5 +1,11 @@
 # Zona Hidalgo Radio · Guía de edición
 
+**Después del lanzamiento** guarda en tus favoritos [el panel de Zona Hidalgo](https://zonahidalgo.github.io/zona-hidalgo/admin/). Mientras esté la portada de mantenimiento, usa solo la prueba privada acordada.
+
+![Inicio con los estados de las coberturas y el botón Nueva cobertura](imagenes/resumen.png)
+
+Las capturas usan ejemplos de la demostración. En el teléfono, abre **Menú** para cambiar de sección. Si ves **Demo local**, tus cambios solo sirven para practicar.
+
 ## Activar tu cuenta por primera vez
 
 Espera a que el responsable confirme por una vía de confianza que tu correo está habilitado. Para editar solo necesitas el panel de Zona Hidalgo, acceso a tu buzón y una aplicación de autenticación. No necesitas entrar a GitHub, Codex ni al panel de Supabase.
@@ -27,6 +33,10 @@ Si aparece **Descartar vinculación incompleta**, cierra la otra pantalla de con
 3. Pulsa **Añadir fotos**. Admite hasta dos imágenes JPG, PNG o WebP de máximo 12 MB y 32 megapíxeles cada una. Usa solo fotografías que puedas publicar. El panel prepara copias ligeras de hasta 180 KiB. Conserva tus originales fuera del sitio.
 4. Espera a que aparezcan las miniaturas. Revisa el texto, la fecha, las fotos y el video en **Vista previa**. Usa **Quitar** para cambiar una foto.
 5. Pulsa **Guardar borrador** para revisarla después o **Publicar** para hacerla visible. Ambas opciones requieren completar los campos de texto. Espera el mensaje de confirmación. Cerrar o recargar el navegador puede perder cambios sin guardar.
+
+| Cobertura con fotos | Evento en agenda |
+| --- | --- |
+| ![Formulario de cobertura y botones de vista previa, borrador y publicación](imagenes/cobertura.png) | ![Formulario de agenda con título, fecha, hora y ubicación](imagenes/agenda.png) |
 
 ## Corregir, compartir y retirar
 

@@ -1,18 +1,10 @@
 # Zona Hidalgo 2.0 · Control de entrega
 
-**Estado de preproducción.** La rama de pruebas de GitHub llegó a `ed5720a`. La web permanece en mantenimiento. Los ensayos posteriores y el flujo de publicación están en ramas locales. La activación real, las escrituras de prueba y la publicación requieren autorización. Costo adicional de esta intervención de **$0 MXN**.
+**Candidata sin publicar.** Consulta la [auditoría](auditoria-rc.md) y la [guía de mantenimiento](mantenimiento.md). La cuenta, el envío de correo, las escrituras reales y la publicación requieren autorización.
 
 ## 1. Continuar desde Windows
 
-Detén el servidor anterior con Ctrl+C. Abre PowerShell en la carpeta clonada y ejecuta `git status --short --branch`. Continúa únicamente en `test/panel-local-fase-6` con la copia limpia. Ejecuta una línea a la vez.
-
-```powershell
-git pull --ff-only origin test/panel-local-fase-6
-git rev-parse --short=7 HEAD
-npm.cmd run panel:local
-```
-
-Espera `ed5720a` antes de iniciar el servidor. No cambiaron las dependencias. No necesitas descargar archivos de Cloud, instalar la CLI de Supabase ni abrir un túnel.
+Sigue el [arranque desde PowerShell](../README.md#arranque-en-windows). Confirma la revisión completa comunicada para la entrega. El programa valida el manifiesto y usa Node portable si es necesario. Conserva la ventana abierta hasta terminar.
 
 **Para practicar con fotografías ahora.** Abre `http://127.0.0.1:3000/demo/` en la misma computadora, pulsa **Explorar el panel** y crea una cobertura con imágenes de prueba. Puedes guardar, previsualizar, modificar, publicar dentro de la demo y eliminar. Los cambios permanecen en el navegador. Usa una ventana privada separada y ciérrala al terminar para descartar los datos. No introduzcas claves ni información personal.
 

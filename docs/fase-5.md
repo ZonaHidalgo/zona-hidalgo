@@ -1,5 +1,7 @@
 # Fase 5 · Auditoría y preparación para producción
 
+> Registro histórico. Consulta la [auditoría de la candidata](auditoria-rc.md) y el [control de entrega vigente](entrega-fase-6.md) para conocer el estado, las claves públicas necesarias y la reversión. No repitas las migraciones.
+
 **Decisión recomendada — mantener la página de mantenimiento.** El panel y el sitio superaron los ensayos locales descritos aquí. La apertura al público depende de comprobar el proyecto alojado, cerrar el chat anterior, probar el acceso del propietario y verificar una copia real. Cada intervención requiere autorización previa.
 
 Se continuó sobre los avances aprobados de las fases 3 y 4. Se conservaron el diseño, el historial, las ramas y los respaldos. Los cambios están en `fix/disponibilidad-y-seguridad`, que incluye el trabajo de `feature/autenticador-de-respaldo` y desciende de `develop`. Sin operaciones de publicación, cambios remotos, ampliación de MCP ni servicios de pago. **Costo adicional de esta fase — $0 MXN.**
