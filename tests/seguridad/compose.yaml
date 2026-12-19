@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
     command: [postgres, -c, wal_level=logical]
     environment:
       POSTGRES_PASSWORD: ${ZH_DB:?}
@@ -12,7 +12,7 @@ services:
       timeout: 5s
       retries: 30
   api:
-    image: postgrest/postgrest:v13.0.7
+    image: postgrest/postgrest:v13.0.7@sha256:0a46780309a604cdc8b56c776c6e5e15788ce58174d709e40459ab5a2d44d228
     ports: ["127.0.0.1:15431:3000"]
     environment:
       PGRST_DB_URI: postgres://gateway:${ZH_DB:?}@db/postgres
@@ -20,10 +20,10 @@ services:
       PGRST_DB_MAX_ROWS: 100
       PGRST_JWT_SECRET: ${ZH_JWT:?}
   correo:
-    image: axllent/mailpit:v1.27.8
+    image: axllent/mailpit:v1.27.8@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707
     ports: ["127.0.0.1:15433:8025"]
   auth:
-    image: supabase/gotrue:v2.177.0
+    image: supabase/gotrue:v2.177.0@sha256:6a916b47af0386b7e0152ca84f3d45d050bf056e449a75a5460b48742fd67822
     ports: ["127.0.0.1:15432:9999"]
     environment:
       GOTRUE_API_HOST: 0.0.0.0
@@ -46,7 +46,7 @@ services:
       GOTRUE_SMTP_ADMIN_EMAIL: pruebas@example.invalid
       GOTRUE_MAILER_URLPATHS_RECOVERY: /verify
   storage:
-    image: supabase/storage-api:v1.25.7
+    image: supabase/storage-api:v1.25.7@sha256:018be0ff5342008ba8fa1db2f093c4554094d8915ab2b9d4a339f9d1e30dae19
     ports: ["127.0.0.1:15434:5000"]
     environment:
       DATABASE_URL: postgres://postgres:${ZH_DB:?}@db/postgres
