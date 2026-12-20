@@ -85,7 +85,8 @@ if (servidor) {
   await once(servidor, 'listening');
 }
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-const clavePKCE = 'zh-editor-v1-code-verifier';
+const prefijo = temporal ? 'zh-temporal-' : 'zh-';
+const clavePKCE = prefijo + 'editor-v1-code-verifier';
 const ctx = await browser.newContext({
   locale: 'es-MX',
   viewport: temporal ? { width: 390, height: 844 } : { width: 1366, height: 768 },
@@ -144,6 +145,12 @@ async function abrir(url, perfil = ctx) {
 }
 try {
   const original = await abrir(temporal ? panel : inicio);
+  if (temporal) {
+    await original.evaluate(() => {
+      localStorage.setItem('zona-hidalgo:temporadas', 'off');
+      localStorage.setItem('zh-editor-v1-code-verifier', 'testigo');
+    });
+  }
   if (!temporal) {
     await original.fill('#publica', 'sb_publishable_simulada_para_entorno_local');
     await original.click('#conectar');
@@ -225,8 +232,10 @@ try {
   await btn('Iniciar sesión').waitFor();
   assert(
     await p.evaluate(
-      () =>
-        !sessionStorage.getItem('zh-cambio-pendiente') && !sessionStorage.getItem('zh-editor-v1'),
+      (inicio) =>
+        !sessionStorage.getItem(inicio + 'cambio-pendiente') &&
+        !sessionStorage.getItem(inicio + 'editor-v1'),
+      prefijo,
     ),
   );
   assert.equal(ejecutar(verificar), 'SQL_VERIFICADO|1|1|0|f');
@@ -235,7 +244,18 @@ try {
   console.log(
     'Correo PKCE de una sola activación, TOTP erróneo rechazado y contraseña inicial sustituida. Sin sesiones residuales. 03: SQL_VERIFICADO|1|1|0|f',
   );
-  if (temporal) await fotosPrivadas(p, email, nueva, secret, ejecutar);
+  if (temporal) {
+    await fotosPrivadas(p, email, nueva, secret, ejecutar);
+    assert(
+      await p.evaluate(
+        () =>
+          localStorage.getItem('zh-editor-v1-code-verifier') === 'testigo' &&
+          localStorage.getItem('zona-hidalgo:temporadas') === 'off' &&
+          !Object.keys(sessionStorage).some((k) => k.startsWith('zh-temporal-editor-v1')),
+      ),
+    );
+    console.log('Preferencias y PKCE del sitio principal intactos.');
+  }
 } finally {
   await browser.close();
   servidor?.close();
