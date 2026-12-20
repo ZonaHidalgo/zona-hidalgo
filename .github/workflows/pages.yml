@@ -55,6 +55,7 @@ jobs:
         if: inputs.destino == 'astro'
         env:
           PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          ZH_MEDIOS_PUBLICABLE_VERIFICADA: ${{ vars.ZH_MEDIOS_PUBLICABLE_VERIFICADA }}
           PUBLIC_SUPABASE_ANON_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
         run: npm run build:entrega
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

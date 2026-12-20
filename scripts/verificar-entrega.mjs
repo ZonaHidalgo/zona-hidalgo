@@ -67,10 +67,24 @@ export function verificar(dir, clave, anon = process.env.PUBLIC_SUPABASE_ANON_KE
     'Entrega incompleta',
   );
 }
+// La variable de aprobación registra que se verificó la lectura pública en
+// este proyecto con el gateway JWT activo. La existencia de un login no basta.
+export function comprobarGateway(anon, confirmado) {
+  if (confirmado) {
+    assert(
+      confirmado === 'xqakbslqwrujbiezzvqm' && !anon,
+      'Revisar la confirmación del proyecto y retirar la clave anon de esta compilación.',
+    );
+  } else {
+    assert(anon, 'Se requiere anon hasta validar las fotografías públicas con apikey.');
+    validarAnon(anon);
+  }
+}
+
 if (import.meta.main) {
-  assert(
+  comprobarGateway(
     process.env.PUBLIC_SUPABASE_ANON_KEY,
-    'El gateway JWT de medios requiere la clave legacy anon.',
+    process.env.ZH_MEDIOS_PUBLICABLE_VERIFICADA,
   );
   verificar('dist', process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY);
 }

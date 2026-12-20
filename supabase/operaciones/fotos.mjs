@@ -8,6 +8,11 @@ import { join } from 'node:path';
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 export async function fotos(dir, rutas, clave, modo, local = false) {
   assert(['copiar', 'restaurar'].includes(modo) && clave);
+  const moderna = /^sb_secret_[A-Za-z0-9_-]{20,}$/.test(clave);
+  assert(
+    moderna || /^[\w-]+\.[\w-]+\.[\w-]+$/.test(clave),
+    'Formato de acceso a Storage incorrecto',
+  );
   const base = local
     ? 'http://127.0.0.1:15434'
     : 'https://xqakbslqwrujbiezzvqm.supabase.co/storage/v1';
@@ -22,7 +27,7 @@ export async function fotos(dir, rutas, clave, modo, local = false) {
       signal: AbortSignal.timeout(20000),
       headers: {
         apikey: clave,
-        Authorization: 'Bearer ' + clave,
+        ...(moderna ? {} : { Authorization: 'Bearer ' + clave }),
         ...(body ? { 'Content-Type': 'image/webp', 'x-upsert': 'false' } : {}),
       },
     });
@@ -76,6 +81,7 @@ if (import.meta.main) {
   );
   const dir = join(process.env.DESTINO_PRIVADO, 'editorial');
   const rutas = (await readFile(join(dir, 'rutas.txt'), 'utf8')).split('\n').filter(Boolean);
-  await fotos(join(dir, 'fotos'), rutas, process.env.SUPABASE_SERVICE_ROLE_KEY, modo);
+  const acceso = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  await fotos(join(dir, 'fotos'), rutas, acceso, modo);
   console.log('Objetos verificados', rutas.length);
 }
