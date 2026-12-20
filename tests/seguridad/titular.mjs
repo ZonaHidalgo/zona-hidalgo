@@ -18,7 +18,9 @@ const auth = 'http://127.0.0.1:15432';
 const inicio = 'http://127.0.0.1:3000/';
 const temporal = process.env.ZH_REMOTO === '1';
 const panel = temporal ? retorno : inicio + 'zona-hidalgo/admin/';
-const email = 'titular@example.invalid';
+const ensayoQA = process.env.ZH_QA === '1';
+if (ensayoQA) assert(temporal);
+const email = ensayoQA ? 'prueba@example.invalid' : 'titular@example.invalid';
 const password = randomUUID();
 const ejecutar = (sql) =>
   execFileSync(
@@ -63,7 +65,15 @@ assert.equal(ejecutar(verificar), 'SQL_VERIFICADO|0|0|0|f');
 const registro = await post('/signup', { email, password });
 assert([403, 422].includes(registro.status));
 assert.equal((await registro.json()).error_code, 'signup_disabled');
-const altaLocal = await post('/admin/users', { email, password, email_confirm: true }, true);
+const altaLocal = await post(
+  '/admin/users',
+  {
+    email: ensayoQA ? 'titular@example.invalid' : email,
+    password: ensayoQA ? randomUUID() : password,
+    email_confirm: true,
+  },
+  true,
+);
 assert.equal(altaLocal.status, 200);
 const uid = (await altaLocal.json()).id;
 assert.equal(ejecutar(completarAlta(alta, uid)), 'SQL_VERIFICADO|1|0|0|f');
@@ -72,6 +82,11 @@ console.log(
   'Registro público bloqueado, UID único de GoTrue local vinculado con 04, sin invitaciones.',
 );
 
+const prueba = ensayoQA
+  ? await (
+      await import('./administrador-temporal.mjs')
+    ).prepararQA({ ejecutar, post, uid, email, password })
+  : null;
 // Puerto aleatorio para no interferir con un servidor ya abierto en 3000.
 // El navegador utiliza exactamente la URL de retorno autorizada en Windows.
 const remoto = temporal ? await recursoTemporal() : null;
@@ -238,13 +253,15 @@ try {
       prefijo,
     ),
   );
-  assert.equal(ejecutar(verificar), 'SQL_VERIFICADO|1|1|0|f');
+  assert.equal(ejecutar(verificar), ensayoQA ? 'SQL_VERIFICADO|2|1|0|f' : 'SQL_VERIFICADO|1|1|0|f');
   assert.equal(ejecutar('select count(*) from auth.sessions'), '0');
   assert.equal((await post('/token?grant_type=password', { email, password })).status, 400);
   console.log(
-    'Correo PKCE de una sola activación, TOTP erróneo rechazado y contraseña inicial sustituida. Sin sesiones residuales. 03: SQL_VERIFICADO|1|1|0|f',
+    'Correo PKCE de una sola activación, TOTP erróneo rechazado y contraseña inicial sustituida. Sin sesiones residuales.',
   );
-  if (temporal) {
+  if (prueba) {
+    await prueba(p, nueva, secret, verificar);
+  } else if (temporal) {
     await fotosPrivadas(p, email, nueva, secret, ejecutar);
     assert(
       await p.evaluate(

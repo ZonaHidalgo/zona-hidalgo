@@ -1,0 +1,34 @@
+# Validación temporal con un administrador de prueba
+
+Propuesta en dos autorizaciones para el proyecto de preproducción de Zona Hidalgo. Nada se instala con las migraciones ni con GitHub Actions. No usar en un sitio abierto a edición. Estos archivos se ejecutan completos en SQL Editor como operador. Confirmar el proyecto en la cabecera. No incluir datos personales, enlaces de recuperación, secretos ni contraseñas en los scripts.
+
+## Alcance y límites
+
+El modelo actual no tiene un rol restringido a un borrador. La función medios valida al editor y escribe con la cuenta de servicio. Por eso 01 añade una tabla privada con RLS, una función privada de disparador y cuatro disparadores de PostgreSQL. Bloquean las escrituras normales en contacto, directorio y cartelera para todos, incluida la función de medios. En coberturas solo permiten insertar una ficha QA-F6, en borrador y con dos fotos. Las rutas de Storage se generan antes de guardar la ficha. Ante fallo comprobar objetos huérfanos y detenerse. No se modifica Auth del titular, la función es_editor, las políticas existentes, el gateway, Storage ni el sitio. La pausa de ediciones dura hasta 04.
+
+La cuenta de prueba es una cuenta real con acceso de lectura de editor y MFA obligatorio. El límite de 90 minutos en 01 y 30 minutos en 03 bloquea escrituras en las cuatro tablas, **no revoca la cuenta ni sus sesiones**. Ejecutar 02 al acabar cada etapa o ante cualquier fallo. Si se interrumpe el trabajo, volver a comprobar el resultado. Conservar el calendario de cierre y tener 02 listo antes de abrir. No iniciar la activación del propietario hasta finalizar.
+
+## Aprobación A
+
+1. Confirmar autorización para copia, creación, vínculo, un correo de recuperación al buzón de QA, pruebas MFA, borrador y pausa. En SQL Editor ejecutar 00 antes del alta. Debe decir BASE_OK. Exportar la fila completa a almacenamiento privado cifrado y guardar su huella. No subir a Git. La copia incluye las cuatro tablas editoriales, sin Auth ni chat. Solo sirve en el estado inicial sin fotografías. Detenerse si faltan datos, el estado es distinto o no se puede conservar la copia.
+2. En Authentication → Users → Add user → Create new user usar un buzón exclusivo verificado por el operador. Generar una clave aleatoria única de larga longitud en su gestor y usar Auto Confirm User. No invitar, editar ni reutilizar la cuenta del propietario. Confirmar destinatario y UID. Guardar el UID solo localmente. En menos de 30 minutos sustituir el único marcador de 01 por ese UID. Ejecutar 01 y comprobar QA_ABIERTA. Nunca usar el alta original del titular.
+3. En un perfil limpio, abrir https://zonahidalgo.github.io/zh-validacion/admin/ y pulsar Olvidé mi contraseña. Solicitar una vez al correo de QA. Verificar recepción, remitente, dominio del enlace y retorno HTTPS exacto. Abrir en el mismo navegador, dispositivo y perfil, fuera del visor del correo. El código de retorno debe desaparecer de la barra de direcciones. El mensaje del formulario por sí solo no demuestra entrega. Activar TOTP, definir contraseña única de al menos 12 caracteres, reingresar con un código nuevo. En Seguridad → Vincular otro dispositivo registrar una segunda aplicación independiente. Cerrar sesión y entrar con Respaldo. No guardar capturas de autenticadores ni copiar tokens.
+4. En Nueva cobertura usar el título exacto QA-F6, fecha, ubicación, breve descripción interna y un enlace de YouTube válido. Añadir exactamente dos fotos propias sin datos sensibles, guardar borrador y reabrir con Editar. No publicar. Comprobar ambas fotos tras recargar y el estado de medios en Edge Functions → medios → Invocations sin copiar cabeceras ni registros. Un 401 o 403 requiere detenerse sin tocar JWT ni CORS.
+5. Con el panel abierto ejecutar 02. Debe mostrar QA_SIN_PERMISO y permisos_qa igual a 0. Cambiar de pestaña y regresar. El panel debe volver a pedir acceso. Confirmar con estado.sql o MCP dos factores QA, cero sesiones, un borrador, dos objetos, cero publicadas, titular pendiente igual a 1 y bucket privado. Detenerse hasta la segunda aprobación. Eliminar el permiso y cerrar una sesión son operaciones distintas.
+
+## Aprobación B
+
+6. Solo si se autoriza reemplazar y borrar estas imágenes, borrar este borrador y retirar la cuenta de prueba. Ejecutar 03 y comprobar QA_LIMPIEZA. Iniciar sesión con MFA, editar el borrador, quitar ambas fotos, añadir las dos en orden inverso y guardar borrador. Reabrir, comprobar el cambio y confirmar dos objetos. Eliminar solo QA-F6 y confirmar. Cerrar sesión y ejecutar 02 de nuevo. Exigir cero permisos QA, sesiones QA, coberturas y objetos. Si se abortó antes de crear un borrador y no hay archivos, omitir 03 y revisar la baja por separado.
+7. En Authentication → Users cotejar correo y UID exactos guardados en el paso 2. Solo entonces eliminar esa identidad de prueba con la interfaz de Auth. No borrar filas de auth ni de storage a mano. Ejecutar 04 para retirar exclusivamente los controles de QA. Esperar QA_CERRADA y repetir 00, comparando SHA-256 con el original. Confirmar una sola identidad, un administrador, cero sesiones y cero factores del propietario. Eliminar únicamente los códigos de prueba de los autenticadores tras verificar el cierre. Retirar el panel temporal en una operación autorizada aparte cuando ya no sea necesario.
+
+Ante incidencias usar 02 y detenerse. No repetir escrituras si una respuesta es incierta. estado.sql permite comprobar el estado entre 01 y 04. Si quedan archivos no ejecutar limpiezas generales, revisar las rutas exactas con el operador. Ante un error de transacción usar ROLLBACK solo si sigue abierta. Tras COMMIT usar el procedimiento de cierre.
+
+## Reproducción en aislamiento
+
+Ejecutar desde la raíz de la candidata en Linux con Docker Compose, Node, Deno y Chromium, sin credenciales alojadas ni copias reales.
+
+```sh
+ZH_QA=1 ZH_REMOTO=1 ZH_TITULAR=1 ZH_INTEGRACION=1 bash tests/seguridad/local.sh
+```
+
+El transporte usa loopback, GoTrue, Mailpit, PostgREST, PostgreSQL, Storage y Deno. La prueba de restauración usa datos sintéticos, pg_dump y lecturas WebP comparadas por SHA-256. No recupera cuentas de Auth. El gateway de Supabase, Gmail y los dos dispositivos físicos requieren una validación real.
