@@ -54,3 +54,38 @@ Validar inventario y SHA-256, ensayar restauración en un entorno vacío, compro
 Si se pierden todos los autenticadores, suspender primero el permiso editorial y revocar sesiones con autorización. Verificar la identidad fuera del correo comprometido. Recuperar por un canal administrativo de confianza, registrar el relevo y volver a comprobar el segundo factor, el acceso anterior revocado y los permisos. Nunca desactivar MFA globalmente. Si también se pierde el acceso al proveedor, usar su recuperación oficial. Un correo de cambio de contraseña no sustituye al segundo factor.
 
 Para fallos de salida o sospecha de exposición, detener la entrega y seguir el [control de entrega](entrega-fase-6.md). Preservar registros sin secretos, aislar las cuentas y acciones afectadas, rotar solo las credenciales implicadas, obtener una copia limpia y reconstruir desde un SHA conocido. No restaurar permisos del chat. Revocar sesiones y revisar otros repositorios del mismo origen de Pages si hay indicios de XSS. No comunicar un incidente como confirmado sin evidencia.
+
+## Cierre de validación
+
+### Activación, correo y revocación
+
+El operador mantiene registro público y acceso anónimo de Auth desactivados, TOTP obligatorio y el bucket privado. El panel de validación usa solo la clave publicable. La ruta y el cierre se documentan en [activación remota](activacion-remota.md). La activación necesita permiso independiente. No crear otro usuario, vincular dos veces, cambiar la contraseña en nombre del titular o compartir códigos.
+
+En **Supabase → Authentication → Email → Templates → Reset password** conservar primero una copia de la plantilla actual. Asunto propuesto **Establece o recupera tu contraseña de Zona Hidalgo Radio**. Cuerpo en [recuperacion.html](../supabase/plantillas/recuperacion.html). El enlace firmado se conserva íntegro y no se añaden imágenes externas. Aplicar únicamente con autorización del operador. Si hay fallo de entrega, comprobar Auth Logs, spam y SMTP. No lanzar solicitudes repetidas ni registrar enlaces completos.
+
+1. Validar en un perfil limpio que el retorno llega al panel exacto sin redirecciones de dominio, desaparece el código y no se accede al editor antes del TOTP. El propietario realiza la operación. Después de guardar la contraseña confirmar por MCP el segundo factor y el cierre.
+2. Comprobar reingreso y dispositivo de respaldo. Cerrar sesión con red, actualizar y volver atrás. Ninguna operación debe recuperar el editor. En MCP, confirmar ausencia de sesiones activas después del cierre de la última sesión. No copiar JWT ni credenciales. El reuso de la sesión revocada se prueba en aislamiento, sin extraer tokens del titular.
+3. Para verificar recuperación posterior, autorizar un segundo envío independiente y confirmar que exige el factor existente. La configuración del segundo dispositivo es la ruta ordinaria ante pérdida. Si faltan los dos, seguir el procedimiento de suspensión y verificación de identidad.
+4. Solicitar autorización antes de guardar o eliminar un borrador real. Verificar que las dos fotos carguen al reabrir, sin publicar. Comparar inventario antes y después. Detener la entrega ante exposición, discrepancias o una escritura no confirmada.
+
+### Claves modernas
+
+Para la entrega principal la opción conservadora mantiene PUBLIC_SUPABASE_ANON_KEY hasta validar el gateway en el proyecto alojado. Una foto de borrador usa JWT de sesión y no demuestra la ruta pública. Con autorización y una foto editorial ya publicada, contrastar una lectura solo con apikey, el rechazo de una versión retirada y la privacidad de un borrador, con JWT del gateway activo. Si no hay contenido público autorizado, posponer la transición.
+
+Solo después de esa evidencia, en Variables de Actions del repositorio principal, retirar la variable pública legacy de la compilación y definir ZH_MEDIOS_PUBLICABLE_VERIFICADA con el identificador público del proyecto. Conservar PUBLIC_SUPABASE_PUBLISHABLE_KEY. La compilación rechaza ambas opciones simultáneas o ninguna. El marcador registra la decisión operativa y no sustituye la prueba. Para volver a compatibilidad, retirar ese marcador y configurar de nuevo la anon pública válida. No desactivar las claves heredadas del proveedor ni alterar el JWT del gateway sin otra revisión. La función de medios ya distingue claves modernas de tokens de sesión.
+
+### Respaldo y restauración sin suscripciones
+
+El custodio de infraestructura prepara una ubicación privada cifrada externa, con dos copias independientes. Requiere autorización y herramientas privadas del operador. No compartir acceso administrativo con Codex. Tras pausar ediciones, usar los servicios locales de libpq con TLS verificado y un directorio nuevo para DESTINO_PRIVADO. Mantener las credenciales fuera del historial, archivos del proyecto y asistentes de usuario. En la estación de respaldo autorizada ejecutar los siguientes comandos.
+
+```bash
+bash supabase/operaciones/respaldo-editorial.sh
+node supabase/operaciones/fotos.mjs copiar
+(cd "$DESTINO_PRIVADO/editorial" && sha256sum -c SHA256SUMS)
+```
+
+El script de fotos admite la clave moderna de servidor por entorno protegido del operador o el mecanismo heredado. La clave moderna se envía solo en apikey. Conservar por separado la huella del manifiesto de fotos, configuración de Auth, versiones SQL y respaldo del chat. Una copia editorial no restaura las cuentas de Auth. Al recuperar una instalación diferente, conciliar las identidades antes de las referencias. Usar una copia desechable del esquema y validar primero el inventario con pg_restore --list. Restaurar ahí los datos, contrastar filas, referencias, hashes, RLS y visibilidad. La utilidad de fotos en modo de restauración apunta al proveedor real, requiere autorización específica y no debe usarse para ensayar. Para comprobar el algoritmo sin conexión usar `node tests/seguridad/copia-moderna.mjs`. Reconciliar y aprobar cada cambio antes de restaurar elementos faltantes. No sobrescribir datos ni reactivar el chat.
+
+### GitHub
+
+El conjunto Proteccion-main exige PR, resolver conversaciones, conservar la rama e bloquear force push. No exige aprobaciones adicionales ni un contexto de CI en la lectura realizada. Revisar CI satisfactoria antes del merge. La publicación definitiva requiere que el origen de Pages cambie de rama a Actions antes de integrar la candidata. El flujo manual exige SHA de main y usa dist. [Pasos de publicación y reversión](entrega-fase-6.md). Cerrar el temporal y retirar su URL sin eliminar la rama ni el repositorio.

@@ -10,9 +10,9 @@ Las capturas usan ejemplos de la demostración. En el teléfono, abre **Menú** 
 
 Espera a que el responsable confirme por una vía de confianza que tu correo está habilitado. Para editar solo necesitas el panel de Zona Hidalgo, acceso a tu buzón y una aplicación de autenticación. No necesitas entrar a GitHub, Codex ni al panel de Supabase.
 
-**Solo durante la prueba privada en Windows.** El responsable debe preparar el panel en tu propia computadora. Cuando te confirme que está listo, usa `http://127.0.0.1:3000/` en ese equipo y elige **Abrir acceso administrativo**. Mantén abierta la ventana de PowerShell. Abre el correo en ese mismo navegador y perfil. No uses el teléfono para abrir el enlace del correo. Sí puedes usarlo para escanear el QR. El acceso está conectado a datos reales. Evita editar o publicar durante la comprobación.
+**Primera activación a distancia.** Espera la confirmación del responsable. Abre `https://zonahidalgo.github.io/zh-validacion/admin/` en tu navegador habitual. Esta dirección estará disponible durante la sesión acordada. Usa un perfil de confianza y cierra las demás páginas de ese dominio. El panel temporal trabaja con información real. No necesitas instalar programas en tu computadora ni compartir la pantalla mientras configuras el acceso.
 
-1. En el enlace oficial que te comuniquen, comprueba el dominio y la conexión HTTPS. Durante el ensayo usa únicamente la dirección local indicada arriba. Pulsa **Olvidé mi contraseña**, escribe tu correo autorizado y selecciona **Enviar enlace**. Conserva la pestaña abierta.
+1. En el enlace oficial que te comuniquen, comprueba el dominio y la conexión HTTPS. Pulsa **Olvidé mi contraseña**, escribe tu correo autorizado y selecciona **Enviar enlace**. Conserva la pestaña abierta.
 2. Abre el mensaje más reciente desde el mismo perfil del navegador. En el teléfono evita el navegador integrado de la aplicación de correo. Si el enlace caducó, solicita uno nuevo. Si no esperabas el mensaje, no lo abras.
 3. Pulsa **Activar verificación**. Escanea el QR con tu autenticador o utiliza **Usar clave manual en este teléfono**. Guarda el acceso en tu aplicación y escribe los seis dígitos. El sistema comprobará el código antes de abrir el formulario de contraseña.
 4. Crea una contraseña única de al menos 12 caracteres y guárdala en un gestor de confianza. Vuelve a entrar con tu correo, contraseña y un código nuevo. Si todavía se muestra el código anterior, espera a que cambie.
@@ -26,6 +26,8 @@ Si aparece un límite de solicitudes, espera antes de reintentar. Si no se confi
 
 Si aparece **Descartar vinculación incompleta**, cierra la otra pantalla de configuración antes de pulsarlo y vuelve a generar el QR. Para salir, usa **Cerrar sesión**. Si pierdes el teléfono, consulta la sección de protección de la cuenta.
 
+**Al terminar la validación** pulsa **Cerrar sesión** y cierra todas las pestañas de acceso. Si el responsable confirma la publicación, usa en adelante la dirección definitiva indicada al comienzo. Mantienes la misma cuenta y el mismo autenticador.
+
 ## Crear una cobertura
 
 1. En **Inicio** revisa cuántas publicaciones, borradores, fotografías y espacios hay. Pulsa **Nueva cobertura**.
@@ -37,6 +39,8 @@ Si aparece **Descartar vinculación incompleta**, cierra la otra pantalla de con
 | Cobertura con fotos | Evento en agenda |
 | --- | --- |
 | ![Formulario de cobertura y botones de vista previa, borrador y publicación](imagenes/cobertura.png) | ![Formulario de agenda con título, fecha, hora y ubicación](imagenes/agenda.png) |
+
+Durante la prueba de fotografías, guarda solo como borrador y vuelve a abrir la ficha. Comprueba las dos imágenes. No publiques la prueba. Si el responsable autorizó limpiarla, elimina únicamente ese borrador.
 
 ## Corregir, compartir y retirar
 

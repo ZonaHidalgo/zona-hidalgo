@@ -2,7 +2,7 @@
 
 Plataforma editorial de Tepeapulco, Hidalgo. El equipo necesita publicar coberturas sin editar HTML, dirigir al público a YouTube y mantener disponible la radio. La portada se genera con Astro. El propietario administra desde el navegador las coberturas, agenda, videos, programación, equipo, patrocinadores y contacto.
 
-**Candidata en revisión.** La versión pública sigue en mantenimiento. [Control de entrega](docs/entrega-fase-6.md) · [Manual ilustrado](docs/manual-panel.md) · [Auditoría](docs/auditoria-rc.md) · [Mantenimiento](docs/mantenimiento.md) · [Contribuciones](CONTRIBUTING.md)
+**Candidata en revisión.** [Activación a distancia](docs/activacion-remota.md) · [Caso técnico sujeto a permiso](docs/portafolio.md). La versión pública sigue en mantenimiento. [Control de entrega](docs/entrega-fase-6.md) · [Manual ilustrado](docs/manual-panel.md) · [Auditoría](docs/auditoria-rc.md) · [Mantenimiento](docs/mantenimiento.md) · [Contribuciones](CONTRIBUTING.md)
 
 ## Arquitectura
 
@@ -25,6 +25,8 @@ flowchart LR
 ```
 
 Astro y TypeScript producen HTML estático, CSS con Tailwind y scripts del navegador. Los contenidos dinámicos requieren JavaScript y acceso a Supabase. Las coberturas usan enlaces por identificador y un máximo de dos WebP. La radio abre el destino externo. El diseño incluye navegación por teclado, pantalla de carga y temporada automática según la hora de Ciudad de México. La experiencia degradada evita volver a mostrar datos retirados.
+
+El propietario usa el panel HTTPS y su cuenta ya vinculada. El operador puede ensayar el recorrido en Linux con `npm run test:remoto`, sin enviar correos externos. El registro de claves modernas para la entrega, la plantilla de correo y las copias se describen en [mantenimiento](docs/mantenimiento.md#cierre-de-validación).
 
 ## Arranque en Windows
 
@@ -81,7 +83,7 @@ npm run test:e2e
 | `npm run build:entrega` | Genera y comprueba dist. No despliega |
 | `node scripts/capacidad.mjs`, `npm run` | Escenarios de consumo y listado completo de tareas |
 
-La compilación sin variables sirve para la variante estática. Para una entrega conectada, exportar en el proceso de compilación las dos variables **públicas** indicadas en [.env.example](.env.example). La primera identifica al cliente web y la segunda es la clave legacy anon del mismo proyecto para el gateway de medios. El verificador de entrega lee el entorno del proceso. Una variable de Astro por sí sola en un archivo local no basta. Nunca usar credenciales privadas o tokens de sesión. No publicar compilaciones de pruebas.
+La compilación sin variables sirve para la variante estática. Para una entrega conectada en modo de compatibilidad, exportar en el proceso de compilación las dos variables **públicas** indicadas en [.env.example](.env.example). La primera identifica al cliente web y la segunda es la clave legacy anon del mismo proyecto para el gateway de medios. El verificador de entrega lee el entorno del proceso. Una variable de Astro por sí sola en un archivo local no basta. Nunca usar credenciales privadas o tokens de sesión. No publicar compilaciones de pruebas.
 
 ## Organización
 
