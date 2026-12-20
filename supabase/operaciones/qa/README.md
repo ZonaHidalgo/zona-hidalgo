@@ -32,3 +32,11 @@ ZH_QA=1 ZH_REMOTO=1 ZH_TITULAR=1 ZH_INTEGRACION=1 bash tests/seguridad/local.sh
 ```
 
 El transporte usa loopback, GoTrue, Mailpit, PostgREST, PostgreSQL, Storage y Deno. La prueba de restauración usa datos sintéticos, pg_dump y lecturas WebP comparadas por SHA-256. No recupera cuentas de Auth. El gateway de Supabase, Gmail y los dos dispositivos físicos requieren una validación real.
+
+## Interrupción antes de la etapa B
+
+Si se desconoce el resultado de 01, consultar primero `select to_regclass('zh_privado.prueba_f6') is not null as instalada;`. El alta del Dashboard es independiente. No crear otra cuenta. Si la respuesta es falsa, no hay instalación que pausar. Si es verdadera, ejecutar 02 aun si no se llegó a configurar MFA. La pausa quita el permiso de editor y conserva las cuatro restricciones de escritura. Cerrar las pestañas con sesión después de comprobar la salida del panel.
+
+Solo si hay que cancelar la prueba y liberar la edición sin borrar nada, terminar las operaciones de fotos en curso, verificar que queda un único titular con MFA obligatorio y cero permisos QA, y ejecutar 02b-interrupcion.sql. Esta salida excepcional desactiva exclusivamente los cuatro disparadores temporales de QA. No concede ni revoca sesiones de Auth, no borra el borrador, no elimina cuentas y no altera los controles previos. Confirmar EDICION_LIBERADA. Si hay un error de bloqueo, resolver la transacción abierta y verificar de nuevo. Mientras estén desactivados, 03 rechazará la reapertura. Antes de reanudar se requiere autorización de B, revisar los cambios desde la pausa y restablecer los cuatro disparadores temporales para la limpieza. Si no hubo datos de prueba se puede proceder a la baja autorizada y a 04 tras comprobarlo.
+
+Prueba específica sin red con Docker y la imagen local de PostgreSQL 17 disponible en la pila de pruebas. Ejecutar `bash tests/seguridad/interrupcion-qa.sh`. Usa las migraciones reales y tablas auxiliares simuladas de Auth y Storage.
