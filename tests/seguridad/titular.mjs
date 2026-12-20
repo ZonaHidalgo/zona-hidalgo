@@ -6,7 +6,8 @@ import { get } from 'node:http';
 import { once } from 'node:events';
 import { chromium, expect } from '@playwright/test';
 import { completarAlta } from '../../scripts/titular.mjs';
-import { crearVista } from '../../dist-privada/scripts/previa/servidor.mjs';
+import { retorno } from '../../scripts/activacion/panel.mjs';
+import { recursoTemporal, fotosPrivadas } from './activacion-remota.mjs';
 import { redLocal } from './red-local.mjs';
 import { pin } from './totp-local.mjs';
 
@@ -15,7 +16,8 @@ assert.equal(process.env.ZH_TITULAR, '1');
 assert(!process.env.ZH_COPIA_LOCAL);
 const auth = 'http://127.0.0.1:15432';
 const inicio = 'http://127.0.0.1:3000/';
-const panel = inicio + 'zona-hidalgo/admin/';
+const temporal = process.env.ZH_REMOTO === '1';
+const panel = temporal ? retorno : inicio + 'zona-hidalgo/admin/';
 const email = 'titular@example.invalid';
 const password = randomUUID();
 const ejecutar = (sql) =>
@@ -72,16 +74,21 @@ console.log(
 
 // Puerto aleatorio para no interferir con un servidor ya abierto en 3000.
 // El navegador utiliza exactamente la URL de retorno autorizada en Windows.
-const servidor = crearVista(() => {
-  throw Error('No se permiten medios externos');
-});
-servidor.listen(0, '127.0.0.1');
-await once(servidor, 'listening');
+const remoto = temporal ? await recursoTemporal() : null;
+const servidor = temporal
+  ? null
+  : (await import('../../dist-privada/scripts/previa/servidor.mjs')).crearVista(() => {
+      throw Error('No se permiten medios externos');
+    });
+if (servidor) {
+  servidor.listen(0, '127.0.0.1');
+  await once(servidor, 'listening');
+}
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const clavePKCE = 'zh-editor-v1-code-verifier';
 const ctx = await browser.newContext({
   locale: 'es-MX',
-  viewport: { width: 1366, height: 768 },
+  viewport: temporal ? { width: 390, height: 844 } : { width: 1366, height: 768 },
   serviceWorkers: 'block',
 });
 let errorEnvio = 0,
@@ -90,34 +97,36 @@ async function abrir(url, perfil = ctx) {
   const p = await perfil.newPage();
   p.setDefaultTimeout(9000);
   await redLocal(p);
-  await p.route(inicio + '**', async (route) => {
-    const u = new URL(route.request().url());
-    const headers = { host: u.host };
-    if (u.searchParams.has('code'))
-      Object.assign(headers, {
-        'sec-fetch-site': 'cross-site',
-        'sec-fetch-mode': 'navigate',
-        'sec-fetch-dest': 'document',
+  if (remoto) await remoto.red(p);
+  else
+    await p.route(inicio + '**', async (route) => {
+      const u = new URL(route.request().url());
+      const headers = { host: u.host };
+      if (u.searchParams.has('code'))
+        Object.assign(headers, {
+          'sec-fetch-site': 'cross-site',
+          'sec-fetch-mode': 'navigate',
+          'sec-fetch-dest': 'document',
+        });
+      const r = await new Promise((ok, fail) =>
+        get(
+          {
+            hostname: '127.0.0.1',
+            port: servidor.address().port,
+            path: u.pathname + u.search,
+            headers,
+          },
+          ok,
+        ).on('error', fail),
+      );
+      const bytes = [];
+      for await (const chunk of r) bytes.push(chunk);
+      await route.fulfill({
+        status: r.statusCode,
+        headers: { 'content-type': r.headers['content-type'] || 'text/plain' },
+        body: Buffer.concat(bytes),
       });
-    const r = await new Promise((ok, fail) =>
-      get(
-        {
-          hostname: '127.0.0.1',
-          port: servidor.address().port,
-          path: u.pathname + u.search,
-          headers,
-        },
-        ok,
-      ).on('error', fail),
-    );
-    const bytes = [];
-    for await (const chunk of r) bytes.push(chunk);
-    await route.fulfill({
-      status: r.statusCode,
-      headers: { 'content-type': r.headers['content-type'] || 'text/plain' },
-      body: Buffer.concat(bytes),
     });
-  });
   await p.route('**/auth/v1/recover**', async (route) => {
     assert.equal(new URL(route.request().url()).searchParams.get('redirect_to'), panel);
     if (!errorEnvio) return route.fallback();
@@ -134,10 +143,12 @@ async function abrir(url, perfil = ctx) {
   return p;
 }
 try {
-  const original = await abrir(inicio);
-  await original.fill('#publica', 'sb_publishable_simulada_para_entorno_local');
-  await original.click('#conectar');
-  await original.click('#panel');
+  const original = await abrir(temporal ? panel : inicio);
+  if (!temporal) {
+    await original.fill('#publica', 'sb_publishable_simulada_para_entorno_local');
+    await original.click('#conectar');
+    await original.click('#panel');
+  }
   await original.getByRole('button', { name: 'Olvidé mi contraseña' }).click();
   await original.fill('[name=email]', email);
   const enviar = original.getByRole('button', { name: 'Enviar enlace' });
@@ -208,7 +219,8 @@ try {
   console.log('Recarga antes y después del segundo factor conserva el paso correcto.');
   await clave.fill('corta');
   assert(!(await clave.evaluate((input) => input.checkValidity())));
-  await clave.fill(randomUUID());
+  const nueva = randomUUID();
+  await clave.fill(nueva);
   await btn('Guardar contraseña').click();
   await btn('Iniciar sesión').waitFor();
   assert(
@@ -223,7 +235,9 @@ try {
   console.log(
     'Correo PKCE de una sola activación, TOTP erróneo rechazado y contraseña inicial sustituida. Sin sesiones residuales. 03: SQL_VERIFICADO|1|1|0|f',
   );
+  if (temporal) await fotosPrivadas(p, email, nueva, secret, ejecutar);
 } finally {
   await browser.close();
-  servidor.close();
+  servidor?.close();
+  remoto?.cerrar();
 }

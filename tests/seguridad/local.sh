@@ -104,7 +104,7 @@ sql < supabase/operaciones/verificar.sql > /dev/null
 echo "Permisos, RLS, publicación y bucket verificados."
 stack up -d api
 for i in {1..30}; do curl -sf http://127.0.0.1:15431/ >/dev/null && break; sleep 1; done
-if [[ "${ZH_TITULAR:-}" == 1 ]]; then
+if [[ "${ZH_TITULAR:-}" == 1 && "${ZH_REMOTO:-}" != 1 ]]; then
   [[ "$ZH_INTEGRACION" == 1 && -z "${ZH_COPIA_LOCAL:-}" ]]
   unset CODEX_PREVIEW_HOST
   node scripts/previa/compilar.mjs --local
@@ -112,10 +112,22 @@ if [[ "${ZH_TITULAR:-}" == 1 ]]; then
   exit 0
 fi
 node scripts/codec.mjs
-SUPABASE_PUBLISHABLE_KEYS='{}' SUPABASE_SECRET_KEYS='{}' SUPABASE_URL=http://127.0.0.1:15431 SUPABASE_ANON_KEY="$ZH_ANON" SUPABASE_SERVICE_ROLE_KEY="$ZH_SERVICE" deno run --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_PUBLISHABLE_KEYS,SUPABASE_SECRET_KEYS --allow-net=127.0.0.1:15431,127.0.0.1:15432,127.0.0.1:15434,127.0.0.1:15435 supabase/functions/medios/index.ts &
+base_prueba=http://127.0.0.1:15431
+entrada=supabase/functions/medios/index.ts
+if [[ "${ZH_REMOTO:-}" == 1 ]]; then
+  [[ "$ZH_INTEGRACION" == 1 && "$ZH_TITULAR" == 1 && -z "${ZH_COPIA_LOCAL:-}" ]]
+  base_prueba=https://aislado.invalid
+  entrada=tests/seguridad/medios-temporal.mjs
+fi
+SUPABASE_PUBLISHABLE_KEYS='{}' SUPABASE_SECRET_KEYS='{}' SUPABASE_URL="$base_prueba" SUPABASE_ANON_KEY="$ZH_ANON" SUPABASE_SERVICE_ROLE_KEY="$ZH_SERVICE" deno run --allow-env=SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_PUBLISHABLE_KEYS,SUPABASE_SECRET_KEYS --allow-net=127.0.0.1:15431,127.0.0.1:15432,127.0.0.1:15434,127.0.0.1:15435 "$entrada" &
 medios=$!
 trap 'kill "$medios" 2>/dev/null || true; stack down -v' EXIT
 for i in {1..20}; do curl -sf -X OPTIONS http://127.0.0.1:15435 >/dev/null && break; sleep 1; done
+if [[ "${ZH_REMOTO:-}" == 1 ]]; then
+  unset CODEX_PREVIEW_HOST
+  node tests/seguridad/titular.mjs
+  exit 0
+fi
 if [[ "${ZH_PRUEBA_MEDIOS:-}" == 1 ]]; then
   [[ "${ZH_INTEGRACION:-}" == 1 ]]
   node tests/seguridad/autorizacion-medios.mjs
