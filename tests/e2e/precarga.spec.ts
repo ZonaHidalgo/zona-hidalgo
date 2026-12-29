@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 async function retenerPortada(page: Page) {
   let liberar!: () => void;
   const espera = new Promise<void>((resolver) => { liberar = resolver; });
-  await page.route('**/portada.*', async (ruta) => {
+  await page.route('**/portada.*.webp', async (ruta) => {
     await espera;
     await ruta.continue();
   });
