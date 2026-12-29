@@ -1,3 +1,4 @@
+import { validarFormulario } from './validar';
 import { conCarga } from '../lib/carga';
 import { Plus, Pencil, ArrowLeft, Trash2, ImagePlus } from 'lucide';
 import { campo, el, boton, aviso } from './dom';
@@ -64,6 +65,7 @@ function cambiarContacto(
   const enviar = el('button', 'primario', 'Guardar contacto');
   form.onsubmit = async (e) => {
     e.preventDefault();
+    if (!validarFormulario(form)) return;
     if (enviar.disabled) return;
     const cambios = {} as Contacto;
     for (const { k, input, tel, opcional } of campos) {
@@ -281,7 +283,7 @@ export async function gestionarPerfiles(
           )
             return;
         } else {
-          if (!form.reportValidity()) return;
+          if (!validarFormulario(form)) return;
           if (!f.nombre || !f.descripcion || /[<>]/.test(f.nombre + f.descripcion)) {
             av.textContent = 'Escribe el nombre y el texto sin etiquetas HTML.';
             return;

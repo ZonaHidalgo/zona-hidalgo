@@ -1,3 +1,4 @@
+import { validarFormulario, errorQA } from './validar';
 import { conCarga } from '../lib/carga';
 import { ArrowLeft, Check, Eye, ImagePlus, Link, Save, Trash2, X } from 'lucide';
 import { aviso, boton, campo, el } from './dom';
@@ -192,16 +193,14 @@ export function editor(
   };
   async function procesar(modo: 'vista' | 'borrador' | 'publicar') {
     const id = videoId(video.input.value);
-    video.input.setCustomValidity(id ? '' : 'Escribe el enlace HTTPS de un video de YouTube.');
-    for (const c of [titulo.input, lugar.input, area])
-      c.setCustomValidity(
-        /[<>]/.test(c.value)
-          ? 'Escribe texto sin etiquetas HTML.'
-          : c.value.trim()
-            ? ''
-            : 'Completa este campo.',
-      );
-    if (!form.reportValidity() || !id) return;
+    if (!validarFormulario(form) || !id) return;
+    if (import.meta.env.PUBLIC_QA_F6 === '1' && modo !== 'vista') {
+      const problema = errorQA(titulo.input.value.trim(), modo === 'publicar', fotos.length);
+      if (problema) {
+        error.textContent = problema;
+        return;
+      }
+    }
     const ficha: Ficha = {
       titulo: titulo.input.value.trim(),
       lugar: lugar.input.value.trim(),

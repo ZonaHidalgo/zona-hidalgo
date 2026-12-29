@@ -21,6 +21,7 @@ export function campo(label: string, type: string, name: string, value = '', max
   const c = el('label', 'campo', label);
   const input = el('input');
   Object.assign(input, { name, type, value, required: true, maxLength: max });
+  input.addEventListener('input', () => input.setCustomValidity(''));
   c.append(input);
   return { c, input };
 }

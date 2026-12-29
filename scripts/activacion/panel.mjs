@@ -23,6 +23,7 @@ export async function preparar(destino, clave) {
           ...process.env,
           ASTRO_TELEMETRY_DISABLED: '1',
           PUBLIC_VISTA_PRIVADA: '',
+          PUBLIC_QA_F6: process.env.ZH_QA === '1' ? '1' : '',
           PUBLIC_SUPABASE_ANON_KEY: '',
           PUBLIC_SUPABASE_PUBLISHABLE_KEY: clave,
         },

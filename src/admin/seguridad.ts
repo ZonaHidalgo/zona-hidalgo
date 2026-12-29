@@ -1,3 +1,4 @@
+import { validarFormulario } from './validar';
 import { conCarga } from '../lib/carga';
 import type { Cliente } from './cliente';
 import { el, boton, aviso, campo, marca } from './dom';
@@ -20,6 +21,7 @@ function codigo(
   form.append(c, enviar, volver, estado);
   form.onsubmit = async (e) => {
     e.preventDefault();
+    if (!validarFormulario(form)) return;
     if (enviar.disabled) return;
     enviar.disabled = volver.disabled = true;
     form.setAttribute('aria-busy', 'true');

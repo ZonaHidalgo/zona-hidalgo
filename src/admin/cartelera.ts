@@ -1,3 +1,4 @@
+import { validarFormulario } from './validar';
 import { conCarga } from '../lib/carga';
 import { Plus, Pencil, Trash2, ArrowLeft } from 'lucide';
 import { el, boton, campo, aviso } from './dom';
@@ -93,14 +94,7 @@ export function gestionar(
       if (accion === 'borrar') {
         if (!prev || !confirm('¿Eliminar este elemento?')) return;
       } else {
-        for (const { input } of [nombre, lugar])
-          input.setCustomValidity(
-            input.value.trim() && !/[<>]/.test(input.value) ? '' : 'Escribe texto sin etiquetas.',
-          );
-        video.input.setCustomValidity(
-          videoId(video.input.value) ? '' : 'Usa un enlace HTTPS a un video de YouTube.',
-        );
-        if (!form.reportValidity()) return;
+        if (!validarFormulario(form)) return;
         if (
           prev?.publicado &&
           accion === 'borrador' &&

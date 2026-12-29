@@ -1,3 +1,4 @@
+import { validarFormulario } from './validar';
 import { conCarga } from '../lib/carga';
 import {
   consumirSolicitud,
@@ -113,7 +114,16 @@ export function portada(
     );
   form.onsubmit = async (e) => {
     e.preventDefault();
+    if (!validarFormulario(form)) return;
     if (enviarBtn.disabled) return;
+    if (
+      modo === 'cambiar' &&
+      (Array.from(pass.input.value).length < 12 || !pass.input.value.trim())
+    ) {
+      msg.textContent = 'Elige una contraseña de al menos 12 caracteres que no sean solo espacios.';
+      pass.input.focus();
+      return;
+    }
     const botones = form.querySelectorAll('button');
     botones.forEach((b) => (b.disabled = true));
     form.setAttribute('aria-busy', 'true');
@@ -187,8 +197,10 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
   if (!navigator.onLine) avisar();
   // El verificador PKCE debe estar disponible si el correo abre otra pestaña.
   let abierta = false;
+  let revision = 0;
   let alarma: number | undefined;
   function limpiar() {
+    revision++;
     abierta = false;
     clearTimeout(alarma);
     document.querySelectorAll('dialog').forEach((d) => d.remove());
@@ -212,14 +224,28 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
   }
 
   async function revisar() {
+    const turno = ++revision;
     if (!abierta) return;
     const {
       data: { session },
+      error,
     } = await auth.getSession();
+    if (!abierta || turno !== revision) return;
+    if (error) avisar();
     if (!session || !session.expires_at || session.expires_at * 1000 <= Date.now())
       return expirar();
     const permiso = await db.rpc('es_editor');
+    if (!abierta || turno !== revision) return;
     if (permiso.data === false || [401, 403].includes(permiso.status)) return expirar();
+    if (permiso.error) {
+      avisar();
+      clearTimeout(alarma);
+      alarma = window.setTimeout(
+        revisar,
+        Math.min(30000, Math.max(1000, session.expires_at * 1000 - Date.now())),
+      );
+      return;
+    }
     programar(session.expires_at);
   }
   function programar(caduca?: number) {
@@ -254,8 +280,13 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
     }
   }
   async function comprobar() {
-    const { data, error } = await db.rpc('es_editor');
-    if (error || !data) {
+    const { data, error, status } = await db.rpc('es_editor');
+    // Una interrupción no demuestra revocación. Tampoco autoriza a abrir el panel.
+    if (error && (!status || status === 429 || status >= 500)) {
+      avisar();
+      throw new AvisoAcceso('Servicio interrumpido. Recupera la conexión y recarga esta pestaña.');
+    }
+    if (error || data !== true) {
       await auth.signOut({ scope: 'local' });
       throw Error(fallo);
     }
@@ -303,10 +334,30 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
             throw new AvisoAcceso('Elige una contraseña distinta de la anterior.');
           if (error?.code === 'weak_password')
             throw new AvisoAcceso('Usa una contraseña más segura de al menos 12 caracteres.');
-          if (error) throw error;
+          if (
+            error?.code === 'reauthentication_needed' ||
+            error?.code === 'session_not_found' ||
+            error?.status === 401 ||
+            error?.code === 'insufficient_aal'
+          )
+            throw new AvisoAcceso(
+              'Vuelve al inicio y solicita un enlace nuevo en este navegador. Verifica el segundo factor.',
+            );
+          if (error?.status === 429)
+            throw new AvisoAcceso('Demasiados intentos. Espera unos minutos.');
+          if (error)
+            throw new AvisoAcceso(
+              'No se confirmó el cambio. Comprueba tu conexión y prueba iniciar sesión antes de repetirlo.',
+            );
           await salir(true);
         } else {
           const { error } = await auth.signInWithPassword({ email, password });
+          if (error?.status === 429)
+            throw new AvisoAcceso('Demasiados intentos. Espera unos minutos.');
+          if (error && (!error.status || error.status >= 500))
+            throw new AvisoAcceso(
+              'No hay conexión con el servicio de acceso. Inténtalo más tarde.',
+            );
           if (error) throw error;
           sessionStorage.removeItem(cambioPendiente);
           await segundoPaso(root, db, entrar, () => salir());
@@ -369,7 +420,7 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
           ? 'Se cerró el acceso en esta pestaña. No pudimos confirmar el cierre en el servidor. Contacta al responsable si sospechas de otra sesión.'
           : '',
       );
-  } catch {
-    mostrar('entrar', retorno ? enlaceInvalido : fallo);
+  } catch (e) {
+    mostrar('entrar', e instanceof AvisoAcceso ? e.message : retorno ? enlaceInvalido : fallo);
   }
 }
