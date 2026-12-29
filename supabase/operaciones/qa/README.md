@@ -40,3 +40,15 @@ Si se desconoce el resultado de 01, consultar primero `select to_regclass('zh_pr
 Solo si hay que cancelar la prueba y liberar la edición sin borrar nada, terminar las operaciones de fotos en curso, verificar que queda un único titular con MFA obligatorio y cero permisos QA, y ejecutar 02b-interrupcion.sql. Esta salida excepcional desactiva exclusivamente los cuatro disparadores temporales de QA. No concede ni revoca sesiones de Auth, no borra el borrador, no elimina cuentas y no altera los controles previos. Confirmar EDICION_LIBERADA. Si hay un error de bloqueo, resolver la transacción abierta y verificar de nuevo. Mientras estén desactivados, 03 rechazará la reapertura. Antes de reanudar se requiere autorización de B, revisar los cambios desde la pausa y restablecer los cuatro disparadores temporales para la limpieza. Si no hubo datos de prueba se puede proceder a la baja autorizada y a 04 tras comprobarlo.
 
 Prueba específica sin red con Docker y la imagen local de PostgreSQL 17 disponible en la pila de pruebas. Ejecutar `bash tests/seguridad/interrupcion-qa.sh`. Usa las migraciones reales y tablas auxiliares simuladas de Auth y Storage.
+
+### Pausa por fallo de guardado y reanudación controlada
+
+Cerrar la sesión de prueba y ejecutar 02 incluso si venció el plazo. Si el panel no responde, priorizar 02. Confirmar con estado.sql que el titular conserva MFA, la ventana está cerrada, permisos_qa y sesiones_qa son cero y el bucket es privado. Si quedan sesiones, cerrar las de la **cuenta temporal identificada** desde Auth con el responsable. No borrar cuentas. Detenerse ante discrepancias.
+
+- Con un borrador y dos objetos, verificar que son los de la ficha. No repetir el alta. Mantener la pausa hasta recibir autorización para B.
+- Sin borrador ni objetos, con dos TOTP verificados y cuatro protecciones activas, 02a-reanudar.sql permite repetir únicamente A durante 20 minutos **tras nueva autorización expresa**. Cotejar la identidad antes de ejecutar. Confirmar QA_REANUDADA. Ejecutar 02 al terminar o al primer error. Nunca programar la reapertura.
+- Si hay objetos sin ficha, un resultado ambiguo o una protección desactivada, conservar el estado para conciliación. No usar limpieza automática, 01 ni migraciones. Una respuesta perdida puede ocultar una escritura confirmada.
+
+Para ensayar en la pila efímera, la variable de proceso ZH_QA=1 activa la validación previa del paquete temporal durante su compilación. Exige QA-F6, borrador y dos fotos antes de subir. No cambia el paquete ya desplegado. Estas condiciones complementan los disparadores. Una respuesta HTTP 400 por sí sola no identifica la restricción que falló. Registrar solo hora con zona, estado HTTP, operación y contadores. No copiar cabeceras, enlaces de recuperación ni cuerpos con fotografías.
+
+La prueba independiente `node tests/seguridad/interrupcion-acceso.mjs` usa Chromium y respuestas simuladas. Comprueba indisponibilidad al validar permisos, límite de intentos al cambiar la contraseña y cierre ante permiso denegado.

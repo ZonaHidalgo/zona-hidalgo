@@ -89,3 +89,9 @@ El script de fotos admite la clave moderna de servidor por entorno protegido del
 ### GitHub
 
 El conjunto Proteccion-main exige PR, resolver conversaciones, conservar la rama e bloquear force push. No exige aprobaciones adicionales ni un contexto de CI en la lectura realizada. Revisar CI satisfactoria antes del merge. La publicación definitiva requiere que el origen de Pages cambie de rama a Actions antes de integrar la candidata. El flujo manual exige SHA de main y usa dist. [Pasos de publicación y reversión](entrega-fase-6.md). Cerrar el temporal y retirar su URL sin eliminar la rama ni el repositorio.
+
+### Diagnóstico de recuperación en correo no deseado
+
+La plantilla local tiene un único enlace de confirmación y no incluye imágenes externas ni seguimiento. La coincidencia con el correo recibido requiere verificación. Una entrega en spam no demuestra que SMTP haya fallado.
+
+En Gmail de escritorio abrir el primer mensaje recibido, menú de tres puntos del mensaje, **Mostrar original**. Anotar únicamente los resultados SPF, DKIM y DMARC y el aviso de clasificación de Gmail. Nunca reenviar el original, la URL ni los códigos. Si hay fallos, comprobar que From corresponde a la cuenta SMTP y si hubo reenvío. Gmail gestiona el DNS de gmail.com. Si pasan los tres, revisar la advertencia del destinatario, la identidad del remitente y el dominio del enlace. Marcar como **No es spam** solo si se reconoce la solicitud y el origen. No crear excepciones generales ni reenviar en bucle. Usar el mismo navegador y perfil para PKCE. Sin cabeceras ni aviso del proveedor no atribuir una causa concreta.

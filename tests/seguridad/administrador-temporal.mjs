@@ -74,6 +74,10 @@ export async function prepararQA({ ejecutar: sql, post, uid, email, password }) 
     await codigo(respaldo);
     await p.getByText('Dispositivo vinculado', { exact: true }).waitFor();
     await salir();
+    const reanudar = leer('02a-reanudar');
+    assert.throws(() => sql(reanudar), /estado de reanudación/);
+    assert.match(sql(pausa), /^QA_SIN_PERMISO/);
+    assert.match(sql(reanudar), /^QA_REANUDADA/);
     await entrar(respaldo);
     await boton('Nueva cobertura').click();
     for (const [campo, valor] of Object.entries({
@@ -84,6 +88,13 @@ export async function prepararQA({ ejecutar: sql, post, uid, email, password }) 
       video: 'https://youtu.be/abcdefghijk',
     }))
       await p.fill('[name=' + campo + ']', valor);
+    await p.fill('[name=titulo]', 'Incompleto');
+    await boton('Guardar borrador').click();
+    await p.getByText(/título exacto QA-F6/).waitFor();
+    await p.fill('[name=titulo]', 'QA-F6');
+    await boton('Guardar borrador').click();
+    await p.getByText(/exactamente dos fotografías/).waitFor();
+    assert.equal(sql('select count(*) from public.coberturas'), '0');
     const guardar = async (archivos) => {
       await p.locator('input[type=file]').setInputFiles(archivos);
       await p.getByText('Fotos listas para guardar.').waitFor();
@@ -138,6 +149,7 @@ export async function prepararQA({ ejecutar: sql, post, uid, email, password }) 
       await boton('Iniciar sesión').waitFor();
       assert.equal(sql('select count(*) from auth.sessions'), '0');
       assert.throws(() => sql(fin), /Quedan datos/);
+      assert.throws(() => sql(reanudar), /estado de reanudación/);
       assert.match(sql(limpiar), /^QA_LIMPIEZA/);
       await entrar(respaldo);
       const editar = async () => {
