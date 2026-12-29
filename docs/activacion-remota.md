@@ -1,6 +1,15 @@
 # Activación a distancia de la cuenta ya vinculada
 
-Estado comunicado por el operador: un administrador, cero TOTP, chat fuera de Realtime y bucket privado. No repetir el alta, las migraciones ni la vinculación. El panel temporal y su retirada requieren autorización. El ensayo local no envía correo real.
+El operador confirmó QA_SIN_PERMISO tras ejecutar 02. Titular con MFA obligatorio, cero permisos y sesiones de prueba, cero borradores de QA y cero objetos. SPF, DKIM y DMARC pasaron en el mensaje examinado. Esto no garantiza la clasificación de futuros correos. No repetir el alta, las migraciones ni la vinculación. El panel temporal y su retirada requieren autorización. El ensayo local no envía correo real.
+
+## Repetición controlada de A antes de la entrega
+
+1. Mantener 02 aplicado. Con aprobación, contrastar la punta remota de `ZonaHidalgo/zh-validacion` con el antecesor local y subir solo `validacion` mediante avance directo. Si la rama se movió, detener la subida y revisar. No publicar la rama consolidada del sitio.
+2. En el repositorio temporal usar **Actions → Panel temporal → Run workflow → validacion → validar-qa**. La acción aplica solo los once archivos de editor y precarga procedentes de `81a6570` a la revisión pública fijada. Comprueba el árbol antes de compilar. La opción **habilitar** omite las reglas exclusivas de QA. **retirar** sirve solo el aviso de cierre y no necesita instalar dependencias.
+3. Esperar los tres trabajos preparar, servir y verificar. Las huellas de todos los archivos servidos deben coincidir. Ejecutar **Verificar panel HTTPS** en la misma rama para contrastar mantenimiento, raíz y formularios. Si falla una comprobación no abrir permisos. Ante exposición retirar el panel temporal con autorización y comprobar el aviso.
+4. Preparar dos imágenes sin datos personales, URL real de YouTube, autenticadores y 02 en una pestaña aparte. Solo con autorización específica para reabrir, cotejar la identidad de QA y usar `supabase/operaciones/qa/02a-reanudar.sql` en SQL Editor. Exige dos factores verificados de QA, cuatro protecciones y ausencia de sesiones, objetos y fichas. Si falta un requisito detenerse. No modificar el script ni ejecutar 01.
+5. Tras QA_REANUDADA quedan 20 minutos. Ingresar con la cuenta de prueba y un TOTP nuevo, guardar una sola vez QA-F6 como borrador con las dos fotos y el video. Recargar y abrir con Editar sin guardar de nuevo. Ante un error, anotar la hora local y el estado HTTP de medios, sin copiar encabezados. En cualquier desenlace cerrar sesión y ejecutar 02 inmediatamente. Comprobar titular 1, permisos y sesiones QA 0. Esperar un borrador y dos objetos si se guardó. Ante cualquier otra combinación, conservar el estado y conciliar antes de reintentar.
+6. El cierre no autoriza B ni elimina contenido. Posponer el uso por el propietario hasta retirar las protecciones en una etapa aprobada aparte. No cambiar la redirección ni reenviar correos para esta repetición.
 
 ## Operador
 
@@ -24,6 +33,6 @@ El operador debe eliminar la URL temporal exacta de Supabase y ejecutar **Panel 
 
 ## Reproducción técnica
 
-La rama local de trabajo contiene `scripts/activacion/preparar.mjs` para crear una vez la copia Git independiente y sin remotos. El empaquetador exige la revisión 70464b300531d4baec91439bc04287e1119f5449 y un destino nuevo. La salida contiene siete archivos. Cualquier recurso adicional inesperado, clave de servidor o ruta de la portada debe bloquear la salida.
+La rama local de trabajo contiene `scripts/activacion/preparar.mjs` para crear una vez la copia Git independiente y sin remotos. El empaquetador exige la revisión 70464b300531d4baec91439bc04287e1119f5449 y un destino nuevo. La salida habilitada contiene ocho archivos, incluida la hoja de estilos de la precarga. Cualquier recurso adicional inesperado, clave de servidor o ruta de la portada debe bloquear la salida.
 
 En Linux ejecutar `npm run test:remoto` con los prerrequisitos del ensayo de titular. Prueba Chromium móvil, GoTrue, PostgreSQL, Mailpit, PostgREST, Deno y Storage efímeros. Se interceptan las URL de Pages y del proyecto. El código original de medios usa su regla de origen de Pages, con transporte de prueba limitado a loopback. El gateway alojado, TLS, Gmail, la configuración efectiva del dominio y la ejecución real de Actions quedan pendientes. No se habilitan excepciones en producción.

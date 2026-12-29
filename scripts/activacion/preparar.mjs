@@ -4,6 +4,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { candidato } from './panel.mjs';
 
+// El origen público sigue fijado. Solo portar los cambios del editor ya verificados.
+const revision = '81a6570613200c6bdb03a423b767d6db8937bbe0';
+const parche = execFileSync('git', [
+  'diff', '--full-index', '--no-renames', candidato, revision, '--',
+  'src/admin', 'src/pages/admin.astro', 'src/components/Precarga.astro', 'src/lib/carga.ts',
+], { encoding: 'utf8' }).replace(/^ $/gm, '');
 const dir = resolve('dist-privada', 'zh-validacion');
 const flujo = readFileSync(new URL('temporal.yml', import.meta.url), 'utf8');
 if (
@@ -18,7 +24,8 @@ const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' 
 git('init', '--initial-branch=validacion');
 writeFileSync(join(dir, '.github/workflows/temporal.yml'), flujo);
 writeFileSync(join(dir, 'panel.mjs'), readFileSync(new URL('panel.mjs', import.meta.url)));
-git('add', '--', 'panel.mjs', '.github/workflows/temporal.yml');
+writeFileSync(join(dir, 'panel-qa.patch'), parche);
+git('add', '--', 'panel-qa.patch', 'panel.mjs', '.github/workflows/temporal.yml');
 git('diff', '--cached', '--check');
 git(
   '-c',

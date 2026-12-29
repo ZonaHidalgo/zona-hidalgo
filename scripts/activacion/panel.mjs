@@ -71,6 +71,7 @@ export async function preparar(destino, clave) {
           `if(self!==top||location.origin+location.pathname!==${JSON.stringify(retorno)})throw Error("Ruta de activación incorrecta");\n` +
           js;
         assert(js.includes(clave) && js.includes('xqakbslqwrujbiezzvqm.supabase.co'));
+        assert.equal(js.includes('QA-F6'), process.env.ZH_QA === '1', 'Modo de QA incorrecto');
         archivos.set(nombre, js);
       } else {
         const datos = readFileSync(archivo);
