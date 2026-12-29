@@ -267,8 +267,8 @@ for (const width of [390, 1440])
     expect(navidad.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
   });
 
-test('nieve en toda la ventana, luces alternas y vuelo con descanso', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-12-23T17:00:00Z'));
+for (const dia of ['23', '28']) test('nieve, luces y vuelo con descanso el ' + dia, async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-' + dia + 'T17:00:00Z'));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
   await expect(page.locator('.bombilla').first()).toBeVisible();
@@ -338,4 +338,23 @@ test('la marca oficial aparece en la cabecera, la portada, el equipo y el pie', 
   const social = await page.locator('meta[property="og:image"]').getAttribute('content');
   expect(social).toMatch(/logo\..*jpg$/);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', social!);
+});
+
+test('cambia a Reyes a medianoche y retira los efectos el 7 sin recargar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install({ time: new Date('2026-12-26T05:59:30Z') });
+  await page.clock.pauseAt(new Date('2026-12-26T05:59:57Z'));
+  await page.goto('./');
+  await expect(page.locator('.santa')).toBeVisible();
+  await expect(page.locator('.belen')).toBeHidden();
+  await page.clock.fastForward(3000);
+  await expect(page.locator('.santa')).toBeHidden();
+  await expect(page.locator('.caravana use')).toHaveCount(3);
+  await expect(page.locator('.belen')).toBeVisible();
+  await expect(page.locator('.belen')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.guirnalda')).toHaveCount(1);
+  await page.clock.fastForward(12 * 86400000);
+  await expect(page.locator('#temporada')).toBeHidden();
+  await expect(page.locator('#nieve')).toBeHidden();
+  await expect(page.locator('.guirnalda')).toHaveCount(0);
 });

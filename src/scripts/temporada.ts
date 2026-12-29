@@ -1,7 +1,7 @@
 import { temporadaActual, type Temporada } from '../lib/temporadas';
 import { navidad } from './navidad';
 
-const efectos = { navidad } satisfies Record<Temporada['id'], typeof navidad>;
+const efectos = { navidad, reyes: navidad } satisfies Record<Temporada['id'], typeof navidad>;
 const boton = document.querySelector<HTMLButtonElement>('#temporada')!;
 const canvas = document.querySelector<HTMLCanvasElement>('#nieve')!;
 let activa: Temporada | undefined;
@@ -20,6 +20,7 @@ function aplicar() {
   boton.hidden = !activa;
   canvas.hidden = !activa || !habilitada;
   boton.setAttribute('aria-pressed', String(!canvas.hidden));
+  document.documentElement.classList.toggle('reyes', activa?.id === 'reyes' && habilitada);
   if (!activa) return;
   boton.setAttribute('aria-label', activa.etiqueta);
   boton.title = (habilitada ? 'Desactivar ' : 'Activar ') + activa.etiqueta.toLowerCase();
@@ -41,6 +42,10 @@ boton.addEventListener('click', () => {
   }
   aplicar();
 });
-calendario();
-setInterval(calendario, 30000);
+// Comprobar al inicio de cada minuto para alcanzar la medianoche local.
+function siguienteMinuto() {
+  calendario();
+  setTimeout(siguienteMinuto, 60000 - (Date.now() % 60000));
+}
+siguienteMinuto();
 document.addEventListener('visibilitychange', calendario);
