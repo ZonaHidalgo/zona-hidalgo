@@ -1,3 +1,4 @@
+import { conCarga } from '../lib/carga';
 import { Plus, Pencil, Trash2, ArrowLeft } from 'lucide';
 import { el, boton, campo, aviso } from './dom';
 import { videoId, videoUrl, fechaTexto } from './coberturas';
@@ -110,9 +111,9 @@ export function gestionar(
       pendiente(true);
       msg.textContent = 'Guardando…';
       try {
-        if (accion === 'borrar' && prev) await db.quitar(prev);
+        if (accion === 'borrar' && prev) await conCarga(db.quitar(prev));
         else
-          await db.guardar(
+          await conCarga(db.guardar(
             {
               tipo,
               titulo: nombre.input.value.trim(),
@@ -122,7 +123,7 @@ export function gestionar(
               publicado: accion === 'publicar',
             },
             prev,
-          );
+          ));
         volver(
           accion === 'borrar'
             ? 'Elemento eliminado.'
@@ -164,7 +165,7 @@ export function gestionar(
     );
     nombre.input.focus();
   }
-  db.listar(tipo)
+  conCarga(db.listar(tipo))
     .then((rows) => {
       estado.textContent = mensaje;
       const barra = el('div', 'barra cab');

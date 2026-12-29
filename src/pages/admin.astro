@@ -1,5 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
+import Precarga from '../components/Precarga.astro';
 import plaza from '../assets/portada.jpeg';
 const fondo = await getImage({ src: plaza, width: 1440, format: 'webp' });
 import marca from '../../logo-radio.webp';
@@ -17,9 +18,11 @@ import '../styles/panel.css';
     <link rel="icon" href={marca.src} />
   </head>
   <body>
+    <Precarga variante="blanca" />
     <img id="marca" alt="Zona Hidalgo Radio" src={marca.src} hidden />
     <main data-fondo={fondo.src}><p class="aviso">Abriendo el panel…</p><noscript>Activa JavaScript para administrar el sitio.</noscript></main>
     <script>
+      import { conCarga } from '../lib/carga';
       import { acceso } from '../admin/acceso';
       import { archivo } from '../admin/coberturas';
       import { conectarCartelera } from '../admin/cartelera';
@@ -27,7 +30,7 @@ import '../styles/panel.css';
       import { panel } from '../admin/panel';
       const root = document.querySelector('main')!;
       root.style.setProperty('--foto','url("'+root.dataset.fondo+'")');
-      if (self === top) acceso(root,async (db,email,salir)=>panel(root,archivo(db),email,salir,conectarCartelera(db),conectarDirectorio(db),db))
+      if (self === top) conCarga(acceso(root,async (db,email,salir)=>panel(root,archivo(db),email,salir,conectarCartelera(db),conectarDirectorio(db),db)))
         .catch(()=>root.textContent='No pudimos iniciar el panel. Revisa el acceso al almacenamiento del navegador.');
     </script>
   </body>

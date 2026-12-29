@@ -1,3 +1,4 @@
+import { conCarga } from '../lib/carga';
 import type { Cliente } from './cliente';
 import { seguridad } from './seguridad';
 import { gestionar, type Cartelera } from './cartelera';
@@ -289,7 +290,7 @@ export function panel(
     estado.textContent = 'Consultando coberturas…';
     zona.append(estado);
     try {
-      const rows = await db.listar();
+      const rows = await conCarga(db.listar());
       if (t !== turno) return;
       estado.textContent = mensaje;
       if (i === 0) {

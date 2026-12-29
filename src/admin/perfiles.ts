@@ -1,3 +1,4 @@
+import { conCarga } from '../lib/carga';
 import { Plus, Pencil, ArrowLeft, Trash2, ImagePlus } from 'lucide';
 import { campo, el, boton, aviso } from './dom';
 import { ErrorEditorial, imagen } from './coberturas';
@@ -90,7 +91,7 @@ function cambiarContacto(
     busy(true);
     estado.textContent = 'Guardando…';
     try {
-      await db.cambiar(cambios, actual.version);
+      await conCarga(db.cambiar(cambios, actual.version));
       volver('Contacto actualizado.');
     } catch {
       busy(false);
@@ -129,12 +130,12 @@ export async function gestionarPerfiles(
   zona.append(cont);
   try {
     if (clase === 'contacto') {
-      const c = await db.contacto();
+      const c = await conCarga(db.contacto());
       if (cont.isConnected) cambiarContacto(zona, db, c, msg, volver);
       return;
     }
     const [titulo, alta, label] = nombres[clase];
-    const filas = await db.listar(clase);
+    const filas = await conCarga(db.listar(clase));
     if (!cont.isConnected) return;
     zona.prepend(el('h1', '', titulo));
     estado.textContent = msg;
@@ -250,7 +251,7 @@ export async function gestionarPerfiles(
         busy(true);
         archivo.textContent = 'Optimizando…';
         try {
-          foto = await optimizar(f);
+          foto = await conCarga(optimizar(f));
           form.dataset.cambios = 'si';
           pintar();
         } catch (e) {
@@ -317,8 +318,8 @@ export async function gestionarPerfiles(
         busy(true);
         av.textContent = 'Guardando…';
         try {
-          if (accion === 'borrar' && r) await db.quitar(r);
-          else await db.guardar(f, r);
+          if (accion === 'borrar' && r) await conCarga(db.quitar(r));
+          else await conCarga(db.guardar(f, r));
           volver(
             accion === 'borrar'
               ? 'Ficha eliminada.'
@@ -356,7 +357,7 @@ export async function gestionarPerfiles(
         busy(true);
         archivo.textContent = 'Abriendo imagen…';
         try {
-          foto = await db.foto(r);
+          foto = await conCarga(db.foto(r));
           busy(false);
         } catch {
           busy(false);

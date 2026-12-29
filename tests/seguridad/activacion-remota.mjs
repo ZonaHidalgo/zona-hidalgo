@@ -21,7 +21,7 @@ export async function recursoTemporal() {
       join(nombre.parentPath, nombre.name),
     );
   }
-  assert.equal(archivos.size, 7);
+  assert.equal(archivos.size, 8);
   assert(!archivos.has(origen + '/zh-validacion/'));
   const edge = 'http://127.0.0.1:15435/';
   const pre = await fetch(edge, { method: 'OPTIONS', headers: { origin: origen } });

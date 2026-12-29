@@ -1,3 +1,4 @@
+import { conCarga } from '../lib/carga';
 import {
   consumirSolicitud,
   guardarSolicitud,
@@ -118,7 +119,7 @@ export function portada(
     form.setAttribute('aria-busy', 'true');
     msg.textContent = 'Un momento…';
     try {
-      await enviar(email.input.value.trim(), pass.input.value);
+      await conCarga(enviar(email.input.value.trim(), pass.input.value));
     } catch (error) {
       msg.textContent = error instanceof AvisoAcceso ? error.message : fallo;
     } finally {
@@ -242,7 +243,7 @@ export async function acceso(root: HTMLElement, abrir: Abrir) {
     root.replaceChildren(el('p', 'aviso', 'Cerrando sesión…'));
     let cerrado = false;
     try {
-      const { error } = await auth.signOut({ scope: global ? 'global' : 'local' });
+      const { error } = await conCarga(auth.signOut({ scope: global ? 'global' : 'local' }));
       cerrado = !error;
     } finally {
       sessionStorage.removeItem('zh-editor-v1');

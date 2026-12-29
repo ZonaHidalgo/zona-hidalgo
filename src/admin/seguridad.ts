@@ -1,3 +1,4 @@
+import { conCarga } from '../lib/carga';
 import type { Cliente } from './cliente';
 import { el, boton, aviso, campo, marca } from './dom';
 
@@ -26,7 +27,7 @@ function codigo(
     const pin = input.value;
     input.value = '';
     try {
-      await validar(pin);
+      await conCarga(validar(pin));
     } catch {
       estado.textContent =
         'No pudimos verificar el acceso. Revisa la conexión y prueba el siguiente código de la aplicación.';
@@ -235,11 +236,11 @@ export async function seguridad(
     async () => {
       activar.disabled = true;
       msg.textContent = 'Preparando el código…';
-      const { error, data } = await mfa.enroll({
+      const { error, data } = await conCarga(mfa.enroll({
         factorType: 'totp',
         issuer: 'Zona Hidalgo Radio · ' + nombreAlta,
         friendlyName: nombreAlta,
-      });
+      }));
       if (error) {
         activar.disabled = false;
         msg.textContent =

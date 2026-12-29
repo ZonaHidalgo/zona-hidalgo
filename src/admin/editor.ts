@@ -1,3 +1,4 @@
+import { conCarga } from '../lib/carga';
 import { ArrowLeft, Check, Eye, ImagePlus, Link, Save, Trash2, X } from 'lucide';
 import { aviso, boton, campo, el } from './dom';
 import { ErrorEditorial, fechaTexto, imagen, videoId, videoUrl, type Archivo } from './coberturas';
@@ -140,7 +141,7 @@ export function editor(
           return;
         bloquear(true);
         try {
-          await db.eliminar(registro);
+          await conCarga(db.eliminar(registro));
           volver('Cobertura eliminada.');
         } catch (e) {
           fallo(e);
@@ -178,7 +179,7 @@ export function editor(
       for (const f of files) {
         avisos.textContent =
           'Optimizando foto ' + (nuevas.length + 1) + ' de ' + files.length + '…';
-        nuevas.push(await optimizar(f));
+        nuevas.push(await conCarga(optimizar(f)));
       }
       fotos.push(...nuevas);
       verFotos();
@@ -220,10 +221,10 @@ export function editor(
     bloquear(true);
     error.textContent = 'Guardando…';
     try {
-      await db.guardar(ficha, registro, (pct) => {
+      await conCarga(db.guardar(ficha, registro, (pct) => {
         error.textContent =
           pct < 100 ? 'Enviando cobertura · ' + pct + ' %' : 'Verificando fotos y guardando…';
-      });
+      }));
       volver(ficha.publicado ? 'Cobertura publicada.' : 'Borrador guardado.');
     } catch (e) {
       fallo(e);
