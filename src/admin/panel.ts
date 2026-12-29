@@ -255,7 +255,7 @@ export function panel(
       return;
     }
     if (i === 8) {
-      void seguridad(zona, cliente);
+      void conCarga(seguridad(zona, cliente));
       return;
     }
     if (i > 1) {

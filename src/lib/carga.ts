@@ -1,5 +1,5 @@
 // Un único indicador para operaciones solapadas. Nunca prolonga la promesa.
-let pendientes = 0;
+const pendientes = new Set<symbol>();
 let terminar: () => void;
 let mostrar = 0;
 let ocultar = 0;
@@ -10,7 +10,9 @@ export async function conCarga<T>(tarea: PromiseLike<T>): Promise<T> {
   if (!capa) return tarea;
   const logo = capa.querySelector('img')!;
   const revelar = () => capa.classList.add('con-logo');
+  const turno = Symbol();
   function cerrar() {
+    pendientes.clear();
     logo.removeEventListener('load', revelar);
     clearTimeout(mostrar);
     clearTimeout(limite);
@@ -21,7 +23,8 @@ export async function conCarga<T>(tarea: PromiseLike<T>): Promise<T> {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) capa.hidden = true;
     else ocultar = window.setTimeout(() => { capa.hidden = true; }, 290);
   }
-  if (++pendientes === 1) {
+  pendientes.add(turno);
+  if (pendientes.size === 1) {
     terminar = cerrar;
     clearTimeout(ocultar);
     window.addEventListener('pagehide', cerrar);
@@ -39,6 +42,6 @@ export async function conCarga<T>(tarea: PromiseLike<T>): Promise<T> {
   try {
     return await tarea;
   } finally {
-    if (--pendientes === 0) terminar();
+    if (pendientes.delete(turno) && !pendientes.size) terminar();
   }
 }

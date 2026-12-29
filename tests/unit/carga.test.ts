@@ -36,6 +36,15 @@ it('espera a todas las tareas y retira la capa aunque una operación se atasque'
   expect(capa.hidden).toBe(false);
   vi.advanceTimersByTime(8300);
   expect(capa.hidden).toBe(true);
+  let siguiente!: () => void;
+  const nueva = conCarga(new Promise<void>((r) => { siguiente = r; }));
+  vi.advanceTimersByTime(190);
   resolver();
   await lenta;
+  vi.advanceTimersByTime(300);
+  expect(capa.hidden).toBe(false);
+  siguiente();
+  await nueva;
+  vi.advanceTimersByTime(300);
+  expect(capa.hidden).toBe(true);
 });
