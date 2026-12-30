@@ -103,6 +103,36 @@ fi
 sql < supabase/operaciones/verificar.sql > /dev/null
 echo "Permisos, RLS, publicación y bucket verificados."
 if [[ "${ZH_SAFEUPDATE:-}" == 1 ]]; then bash tests/seguridad/safeupdate.sh; fi
+if [[ "${ZH_CIERRE:-}" == 1 ]]; then
+  set -o pipefail
+  test "${ZH_SAFEUPDATE:-}" = 1
+  ensayo() {
+    echo "load '/tmp/safeupdate';"
+    cat supabase/operaciones/qa/05-ensayar-modulos.sql
+  }
+  qa=supabase/operaciones/qa
+  sql < supabase/operaciones/mfa-obligatorio.sql
+  sql -c "insert into auth.users(id,email,email_confirmed_at,role,created_at)
+    values(gen_random_uuid(),'titular@example.invalid',now(),'authenticated',now());
+    insert into zh_privado.administradores(usuario,exigir_mfa) select id,true from auth.users;
+    insert into auth.users(id,email,email_confirmed_at,role,created_at)
+    values(gen_random_uuid(),'prueba@example.invalid',now(),'authenticated',now());"
+  idqa=$(sql -Atc "select id from auth.users where email='prueba@example.invalid'")
+  sed "s/PEGAR_UID_NUEVO_DE_PRUEBAS/$idqa/" "$qa/01-abrir.sql" | sql
+  if ensayo | sql 2>/dev/null; then exit 1; fi
+  protegido() { { echo "load '/tmp/safeupdate';"; cat "$qa/$1.sql"; } | sql -At; }
+  protegido 02-pausar | grep -Fx 'QA_SIN_PERMISO|1|0|0|0|0'
+  if protegido 04-finalizar 2>/dev/null; then exit 1; fi
+  sql -c "delete from auth.users where id='$idqa' and email='prueba@example.invalid'"
+  if { echo 'begin; alter trigger zh_valida_f6 on public.cartelera rename to inesperado;';
+       sed '/^begin;$/d' "$qa/04-finalizar.sql"; } | sql 2>/dev/null; then exit 1; fi
+  protegido 04-finalizar | grep -Fx QA_CERRADA
+  ensayo | sql -At | grep -Fx CINCO_BORRADORES_Y_CONTACTO_AISLADO_OK
+  if ensayo | sed 's/QA000000001/corto/' | sql 2>/dev/null; then exit 1; fi
+  test "$(sql -Atc 'select (select count(*) from public.cartelera)=0 and (select count(*) from public.directorio)=3 and (select version from public.contacto)=1')" = t
+  echo 'Ensayo revertido, incluso al interrumpir con video inválido.'
+  exit 0
+fi
 stack up -d api
 for i in {1..30}; do curl -sf http://127.0.0.1:15431/ >/dev/null && break; sleep 1; done
 if [[ "${ZH_TITULAR:-}" == 1 && "${ZH_REMOTO:-}" != 1 ]]; then
