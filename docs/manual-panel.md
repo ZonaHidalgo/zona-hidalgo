@@ -40,7 +40,7 @@ Si aparece **Descartar vinculación incompleta**, cierra la otra pantalla de con
 | --- | --- |
 | ![Formulario de cobertura y botones de vista previa, borrador y publicación](imagenes/cobertura.png) | ![Formulario de agenda con título, fecha, hora y ubicación](imagenes/agenda.png) |
 
-Durante la prueba de fotografías, guarda solo como borrador y vuelve a abrir la ficha. Comprueba las dos imágenes. No publiques la prueba. Si el responsable autorizó limpiarla, elimina únicamente ese borrador.
+Para revisar fotografías antes de publicar, guarda la cobertura como borrador. Vuelve a abrirla y comprueba el orden y el recorte. Conserva tus originales fuera del panel.
 
 ## Corregir, compartir y retirar
 
@@ -74,7 +74,7 @@ Para borrar una ficha, ábrela con el lápiz y selecciona **Eliminar**. Se borra
 
 En **Contacto y redes** revisa el teléfono, WhatsApp, el correo público y el canal principal de YouTube. Son obligatorios. Escribe el código de país en ambos números. Puedes usar números distintos. El correo del sitio y la cuenta de acceso se administran por separado.
 
-Pega la URL completa del perfil de cada red. En YouTube usa el enlace del canal con @ o su identificador de canal. Para ocultar Instagram, Facebook, TikTok o Twitch deja vacío el campo correspondiente. Pulsa **Guardar contacto**, confirma y comprueba los enlaces del encabezado, la portada y el pie.
+Pega la URL completa del perfil de cada red. En YouTube usa el enlace del canal con @ o su identificador de canal. Para ocultar Instagram, Facebook, TikTok o Twitch deja vacío el campo correspondiente. Los cambios de contacto se muestran en el sitio al guardar. Anota los valores anteriores por si necesitas recuperarlos. Pulsa **Guardar contacto**, confirma y comprueba los enlaces del encabezado, la portada y el pie.
 
 ## Proteger tu cuenta
 
@@ -100,17 +100,13 @@ La demo muestra una estimación. En el panel conectado se miden los archivos del
 
 - Un asterisco indica un dato obligatorio. Revisa el texto rojo debajo del primer campo marcado. El contador te indica cuánto puedes escribir.
 - Si aparece «Esta operación está restringida durante las pruebas», consulta al responsable antes de continuar. Un mensaje de conflicto indica que debes volver a abrir la ficha y comparar la última versión con tus cambios.
-- Si el panel no confirma el guardado, conserva una copia de tu texto y revisa la lista antes de volver a enviarlo.
-
-- Si falla una carga, comprueba tu conexión. Antes de repetir un guardado abre la lista y verifica si se completó. Copia el texto antes de recargar. Si otra persona editó la misma ficha, revisa su versión y aplica de nuevo tus cambios.
+- Si se interrumpe la carga o no ves la confirmación, copia tu texto antes de recargar. Abre la lista y comprueba si se guardó. Si aparece un rechazo de la base de datos, anota la hora y la sección para pedir ayuda. Evita enviar la misma ficha dos veces.
+- Si falta espacio, revisa los borradores de esa sección. Si hay un cruce de horarios, ajusta los días y las horas del programa antes de publicar.
 - Si el archivo llega a 300 fichas, revisa el espacio con el responsable antes de continuar. No elimines material sin copia.
 - Si aparece **Servicio interrumpido**, conserva tu texto y pulsa **Comprobar conexión**. Si el aviso continúa, espera. Antes de volver a guardar, abre la lista para comprobar si ya se recibió el cambio.
 - En la portada conectada se ocultan los datos que el sitio no puede confirmar. La radio sigue disponible. Usa **Reintentar** cuando vuelva la conexión. Una pestaña que ya estaba abierta puede mostrar la información anterior hasta recargarla.
 - Para una retirada urgente avisa al responsable del sitio. Si se eliminó una ficha por accidente, anota su título, fecha y hora aproximada del cambio. Evita crear otra con el mismo nombre hasta que revisen el respaldo.
 
+## Revisar antes de salir
 
-## Practicar sin publicar
-
-En la copia HTML descargable pulsa **Explorar el panel**. Las fichas de ejemplo son ficticias y el botón **Publicar** solo modifica la demostración en ese navegador. Usa contenido de prueba. Los enlaces funcionan en el mismo archivo y navegador si el almacenamiento está permitido. Esta copia no envía correos ni registra autenticadores.
-
-La vista técnica aislada utiliza un buzón de prueba y datos temporales. No uses allí tu contraseña, tu correo personal ni fotografías privadas. Para entrar al sitio real espera la confirmación del responsable.
+Abre la portada en otra pestaña y recarga. Comprueba cada enlace modificado y revisa que el contenido publicado aparezca una sola vez. Si necesitas ocultar una ficha, pásala a borrador en vez de eliminarla. Regresa al panel y pulsa **Cerrar sesión**. Comprueba que aparezca el formulario de acceso antes de dejar el dispositivo.
