@@ -5,10 +5,10 @@ import { join, resolve } from 'node:path';
 import { candidato } from './panel.mjs';
 
 // El origen público sigue fijado. Solo portar los cambios del editor ya verificados.
-const revision = '81a6570613200c6bdb03a423b767d6db8937bbe0';
+const revision = 'c1f1af1b013768217bef536a1ce000381dcdb8ac';
 const parche = execFileSync('git', [
   'diff', '--full-index', '--no-renames', candidato, revision, '--',
-  'src/admin', 'src/pages/admin.astro', 'src/components/Precarga.astro', 'src/lib/carga.ts',
+  'src/admin', 'src/styles/panel.css', 'src/pages/admin.astro', 'src/components/Precarga.astro', 'src/lib/carga.ts',
 ], { encoding: 'utf8' }).replace(/^ $/gm, '');
 const dir = resolve('dist-privada', 'zh-validacion');
 const flujo = readFileSync(new URL('temporal.yml', import.meta.url), 'utf8');
