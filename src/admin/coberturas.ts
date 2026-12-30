@@ -45,6 +45,22 @@ const medios = 'https://xqakbslqwrujbiezzvqm.supabase.co/functions/v1/medios';
 export function rutaFoto(r: Resumen, n: number) {
   return medios + '?id=' + encodeURIComponent(r.id) + '&foto=' + n + '&v=' + r.version;
 }
+export function mensajeRechazo(motivo: unknown) {
+  switch (motivo) {
+    case 'cupo':
+      return 'Se alcanzó el límite de coberturas. Consulta al responsable del sitio.';
+    case 'ventana':
+      return 'La ventana de pruebas está cerrada. Cierra sesión.';
+    case 'proteccion':
+      return 'La protección de pruebas bloqueó el registro. No repitas el envío.';
+    case 'restriccion':
+      return 'El registro incumple una regla de la base de datos. Anota la hora y solicita revisión.';
+    case 'insercion':
+      return 'La base de datos rechazó la cobertura. Anota la hora y solicita revisión.';
+    default:
+      return 'Se rechazó la solicitud. Revisa la lista y anota la hora antes de volver a guardar.';
+  }
+}
 export class ErrorEditorial extends Error {}
 export function archivo(db: Cliente): Archivo {
   const tabla = () => db.from('coberturas');
@@ -89,7 +105,7 @@ export function archivo(db: Cliente): Archivo {
         if ([401, 403].includes(xhr.status)) window.dispatchEvent(new Event('zh-caducada'));
         const mensajes: Record<number, string> = {
           409: 'Esta cobertura ya existe o cambió en otra pestaña. Revisa la lista antes de guardar.',
-          400: 'Revisa los campos y los espacios disponibles.',
+          400: mensajeRechazo(xhr.response?.motivo),
           422: 'No pudimos validar las fotos. Prueba con otra imagen.',
           413: 'Las fotos superan el tamaño permitido.',
           429: 'Hay demasiadas solicitudes. Intenta de nuevo en unos minutos.',

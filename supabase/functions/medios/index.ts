@@ -36,7 +36,7 @@ const salida = (status: number, body: unknown = {}) =>
   Response.json(body, { status, headers: cabeceras });
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 class Fallo extends Error {
-  constructor(readonly estado: number) {
+  constructor(readonly estado: number, readonly motivo?: string) {
     super();
   }
 }
@@ -97,6 +97,19 @@ async function solicitar(
     headers,
   });
   if (!res.ok) {
+    if (res.status === 400 && url === rest + '/coberturas' && op.method === 'POST') {
+      // La respuesta de PostgREST puede incluir la fila. Nunca reenviar detalles ni mensajes.
+      const error = await res.json().catch(() => null);
+      let motivo = 'insercion';
+      if (error?.code === '23514') motivo = 'restriccion';
+      if (error?.code === 'P0001') {
+        if (error.message === 'Límite de coberturas alcanzado') motivo = 'cupo';
+        else if (error.message === 'QA: ventana cerrada') motivo = 'ventana';
+        else if (typeof error.message === 'string' && error.message.startsWith('QA: '))
+          motivo = 'proteccion';
+      }
+      throw new Fallo(400, motivo);
+    }
     await res.body?.cancel();
     throw new Fallo(
       [400, 401, 403, 404, 409, 413, 422, 429].includes(res.status) ? res.status : 503,
@@ -394,6 +407,7 @@ export async function procesar(req: Request) {
       throw e;
     }
   } catch (e) {
+    if (e instanceof Fallo && e.motivo) return salida(e.estado, { motivo: e.motivo });
     return salida(e instanceof Fallo ? e.estado : 503);
   }
 }

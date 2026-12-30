@@ -153,14 +153,20 @@ const fichaQA = {
   publicado: false,
 };
 const servicio = globalThis.fetch;
-for (const [fallo, esperadas] of [
+const rechazo = ['foto1', 'foto2', 'insertar', 'limpiar'];
+for (const [fallo, esperadas, codigo, mensaje, motivo] of [
   ['auth', []],
   ['permiso', []],
   ['contrato', []],
   ['foto1', ['foto1']],
   ['foto2', ['foto1', 'foto2', 'limpiar']],
   ['revalidar', ['foto1', 'foto2', 'limpiar']],
-  ['insertar', ['foto1', 'foto2', 'insertar', 'limpiar']],
+  ['insertar', rechazo, 'P0001', 'QA: ventana cerrada', 'ventana'],
+  ['insertar', rechazo, 'P0001', 'QA: solo borrador QA-F6', 'proteccion'],
+  ['insertar', rechazo, 'P0001', 'Límite de coberturas alcanzado', 'cupo'],
+  ['insertar', rechazo, '23514', 'detalle interno', 'restriccion'],
+  ['insertar', rechazo, 'PGRST204', 'detalle interno', 'insercion'],
+  ['insertar', rechazo, null, null, 'insercion'],
   ['ninguno', ['foto1', 'foto2', 'insertar']],
 ]) {
   const etapas = [];
@@ -187,7 +193,11 @@ for (const [fallo, esperadas] of [
         : null;
     if (etapa) {
       etapas.push(etapa);
-      if (etapa === fallo) return Response.json({}, { status: 400 });
+      if (etapa === fallo)
+        return Response.json(
+          { code: codigo, message: mensaje, details: 'fila privada' },
+          { status: 400 },
+        );
       if (nombre) objetos.add(nombre);
     }
     return servicio(destino, opciones);
@@ -206,7 +216,7 @@ for (const [fallo, esperadas] of [
   );
   assert.deepEqual(etapas, esperadas);
   assert.equal(respuesta.status, fallo === 'ninguno' ? 200 : 400);
-  if (fallo !== 'ninguno') assert.deepEqual(await respuesta.json(), {});
+  if (fallo !== 'ninguno') assert.deepEqual(await respuesta.json(), motivo ? { motivo } : {});
   assert.equal(objetos.size, fallo === 'ninguno' ? 2 : 0);
 }
 globalThis.fetch = servicio;

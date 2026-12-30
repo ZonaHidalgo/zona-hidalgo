@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { videoId, enlace, fechaTexto } from '../../src/admin/coberturas';
+import { mensajeRechazo, videoId, enlace, fechaTexto } from '../../src/admin/coberturas';
 it('normaliza enlaces de video y descarta rastreo', () => {
   for (const url of [
     'youtu.be/abcdefghijk?si=1',
@@ -46,4 +46,13 @@ it('separa cada foto por versión para descartar enlaces obsoletos', async () =>
   expect(url.searchParams.get('v')).toBe('2');
   expect(url.searchParams.get('foto')).toBe('1');
   expect(url.href).not.toBe(rutaFoto({ ...r, version: 3 }, 1));
+});
+
+it('distingue el rechazo de inserción sin mostrar texto del servidor', () => {
+  expect(mensajeRechazo('ventana')).toContain('cerrada');
+  expect(mensajeRechazo('cupo')).toContain('límite');
+  expect(mensajeRechazo('proteccion')).toContain('bloqueó');
+  expect(mensajeRechazo('restriccion')).toContain('regla');
+  expect(mensajeRechazo('insercion')).toContain('rechazó la cobertura');
+  expect(mensajeRechazo('datos internos')).toBe(mensajeRechazo(undefined));
 });
