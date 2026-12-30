@@ -139,3 +139,75 @@ assert.equal(subidas, 1);
 console.log(
   'POST sin sesión 401, WebP truncado y ancho excesivo 422, WebP válido 200 con servicios simulados',
 );
+
+// En un alta, cero objetos al final también puede significar compensación de subidas.
+// Reproducir los 400 sin registrar cabeceras, datos de la cuenta ni contenido binario.
+const fichaQA = {
+  titulo: 'QA-F6',
+  lugar: 'Tepeapulco, Hidalgo',
+  fecha: '2026-12-29',
+  descripcion: 'Prueba interna de almacenamiento y recuperación de fotografías.',
+  video: 'abcdefghijk',
+  foto1: foto,
+  foto2: foto,
+  publicado: false,
+};
+const servicio = globalThis.fetch;
+for (const [fallo, esperadas] of [
+  ['auth', []],
+  ['permiso', []],
+  ['contrato', []],
+  ['foto1', ['foto1']],
+  ['foto2', ['foto1', 'foto2', 'limpiar']],
+  ['revalidar', ['foto1', 'foto2', 'limpiar']],
+  ['insertar', ['foto1', 'foto2', 'insertar', 'limpiar']],
+  ['ninguno', ['foto1', 'foto2', 'insertar']],
+]) {
+  const etapas = [];
+  const objetos = new Set();
+  globalThis.fetch = async (destino, opciones) => {
+    const ruta = new URL(destino).pathname;
+    if (
+      (ruta === '/auth/v1/user' && fallo === 'auth') ||
+      (ruta === '/rest/v1/rpc/es_editor' &&
+        (fallo === 'permiso' || (fallo === 'revalidar' && objetos.size === 2)))
+    ) return Response.json({}, { status: 400 });
+    if (ruta === '/storage/v1/object/zh-coberturas' && opciones.method === 'DELETE') {
+      etapas.push('limpiar');
+      for (const nombre of JSON.parse(opciones.body).prefixes) objetos.delete(nombre);
+      return Response.json([]);
+    }
+    const nombre = ruta.split('/storage/v1/object/zh-coberturas/')[1];
+    const etapa = nombre
+      ? nombre.endsWith('/1.webp')
+        ? 'foto1'
+        : 'foto2'
+      : ruta === '/rest/v1/coberturas'
+        ? 'insertar'
+        : null;
+    if (etapa) {
+      etapas.push(etapa);
+      if (etapa === fallo) return Response.json({}, { status: 400 });
+      if (nombre) objetos.add(nombre);
+    }
+    return servicio(destino, opciones);
+  };
+  const ficha = fallo === 'contrato' ? { ...fichaQA, extra: true } : fichaQA;
+  const respuesta = await handler(
+    new Request(url, {
+      method: 'POST',
+      headers: {
+        origin,
+        authorization: 'Bearer ' + editor,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ accion: 'guardar', conservar: false, ficha }),
+    }),
+  );
+  assert.deepEqual(etapas, esperadas);
+  assert.equal(respuesta.status, fallo === 'ninguno' ? 200 : 400);
+  if (fallo !== 'ninguno') assert.deepEqual(await respuesta.json(), {});
+  assert.equal(objetos.size, fallo === 'ninguno' ? 2 : 0);
+}
+globalThis.fetch = servicio;
+console.log('Alta QA con dos WebP y 400 en Auth, RPC, contrato, Storage 1/2 y PostgREST comprobados.');
