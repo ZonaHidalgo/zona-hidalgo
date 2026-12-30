@@ -1,8 +1,9 @@
-import { validarFormulario, errorQA } from './validar';
+import { mensajeError } from './errores';
+import { normalizarCampo, prepararCampos, validarFormulario, errorQA } from './validar';
 import { conCarga } from '../lib/carga';
 import { ArrowLeft, Check, Eye, ImagePlus, Link, Save, Trash2, X } from 'lucide';
 import { aviso, boton, campo, el } from './dom';
-import { ErrorEditorial, fechaTexto, imagen, videoId, videoUrl, type Archivo } from './coberturas';
+import { fechaTexto, imagen, videoId, videoUrl, type Archivo } from './coberturas';
 import { optimizar } from './fotos';
 import type { Ficha, Registro } from './tipos';
 
@@ -85,7 +86,10 @@ export function editor(
     el(
       'p',
       'muted',
-      'Hasta dos fotos JPG, PNG o WebP de 12 MB cada una. Se optimizan antes de guardar.',
+      (import.meta.env.PUBLIC_QA_F6 === '1'
+        ? 'Dos fotos obligatorias para QA. '
+        : 'Fotos opcionales, máximo dos. ') +
+        'JPG, PNG o WebP de hasta 12 MB y 32 megapíxeles por foto.',
     ),
     slots,
     archivo,
@@ -106,7 +110,7 @@ export function editor(
           'Quitar ' + (i + 1),
           () => {
             fotos.splice(i, 1);
-            form.dataset.cambios = 'si';
+            form.dispatchEvent(new Event('fotos'));
             verFotos();
             avisos.textContent = '';
           },
@@ -161,15 +165,15 @@ export function editor(
   }
   function fallo(e: unknown) {
     bloquear(false);
-    error.textContent =
-      e instanceof ErrorEditorial
-        ? e.message
-        : 'No se completó la operación. Revisa la conexión, el espacio y si alguien editó esta ficha. Recarga antes de volver a intentarlo.';
+    error.textContent = mensajeError(e);
   }
   archivo.onchange = async () => {
     const files = Array.from(archivo.files ?? []);
     archivo.value = '';
+    agregar.removeAttribute('aria-invalid');
+    if (!files.length) return;
     if (files.length + fotos.length > 2) {
+      agregar.setAttribute('aria-invalid', 'true');
       avisos.textContent = 'Solo se admiten dos fotografías.';
       return;
     }
@@ -183,9 +187,11 @@ export function editor(
         nuevas.push(await conCarga(optimizar(f)));
       }
       fotos.push(...nuevas);
+      form.dispatchEvent(new Event('fotos'));
       verFotos();
       avisos.textContent = 'Fotos listas para guardar.';
     } catch (e) {
+      agregar.setAttribute('aria-invalid', 'true');
       avisos.textContent = e instanceof Error ? e.message : 'No se pudo procesar el archivo.';
     } finally {
       bloquear(false);
@@ -202,8 +208,8 @@ export function editor(
       }
     }
     const ficha: Ficha = {
-      titulo: titulo.input.value.trim(),
-      lugar: lugar.input.value.trim(),
+      titulo: normalizarCampo('titulo', titulo.input.value),
+      lugar: normalizarCampo('lugar', lugar.input.value),
       fecha: fecha.input.value,
       descripcion: area.value.trim(),
       video: id,
@@ -220,20 +226,24 @@ export function editor(
     bloquear(true);
     error.textContent = 'Guardando…';
     try {
-      await conCarga(db.guardar(ficha, registro, (pct) => {
-        error.textContent =
-          pct < 100 ? 'Enviando cobertura · ' + pct + ' %' : 'Verificando fotos y guardando…';
-      }));
+      await conCarga(
+        db.guardar(ficha, registro, (pct) => {
+          error.textContent =
+            pct < 100 ? 'Enviando cobertura · ' + pct + ' %' : 'Verificando fotos y guardando…';
+        }),
+      );
       volver(ficha.publicado ? 'Cobertura publicada.' : 'Borrador guardado.');
     } catch (e) {
       fallo(e);
     }
   }
-  form.oninput = () => {
-    form.dataset.cambios = 'si';
-  };
-  form.onsubmit = (e) => e.preventDefault();
   form.append(datos, galeria, acciones, error);
+  const iniciales = fotos.slice();
+  prepararCampos(form, () =>
+    fotos.length === iniciales.length && fotos.every((f, i) => iniciales[i] === f)
+      ? ''
+      : 'modificadas',
+  );
   zona.replaceChildren(
     atras,
     el('h1', '', registro ? 'Editar cobertura' : 'Nueva cobertura'),

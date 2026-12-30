@@ -1,12 +1,13 @@
-import { validarFormulario } from './validar';
+import { mensajeError } from './errores';
+import { marcar, normalizarCampo, prepararCampos, validarFormulario } from './validar';
 import { conCarga } from '../lib/carga';
 import { Plus, Pencil, ArrowLeft, Trash2, ImagePlus } from 'lucide';
 import { campo, el, boton, aviso } from './dom';
-import { ErrorEditorial, imagen } from './coberturas';
+import { imagen } from './coberturas';
 import { optimizar } from './fotos';
 import type { Directorio } from './directorio';
 import type { Actual, Clase, Contacto, Fila, Perfil } from './tipos';
-import { reglas, normalizar, sitio, cruza } from '../lib/directorio';
+import { normalizar, cruza } from '../lib/directorio';
 import { dias } from '../lib/horario';
 
 const nombres = {
@@ -19,8 +20,6 @@ export function horario(p: Perfil) {
   return p.dias.map((d) => dias[d].slice(0, 3)).join(' / ') + ' · ' + p.inicio + ' – ' + p.fin;
 }
 function preparar(form: HTMLFormElement) {
-  form.oninput = () => (form.dataset.cambios = 'si');
-  form.onsubmit = (e) => e.preventDefault();
   return (busy: boolean) => {
     form.setAttribute('aria-busy', String(busy));
     for (const c of form.querySelectorAll<HTMLInputElement>('button,input,textarea'))
@@ -60,7 +59,7 @@ function cambiarContacto(
     input.required = !opcional;
     if (tel) input.placeholder = '+52 000 000 0000';
     form.append(c);
-    return { k, input, tel, opcional };
+    return { k, input };
   });
   const enviar = el('button', 'primario', 'Guardar contacto');
   form.onsubmit = async (e) => {
@@ -68,26 +67,8 @@ function cambiarContacto(
     if (!validarFormulario(form)) return;
     if (enviar.disabled) return;
     const cambios = {} as Contacto;
-    for (const { k, input, tel, opcional } of campos) {
-      const v = tel
-        ? input.value
-            .trim()
-            .replace(/^\+/, '')
-            .replace(/[ ()-]/g, '')
-        : input.value.trim();
-      if (!(opcional && !v) && !reglas[k].test(v)) {
-        estado.textContent =
-          labels[k] +
-          ' · ' +
-          (tel
-            ? 'Incluye el código de país y de 8 a 15 dígitos.'
-            : k === 'correo'
-              ? 'Revisa la dirección de correo.'
-              : 'Usa la dirección HTTPS del perfil oficial sin parámetros de seguimiento.');
-        input.focus();
-        return;
-      }
-      Object.assign(cambios, { [k]: v || null });
+    for (const { k, input } of campos) {
+      Object.assign(cambios, { [k]: normalizarCampo(k, input.value) || null });
     }
     if (!confirm('¿Actualizar los datos públicos de contacto y redes?')) return;
     busy(true);
@@ -95,13 +76,13 @@ function cambiarContacto(
     try {
       await conCarga(db.cambiar(cambios, actual.version));
       volver('Contacto actualizado.');
-    } catch {
+    } catch (error) {
       busy(false);
-      estado.textContent =
-        'Revisa la conexión. Si alguien editó los datos, vuelve a abrir Contacto y redes.';
+      estado.textContent = mensajeError(error);
     }
   };
   form.append(enviar, estado);
+  prepararCampos(form, () => '');
   zona.replaceChildren(
     el('h1', '', 'Contacto y redes'),
     el(
@@ -173,6 +154,13 @@ export async function gestionarPerfiles(
         rows: 4,
         value: r?.descripcion ?? '',
       });
+      nombre.input.dataset.falta =
+        'Introduce un nombre para el ' +
+        { persona: 'integrante', programa: 'programa', patrocinador: 'patrocinador' }[
+          clase as Clase
+        ] +
+        '.';
+      if (clase === 'persona') area.dataset.falta = 'Introduce la biografía del integrante.';
       desc.append(area);
       form.append(nombre.c, desc);
       const inicio = campo('Inicio', 'time', 'inicio', r?.inicio ?? ''),
@@ -222,7 +210,7 @@ export async function gestionarPerfiles(
         'Quitar imagen',
         () => {
           foto = null;
-          form.dataset.cambios = 'si';
+          form.dispatchEvent(new Event('fotos'));
           pintar();
         },
         undefined,
@@ -251,12 +239,14 @@ export async function gestionarPerfiles(
         entrada.value = '';
         if (!f) return;
         busy(true);
+        subir.removeAttribute('aria-invalid');
         archivo.textContent = 'Optimizando…';
         try {
           foto = await conCarga(optimizar(f));
-          form.dataset.cambios = 'si';
+          form.dispatchEvent(new Event('fotos'));
           pintar();
         } catch (e) {
+          subir.setAttribute('aria-invalid', 'true');
           archivo.textContent = e instanceof Error ? e.message : 'No se pudo leer la foto.';
         } finally {
           busy(false);
@@ -266,12 +256,12 @@ export async function gestionarPerfiles(
         const publicado = accion === 'publicar';
         const f: Perfil = {
           clase: clase as Clase,
-          nombre: nombre.input.value.trim(),
+          nombre: normalizarCampo('nombre', nombre.input.value),
           descripcion: area.value.trim(),
           dias: checks.filter((c) => c.checked).map((c) => Number(c.value)),
           inicio: inicio.input.value || null,
           fin: fin.input.value || null,
-          enlace: link.input.value.trim() || null,
+          enlace: normalizarCampo('enlace', link.input.value) || null,
           foto1: foto,
           publicado,
         };
@@ -284,33 +274,17 @@ export async function gestionarPerfiles(
             return;
         } else {
           if (!validarFormulario(form)) return;
-          if (!f.nombre || !f.descripcion || /[<>]/.test(f.nombre + f.descripcion)) {
-            av.textContent = 'Escribe el nombre y el texto sin etiquetas HTML.';
-            return;
-          }
-          if (otros.some((p) => normalizar(p.nombre) === normalizar(f.nombre))) {
-            av.textContent = 'Ya existe una ficha con este nombre.';
-            return;
-          }
-          if (f.enlace && !sitio.test(f.enlace)) {
-            av.textContent = 'Escribe un enlace HTTPS con un dominio válido en minúsculas.';
-            return;
-          }
+          if (otros.some((p) => normalizar(p.nombre) === normalizar(f.nombre)))
+            return marcar(nombre.input, 'Ya existe una ficha con este nombre.');
           if (clase === 'programa') {
-            if (!f.dias.length) {
-              av.textContent = 'Selecciona al menos un día.';
-              return;
-            }
-            if (f.inicio === f.fin) {
-              av.textContent = 'Elige horas distintas para el inicio y el fin.';
-              return;
-            }
             const conflicto = otros.find((p) => p.publicado && cruza(p, f));
             if (publicado && conflicto) {
-              av.textContent =
+              marcar(
+                inicio.input,
                 'Este horario coincide con «' +
-                conflicto.nombre +
-                '». Cambia el horario o guarda un borrador.';
+                  conflicto.nombre +
+                  '». Cambia el horario o guarda un borrador.',
+              );
               return;
             }
           }
@@ -331,10 +305,7 @@ export async function gestionarPerfiles(
           );
         } catch (e) {
           busy(false);
-          av.textContent =
-            e instanceof ErrorEditorial
-              ? e.message
-              : 'No pudimos confirmar el cambio. Comprueba la conexión y vuelve a abrir la lista.';
+          av.textContent = mensajeError(e);
         }
       }
       const acciones = el('div', 'acciones');
@@ -373,6 +344,8 @@ export async function gestionarPerfiles(
         }
       }
       pintar();
+      const original = foto;
+      prepararCampos(form, () => (foto === original ? '' : 'modificada'));
     }
   } catch {
     estado.textContent = 'No se pudo abrir la sección. ';

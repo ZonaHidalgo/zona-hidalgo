@@ -1,4 +1,4 @@
-import { validarFormulario } from './validar';
+import { prepararCampos, validarFormulario } from './validar';
 import { conCarga } from '../lib/carga';
 import {
   consumirSolicitud,
@@ -112,18 +112,11 @@ export function portada(
         'texto',
       ),
     );
+  prepararCampos(form);
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!validarFormulario(form)) return;
     if (enviarBtn.disabled) return;
-    if (
-      modo === 'cambiar' &&
-      (Array.from(pass.input.value).length < 12 || !pass.input.value.trim())
-    ) {
-      msg.textContent = 'Elige una contraseña de al menos 12 caracteres que no sean solo espacios.';
-      pass.input.focus();
-      return;
-    }
     const botones = form.querySelectorAll('button');
     botones.forEach((b) => (b.disabled = true));
     form.setAttribute('aria-busy', 'true');

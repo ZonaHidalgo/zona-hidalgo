@@ -800,3 +800,16 @@ input[type='date'] {
 .campo{min-width:0;grid-template-columns:minmax(0,1fr);}
 input[type=time],input[type=datetime-local]{appearance:none;}
 .secreto { overflow-wrap:anywhere; user-select:all; }
+
+/* Validación editorial y de acceso */
+.campo { position: relative; }
+.obligatorio { color: var(--rojo); }
+.campo:has(.contador) .etiqueta-campo { padding-right: 5rem; }
+.contador { position:absolute; right:0; top:0; color:var(--gris); font-weight:450; font-variant-numeric:tabular-nums; }
+.error-campo { display:block; color:var(--rojo); font-size:.84rem; font-weight:550; overflow-wrap:anywhere; }
+.error-campo:empty { display:none; }
+.semana .error-campo { flex-basis:100%; }
+input[aria-invalid=true], textarea[aria-invalid=true], .semana:has([aria-invalid=true]), button[aria-invalid=true] {
+  border-color:var(--rojo);
+  box-shadow:0 0 0 1px var(--rojo);
+}

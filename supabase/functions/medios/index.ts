@@ -36,7 +36,10 @@ const salida = (status: number, body: unknown = {}) =>
   Response.json(body, { status, headers: cabeceras });
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 class Fallo extends Error {
-  constructor(readonly estado: number, readonly motivo?: string) {
+  constructor(
+    readonly estado: number,
+    readonly motivo?: string,
+  ) {
     super();
   }
 }
@@ -97,10 +100,21 @@ async function solicitar(
     headers,
   });
   if (!res.ok) {
-    if (res.status === 400 && url === rest + '/coberturas' && op.method === 'POST') {
+    if (url.startsWith(storage + '/') && op.method === 'POST' && res.status === 400) {
+      await res.body?.cancel();
+      throw new Fallo(400, 'almacenamiento');
+    }
+    if (
+      [400, 409].includes(res.status) &&
+      acceso === servicio &&
+      ['POST', 'PATCH', 'DELETE'].includes(op.method ?? '') &&
+      [rest + '/coberturas', rest + '/directorio'].includes(url.split('?')[0])
+    ) {
       // La respuesta de PostgREST puede incluir la fila. Nunca reenviar detalles ni mensajes.
       const error = await res.json().catch(() => null);
-      let motivo = 'insercion';
+      let motivo = url === rest + '/coberturas' ? 'insercion' : undefined;
+      if (error?.code === '23505') motivo = 'duplicado';
+      if (error?.code === '23P01' && url.startsWith(rest + '/directorio')) motivo = 'cruce';
       if (error?.code === '23514') motivo = 'restriccion';
       if (error?.code === 'P0001') {
         if (error.message === 'Límite de coberturas alcanzado') motivo = 'cupo';
@@ -108,7 +122,7 @@ async function solicitar(
         else if (typeof error.message === 'string' && error.message.startsWith('QA: '))
           motivo = 'proteccion';
       }
-      throw new Fallo(400, motivo);
+      throw new Fallo(res.status, motivo);
     }
     await res.body?.cancel();
     throw new Fallo(
@@ -319,7 +333,10 @@ export async function procesar(req: Request) {
       );
       exigir(typeof f.publicado === 'boolean');
       const texto = (v: unknown, max: number) =>
-        typeof v === 'string' && v.trim() && v.length <= max && !/[<>]/.test(v);
+        typeof v === 'string' &&
+        v.trim() &&
+        Array.from(v).length <= max &&
+        !/[<>\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v);
       if (dir) {
         exigir(
           ['programa', 'persona', 'patrocinador'].includes(f.clase) &&
@@ -329,6 +346,7 @@ export async function procesar(req: Request) {
         exigir(
           Array.isArray(f.dias) &&
             f.dias.length <= 7 &&
+            new Set(f.dias).size === f.dias.length &&
             f.dias.every(
               (d: unknown) => typeof d === 'number' && Number.isInteger(d) && d >= 0 && d < 7,
             ),
@@ -344,7 +362,11 @@ export async function procesar(req: Request) {
         );
         exigir(
           f.enlace === null ||
-            (f.clase === 'patrocinador' && texto(f.enlace, 512) && f.enlace.startsWith('https://')),
+            (f.clase === 'patrocinador' &&
+              texto(f.enlace, 512) &&
+              /^https:\/\/([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}(\/[A-Za-z0-9_./?&=%#~-]*)?$/.test(
+                f.enlace,
+              )),
         );
         if (original) delete f.clase;
       } else {
@@ -353,7 +375,11 @@ export async function procesar(req: Request) {
           typeof f.video === 'string' &&
             /^[\w-]{11}$/.test(f.video) &&
             typeof f.fecha === 'string' &&
-            /^\d{4}-\d\d-\d\d$/.test(f.fecha),
+            /^\d{4}-\d\d-\d\d$/.test(f.fecha) &&
+            f.fecha >= '1900-01-01' &&
+            f.fecha <= '2100-12-31' &&
+            Number.isFinite(Date.parse(f.fecha)) &&
+            new Date(f.fecha).toISOString().slice(0, 10) === f.fecha,
         );
         exigir(f.foto2 === null || f.foto1 !== null);
       }

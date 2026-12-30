@@ -158,8 +158,8 @@ for (const [fallo, esperadas, codigo, mensaje, motivo] of [
   ['auth', []],
   ['permiso', []],
   ['contrato', []],
-  ['foto1', ['foto1']],
-  ['foto2', ['foto1', 'foto2', 'limpiar']],
+  ['foto1', ['foto1'], null, null, 'almacenamiento'],
+  ['foto2', ['foto1', 'foto2', 'limpiar'], null, null, 'almacenamiento'],
   ['revalidar', ['foto1', 'foto2', 'limpiar']],
   ['insertar', rechazo, 'P0001', 'QA: ventana cerrada', 'ventana'],
   ['insertar', rechazo, 'P0001', 'QA: solo borrador QA-F6', 'proteccion'],
@@ -177,7 +177,8 @@ for (const [fallo, esperadas, codigo, mensaje, motivo] of [
       (ruta === '/auth/v1/user' && fallo === 'auth') ||
       (ruta === '/rest/v1/rpc/es_editor' &&
         (fallo === 'permiso' || (fallo === 'revalidar' && objetos.size === 2)))
-    ) return Response.json({}, { status: 400 });
+    )
+      return Response.json({}, { status: 400 });
     if (ruta === '/storage/v1/object/zh-coberturas' && opciones.method === 'DELETE') {
       etapas.push('limpiar');
       for (const nombre of JSON.parse(opciones.body).prefixes) objetos.delete(nombre);
@@ -220,4 +221,6 @@ for (const [fallo, esperadas, codigo, mensaje, motivo] of [
   assert.equal(objetos.size, fallo === 'ninguno' ? 2 : 0);
 }
 globalThis.fetch = servicio;
-console.log('Alta QA con dos WebP y 400 en Auth, RPC, contrato, Storage 1/2 y PostgREST comprobados.');
+console.log(
+  'Alta QA con dos WebP y 400 en Auth, RPC, contrato, Storage 1/2 y PostgREST comprobados.',
+);

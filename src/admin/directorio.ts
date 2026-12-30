@@ -3,7 +3,7 @@ import { clave } from '../lib/llaves-publicas';
 import type { Cliente } from './cliente';
 import type { Actual, Clase, Contacto, Fila, Perfil } from './tipos';
 import { urlPerfil } from '../lib/directorio';
-import { ErrorEditorial } from './coberturas';
+import { comprobarQA, ErrorEditorial, mensajeError } from './errores';
 
 export interface Directorio {
   listar(clase: Clase): Promise<Fila[]>;
@@ -16,8 +16,9 @@ export interface Directorio {
 export function conectarDirectorio(db: Cliente): Directorio {
   const originales = new WeakMap<Fila, string>();
   async function enviar(ficha: Perfil | null, previo?: Fila) {
+    comprobarQA();
     const conservar = Boolean(previo && ficha?.foto1 && originales.get(previo) === ficha.foto1);
-    const { error, response } = await db.functions.invoke('medios', {
+    const { data, error, response } = await db.functions.invoke('medios', {
       body: {
         tabla: 'directorio',
         accion: ficha ? 'guardar' : 'eliminar',
@@ -27,16 +28,16 @@ export function conectarDirectorio(db: Cliente): Directorio {
         ficha: conservar ? { ...ficha, foto1: null } : ficha,
       },
     });
-    if (!error) return;
+    if (
+      !error &&
+      typeof data?.registro?.id === 'string' &&
+      (!previo || data.registro.id === previo.id)
+    )
+      return;
     const status = response?.status;
-    if (status === 401 || status === 403) window.dispatchEvent(new Event('zh-caducada'));
-    if (status === 422 || status === 413)
-      throw new ErrorEditorial('La imagen no es válida. Prueba otra foto JPG, PNG o WebP.');
-    if (status === 409 || status === 400)
-      throw new ErrorEditorial(
-        'Revisa el nombre, el horario y si alguien ya cambió esta ficha. Vuelve a abrir la lista.',
-      );
-    throw error;
+    if (status === 401) window.dispatchEvent(new Event('zh-caducada'));
+    const cuerpo = await response?.json().catch(() => null);
+    throw new ErrorEditorial(mensajeError(cuerpo ?? error, status ?? (error ? 0 : 200)));
   }
   return {
     async listar(clase) {
@@ -52,7 +53,11 @@ export function conectarDirectorio(db: Cliente): Directorio {
       if (!r.foto1) return null;
       const session = (await db.auth.getSession()).data.session;
       if (!session) throw Error();
-      const foto = await fotoEditor(urlPerfil(r.id, r.version), 'Bearer ' + session.access_token, clave);
+      const foto = await fotoEditor(
+        urlPerfil(r.id, r.version),
+        'Bearer ' + session.access_token,
+        clave,
+      );
       originales.set(r, foto);
       return foto;
     },
@@ -64,13 +69,15 @@ export function conectarDirectorio(db: Cliente): Directorio {
       return data;
     },
     async cambiar(c, version) {
-      const { error } = await db
+      comprobarQA();
+      const { data, error } = await db
         .from('contacto')
         .update(c)
         .eq('version', version)
         .select('version')
         .single();
       if (error) throw error;
+      if (data?.version !== version + 1) throw Error();
     },
   };
 }

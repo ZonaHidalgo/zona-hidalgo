@@ -1,4 +1,4 @@
-import { validarFormulario } from './validar';
+import { prepararCampos, validarFormulario } from './validar';
 import { conCarga } from '../lib/carga';
 import type { Cliente } from './cliente';
 import { el, boton, aviso, campo, marca } from './dom';
@@ -19,6 +19,7 @@ function codigo(
     estado = aviso();
   const volver = boton('Cancelar', cancelar, undefined, 'texto');
   form.append(c, enviar, volver, estado);
+  prepararCampos(form);
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!validarFormulario(form)) return;

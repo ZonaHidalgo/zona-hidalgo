@@ -1,4 +1,11 @@
-import { validarFormulario } from './validar';
+import { comprobarQA, mensajeError } from './errores';
+import {
+  eventoVencido,
+  marcar,
+  normalizarCampo,
+  prepararCampos,
+  validarFormulario,
+} from './validar';
 import { conCarga } from '../lib/carga';
 import { Plus, Pencil, Trash2, ArrowLeft } from 'lucide';
 import { el, boton, campo, aviso } from './dom';
@@ -25,21 +32,25 @@ export function conectarCartelera(db: Cliente): Cartelera {
       return data;
     },
     async guardar(n, prev) {
+      comprobarQA();
       const { tipo, ...cambios } = n;
       const op = prev
         ? tabla().update(cambios).eq('id', prev.id).eq('version', prev.version)
         : tabla().insert({ tipo, ...cambios });
-      const { error } = await op.select('id').single();
+      const { data, error } = await op.select('id').single();
       if (error) throw error;
+      if (!data?.id || (prev && data.id !== prev.id)) throw Error();
     },
     async quitar(prev) {
-      const { error } = await tabla()
+      comprobarQA();
+      const { data, error } = await tabla()
         .delete()
         .eq('id', prev.id)
         .eq('version', prev.version)
         .select('id')
         .single();
       if (error) throw error;
+      if (!data?.id || (prev && data.id !== prev.id)) throw Error();
     },
   };
 }
@@ -64,6 +75,7 @@ export function gestionar(
       .contacto()
       .then((c) => bloque.prepend(el('p', 'muted', 'Canal oficial · ' + c.youtube)))
       .catch(() => {});
+  let existentes: Entrada[] = [];
   function editar(prev?: Entrada) {
     const form = el('form', 'tarjeta datos'),
       msg = aviso();
@@ -75,6 +87,16 @@ export function gestionar(
       'inicio',
       prev?.inicio?.slice(0, 16),
     );
+    inicio.input.dataset.falta = 'Indica la fecha y hora de Ciudad de México.';
+    const tiempo = el('p', 'muted');
+    function actualizarHora() {
+      tiempo.textContent =
+        inicio.input.validity.valid && inicio.input.value && eventoVencido(inicio.input.value)
+          ? 'Este evento ya pasó. Puedes conservarlo como borrador. Se oculta de la agenda pública.'
+          : 'El evento deja de aparecer al pasar la hora de inicio.';
+    }
+    inicio.input.addEventListener('input', actualizarHora);
+    actualizarHora();
     inicio.input.min = '2000-01-01T00:00';
     inicio.input.max = '2100-12-31T23:59';
     const video = campo(
@@ -95,6 +117,24 @@ export function gestionar(
         if (!prev || !confirm('¿Eliminar este elemento?')) return;
       } else {
         if (!validarFormulario(form)) return;
+        const repetido = existentes.some(
+          (r) =>
+            r.id !== prev?.id &&
+            (esVideo
+              ? r.video === videoId(video.input.value)
+              : r.inicio?.slice(0, 16) === inicio.input.value &&
+                r.titulo.toLowerCase() ===
+                  normalizarCampo('titulo', nombre.input.value).toLowerCase() &&
+                r.lugar?.toLowerCase() ===
+                  normalizarCampo('lugar', lugar.input.value).toLowerCase()),
+        );
+        if (repetido)
+          return marcar(
+            esVideo ? video.input : nombre.input,
+            esVideo
+              ? 'Este video ya está registrado.'
+              : 'Ya existe este evento en ese lugar y horario.',
+          );
         if (
           prev?.publicado &&
           accion === 'borrador' &&
@@ -107,40 +147,36 @@ export function gestionar(
       try {
         if (accion === 'borrar' && prev) await conCarga(db.quitar(prev));
         else
-          await conCarga(db.guardar(
-            {
-              tipo,
-              titulo: nombre.input.value.trim(),
-              video: esVideo ? videoId(video.input.value) : null,
-              lugar: esVideo ? null : lugar.input.value.trim(),
-              inicio: esVideo ? null : inicio.input.value,
-              publicado: accion === 'publicar',
-            },
-            prev,
-          ));
+          await conCarga(
+            db.guardar(
+              {
+                tipo,
+                titulo: normalizarCampo('titulo', nombre.input.value),
+                video: esVideo ? videoId(video.input.value) : null,
+                lugar: esVideo ? null : normalizarCampo('lugar', lugar.input.value),
+                inicio: esVideo ? null : inicio.input.value,
+                publicado: accion === 'publicar',
+              },
+              prev,
+            ),
+          );
         volver(
           accion === 'borrar'
             ? 'Elemento eliminado.'
             : accion === 'borrador'
               ? 'Borrador guardado.'
-              : 'Cambios publicados.',
+              : !esVideo && eventoVencido(inicio.input.value)
+                ? 'Evento guardado. Ya pasó y no aparece en la agenda pública.'
+                : 'Cambios publicados.',
         );
-      } catch {
+      } catch (error) {
         pendiente(false);
-        msg.textContent =
-          'No se guardó el cambio. Comprueba la conexión y revisa si existe otra ficha igual o una versión más reciente.';
+        msg.textContent = mensajeError(error);
       }
     }
-    form.oninput = () => (form.dataset.cambios = 'si');
-    form.onsubmit = (e) => e.preventDefault();
     form.append(nombre.c);
     if (esVideo) form.append(video.c);
-    else
-      form.append(
-        inicio.c,
-        lugar.c,
-        el('p', 'muted', 'El evento deja de aparecer al pasar la hora de inicio.'),
-      );
+    else form.append(inicio.c, lugar.c, tiempo);
     if (prev) acciones.append(boton('Eliminar', () => enviar('borrar'), Trash2, 'texto peligro'));
     acciones.append(
       boton(prev?.publicado ? 'Pasar a borrador' : 'Guardar borrador', () => enviar('borrador')),
@@ -152,6 +188,7 @@ export function gestionar(
       ),
     );
     form.append(acciones, msg);
+    prepararCampos(form, () => '');
     zona.replaceChildren(
       boton('Volver', () => volver(), ArrowLeft, 'texto'),
       titulo,
@@ -161,6 +198,7 @@ export function gestionar(
   }
   conCarga(db.listar(tipo))
     .then((rows) => {
+      existentes = rows;
       estado.textContent = mensaje;
       const barra = el('div', 'barra cab');
       barra.append(el('strong', '', rows.length + ' de ' + cantidad + ' espacios'));

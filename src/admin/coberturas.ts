@@ -1,3 +1,4 @@
+import { ErrorEditorial, mensajeError } from './errores';
 import { fotoEditor } from '../lib/webp';
 import { clave } from '../lib/llaves-publicas';
 import type { Ficha, Registro, Resumen } from './tipos';
@@ -6,6 +7,7 @@ import type { Cliente } from './cliente';
 export const videoUrl = (id: string) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
 export function videoId(raw: string) {
   try {
+    raw = raw.trim();
     if (raw.length > 2048 || !/^https:\/\//i.test(raw) || /[\s\\<>]/.test(raw)) return null;
     const url = new URL(raw);
     if (url.pathname !== '/watch' && url.searchParams.has('v')) return null;
@@ -13,7 +15,9 @@ export function videoId(raw: string) {
     if (url.searchParams.getAll('v').length > 1) return null;
     const { hostname: host, pathname: path } = url;
     let id: string | null = null;
-    if (host === 'youtu.be') id = path.slice(1);
+    if (host === 'youtu.be') id = path.slice(1).replace(/\/$/, '');
+    if (['youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host))
+      id = path.match(/^\/embed\/([\w-]{11})\/?$/)?.[1] ?? null;
     if (['www.youtube.com', 'youtube.com', 'm.youtube.com'].includes(host))
       id =
         path === '/watch'
@@ -45,23 +49,7 @@ const medios = 'https://xqakbslqwrujbiezzvqm.supabase.co/functions/v1/medios';
 export function rutaFoto(r: Resumen, n: number) {
   return medios + '?id=' + encodeURIComponent(r.id) + '&foto=' + n + '&v=' + r.version;
 }
-export function mensajeRechazo(motivo: unknown) {
-  switch (motivo) {
-    case 'cupo':
-      return 'Se alcanzó el límite de coberturas. Consulta al responsable del sitio.';
-    case 'ventana':
-      return 'La ventana de pruebas está cerrada. Cierra sesión.';
-    case 'proteccion':
-      return 'La protección de pruebas bloqueó el registro. No repitas el envío.';
-    case 'restriccion':
-      return 'El registro incumple una regla de la base de datos. Anota la hora y solicita revisión.';
-    case 'insercion':
-      return 'La base de datos rechazó la cobertura. Anota la hora y solicita revisión.';
-    default:
-      return 'Se rechazó la solicitud. Revisa la lista y anota la hora antes de volver a guardar.';
-  }
-}
-export class ErrorEditorial extends Error {}
+export { ErrorEditorial, mensajeRechazo } from './errores';
 export function archivo(db: Cliente): Archivo {
   const tabla = () => db.from('coberturas');
   async function sesion() {
@@ -98,24 +86,16 @@ export function archivo(db: Cliente): Archivo {
       xhr.onload = () => {
         if (xhr.status >= 500 || xhr.status === 429)
           window.dispatchEvent(new Event('zh-interrupcion'));
-        if (xhr.status === 200 && xhr.response?.registro) {
+        if (
+          xhr.status === 200 &&
+          typeof xhr.response?.registro?.id === 'string' &&
+          (!original || xhr.response.registro.id === original.id)
+        ) {
           resolve(xhr.response.registro);
           return;
         }
-        if ([401, 403].includes(xhr.status)) window.dispatchEvent(new Event('zh-caducada'));
-        const mensajes: Record<number, string> = {
-          409: 'Esta cobertura ya existe o cambió en otra pestaña. Revisa la lista antes de guardar.',
-          400: mensajeRechazo(xhr.response?.motivo),
-          422: 'No pudimos validar las fotos. Prueba con otra imagen.',
-          413: 'Las fotos superan el tamaño permitido.',
-          429: 'Hay demasiadas solicitudes. Intenta de nuevo en unos minutos.',
-        };
-        reject(
-          new ErrorEditorial(
-            mensajes[xhr.status] ??
-              'No se pudo confirmar el cambio. Revisa la lista y la conexión.',
-          ),
-        );
+        if (xhr.status === 401) window.dispatchEvent(new Event('zh-caducada'));
+        reject(new ErrorEditorial(mensajeError(xhr.response, xhr.status)));
       };
       const conservar = Boolean(
         original?.foto1 &&
