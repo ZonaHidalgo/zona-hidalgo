@@ -2,7 +2,7 @@
 
 Plataforma editorial de Tepeapulco, Hidalgo. El equipo necesita publicar coberturas sin editar HTML, dirigir al público a YouTube y mantener disponible la radio. La portada se genera con Astro. El propietario administra desde el navegador las coberturas, agenda, videos, programación, equipo, patrocinadores y contacto.
 
-**Candidata en revisión.** [Activación a distancia](docs/activacion-remota.md) · [Caso técnico sujeto a permiso](docs/portafolio.md). La versión pública sigue en mantenimiento. [Control de entrega](docs/entrega-fase-6.md) · [Manual ilustrado](docs/manual-panel.md) · [Auditoría](docs/auditoria-rc.md) · [Mantenimiento](docs/mantenimiento.md) · [Contribuciones](CONTRIBUTING.md)
+**Candidata en revisión.** [Resultados del panel](docs/validacion-panel-fase-6.md) · [Activación a distancia](docs/activacion-remota.md) · [Caso técnico sujeto a permiso](docs/portafolio.md). La versión pública sigue en mantenimiento. [Control de entrega](docs/entrega-fase-6.md) · [Manual ilustrado](docs/manual-panel.md) · [Auditoría](docs/auditoria-rc.md) · [Mantenimiento](docs/mantenimiento.md) · [Contribuciones](CONTRIBUTING.md)
 
 ## Arquitectura
 

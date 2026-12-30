@@ -1,5 +1,7 @@
 # Validación temporal con un administrador de prueba
 
+> Para un borrador ya guardado, seguir el [cierre con copia vinculada](../../../docs/activacion-remota.md). No repetir A ni ejecutar la plantilla 03 directamente. La secuencia siguiente documenta el ensayo original.
+
 Propuesta en dos autorizaciones para el proyecto de preproducción de Zona Hidalgo. Nada se instala con las migraciones ni con GitHub Actions. No usar en un sitio abierto a edición. Estos archivos se ejecutan completos en SQL Editor como operador. Confirmar el proyecto en la cabecera. No incluir datos personales, enlaces de recuperación, secretos ni contraseñas en los scripts.
 
 ## Alcance y límites

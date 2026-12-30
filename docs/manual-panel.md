@@ -1,6 +1,6 @@
 # Zona Hidalgo Radio · Guía de edición
 
-**Después del lanzamiento** guarda en tus favoritos [el panel de Zona Hidalgo](https://zonahidalgo.github.io/zona-hidalgo/admin/). Mientras esté la portada de mantenimiento, usa solo la prueba privada acordada.
+**Después del lanzamiento** guarda en tus favoritos [el panel de Zona Hidalgo](https://zonahidalgo.github.io/zona-hidalgo/admin/). Mientras esté la portada de mantenimiento, espera la indicación de activación y abre únicamente la dirección HTTPS que te indique el responsable. Nunca compartas tu contraseña, el enlace del correo, los códigos ni el QR.
 
 ![Inicio con los estados de las coberturas y el botón Nueva cobertura](imagenes/resumen.png)
 
@@ -97,6 +97,10 @@ Al usar **Olvidé mi contraseña** con la verificación activa, abre el enlace e
 La demo muestra una estimación. En el panel conectado se miden los archivos del espacio compartido por las coberturas, el equipo, los programas y los patrocinadores. La cifra excluye el resto del proyecto, las visitas y las descargas. Al recibir un aviso, pide al responsable técnico revisar el consumo antes de añadir más material. No es necesario contratar servicios.
 
 ## Si algo falla
+
+- Un asterisco indica un dato obligatorio. Revisa el texto rojo debajo del primer campo marcado. El contador te indica cuánto puedes escribir.
+- Si aparece «Esta operación está restringida durante las pruebas», consulta al responsable antes de continuar. Un mensaje de conflicto indica que debes volver a abrir la ficha y comparar la última versión con tus cambios.
+- Si el panel no confirma el guardado, conserva una copia de tu texto y revisa la lista antes de volver a enviarlo.
 
 - Si falla una carga, comprueba tu conexión. Antes de repetir un guardado abre la lista y verifica si se completó. Copia el texto antes de recargar. Si otra persona editó la misma ficha, revisa su versión y aplica de nuevo tus cambios.
 - Si el archivo llega a 300 fichas, revisa el espacio con el responsable antes de continuar. No elimines material sin copia.

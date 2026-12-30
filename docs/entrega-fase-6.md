@@ -1,6 +1,6 @@
 # Zona Hidalgo 2.0 · Control de entrega
 
-**Candidata sin publicar.** Consulta la [auditoría](auditoria-rc.md) y la [guía de mantenimiento](mantenimiento.md). La cuenta del propietario ya está vinculada. No crear otra ni ejecutar SQL 01, 02 o 04. Las escrituras, el correo y la publicación definitiva requieren autorización.
+**Candidata sin publicar.** Consulta la [auditoría](auditoria-rc.md) y la [guía de mantenimiento](mantenimiento.md). La cuenta del propietario ya está vinculada. No repetir el alta ni las migraciones. Seguir el [cierre de QA](activacion-remota.md) antes de activar al titular. La autorización de publicación está condicionada a la aceptación real.
 
 ## 1. Validación a distancia
 
@@ -21,7 +21,7 @@ En **Authentication → URL Configuration**, durante el ensayo autorizado agrega
 
 **Resultados comprobados en aislamiento.** El panel de escritorio con segundo factor y la portada móvil usaron PostgreSQL, Auth, Storage y la función medios locales. El ensayo rechazó solicitudes sin JWT, con firma inválida, de otro origen y de un visitante que intentaba abrir un borrador. Se verificaron dos WebP, sustitución, rechazo de la versión anterior, retirada parcial, regreso a borrador, eliminación y retrato de equipo. Al finalizar quedaron cero objetos de prueba. La demo del puerto 3000 también completó el ciclo sin solicitudes externas.
 
-Se simuló la dirección HTTPS final con archivos compilados locales y correo capturado en Mailpit. Un enlace en otra pestaña llevó al panel, se retiró el código de la URL y se solicitó TOTP. La prueba automática `npm run test:prepublicacion` usa servicios efímeros en Cloud y mantiene intacta la salida de publicación. La verificación de firma local es una simulación del gateway. Faltan comprobar el gateway de Supabase y la entrega por Gmail.
+Se simuló la dirección HTTPS final con archivos compilados locales y correo capturado en Mailpit. Un enlace en otra pestaña llevó al panel, se retiró el código de la URL y se solicitó TOTP. La prueba automática `npm run test:prepublicacion` usa servicios efímeros en Cloud y mantiene intacta la salida de publicación. La verificación de firma local es una simulación del gateway. El operador confirmó la recepción por Gmail y el guardado alojado tras 02c. Pendientes la nueva revisión de medios, las imágenes con la configuración definitiva y el acceso del titular.
 
 La plantilla **Reset password** debe conservar el enlace de confirmación generado por Supabase, `{{ .ConfirmationURL }}`. No pegues la dirección del panel en lugar del enlace firmado. Retira el retorno temporal al concluir las pruebas. Si se revierte la publicación, suspende las solicitudes de recuperación hasta disponer de un destino operativo y autorizado.
 

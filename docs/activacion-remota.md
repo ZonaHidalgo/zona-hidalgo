@@ -1,23 +1,54 @@
 # Activación a distancia de la cuenta ya vinculada
 
-El operador confirmó QA_SIN_PERMISO tras ejecutar 02. Titular con MFA obligatorio, cero permisos y sesiones de prueba, cero borradores de QA y cero objetos. SPF, DKIM y DMARC pasaron en el mensaje examinado. Esto no garantiza la clasificación de futuros correos. No repetir el alta, las migraciones ni la vinculación. El panel temporal y su retirada requieren autorización. El ensayo local no envía correo real.
+## Desde el borrador confirmado hasta la entrega
 
-## Repetición controlada de A antes de la entrega
+El operador confirmó el guardado tras 02c y la recepción del correo de prueba con SPF, DKIM y DMARC válidos. No recrear usuarios, repetir migraciones ni abrir otra ventana de A. La rama temporal `validacion` en `67d906f` superó [despliegue e integridad](https://github.com/ZonaHidalgo/zh-validacion/actions/runs/52662861164) y [control de navegador](https://github.com/ZonaHidalgo/zh-validacion/actions/runs/52663033423). El formulario es público. Las operaciones están protegidas. La acción de comprobación intercepta la recuperación sin enviar correos.
 
-1. Mantener 02 aplicado. Con aprobación, contrastar la punta remota de `ZonaHidalgo/zh-validacion` con el antecesor local y subir solo `validacion` mediante avance directo. Si la rama se movió, detener la subida y revisar. No publicar la rama consolidada del sitio.
-2. En el repositorio temporal usar **Actions → Panel temporal → Run workflow → validacion → validar-qa**. La acción aplica solo los once archivos de editor y precarga procedentes de `81a6570` a la revisión pública fijada. Comprueba el árbol antes de compilar. La opción **habilitar** omite las reglas exclusivas de QA. **retirar** sirve solo el aviso de cierre y no necesita instalar dependencias.
-3. Esperar los tres trabajos preparar, servir y verificar. Las huellas de todos los archivos servidos deben coincidir. Ejecutar **Verificar panel HTTPS** en la misma rama para contrastar mantenimiento, raíz y formularios. Si falla una comprobación no abrir permisos. Ante exposición retirar el panel temporal con autorización y comprobar el aviso.
-4. Preparar dos imágenes sin datos personales, URL real de YouTube, autenticadores y 02 en una pestaña aparte. Solo con autorización específica para reabrir, cotejar la identidad de QA y usar `supabase/operaciones/qa/02a-reanudar.sql` en SQL Editor. Exige dos factores verificados de QA, cuatro protecciones y ausencia de sesiones, objetos y fichas. Si falta un requisito detenerse. No modificar el script ni ejecutar 01.
-5. Tras QA_REANUDADA quedan 20 minutos. Ingresar con la cuenta de prueba y un TOTP nuevo, guardar una sola vez QA-F6 como borrador con las dos fotos y el video. Recargar y abrir con Editar sin guardar de nuevo. Ante un error, anotar la hora local y el estado HTTP de medios, sin copiar encabezados. En cualquier desenlace cerrar sesión y ejecutar 02 inmediatamente. Comprobar titular 1, permisos y sesiones QA 0. Esperar un borrador y dos objetos si se guardó. Ante cualquier otra combinación, conservar el estado y conciliar antes de reintentar.
-6. El cierre no autoriza B ni elimina contenido. Posponer el uso por el propietario hasta retirar las protecciones en una etapa aprobada aparte. No cambiar la redirección ni reenviar correos para esta repetición.
+### Operador de Supabase
 
-## Operador
+1. En el proyecto correcto abrir SQL Editor y ejecutar solo `supabase/operaciones/qa/estado.sql`. Exigir pausa, sin limpieza, ventana cerrada, cero permisos y sesiones de prueba, dos TOTP, una cuenta QA, titular pendiente, un borrador, dos objetos, cero publicaciones y bucket privado. Si A sigue abierta, cerrar la sesión de prueba y ejecutar `02-pausar.sql`. Ante cualquier otro estado detenerse y conciliar.
+2. En Edge Functions → medios conservar copia privada de la revisión anterior y comprobar el SHA-256 de codec.js. Debe ser `8ab26045b25b34b27a8b0e45705a45322414172b826f25d978af2a41009a7343`. Sustituir solo index.ts por el de la candidata. Mantener Verify JWT with legacy secret activo. El SHA-256 de index.ts con finales LF es `02ca46ae0025fab95945ca2a7da53e3df24f12450798eca5621ee192b55364cf`. Verificar integridad, arranque, CORS y rechazo de la sesión anónima. Volver al index anterior si falla. Nunca adjuntar claves de servicio.
+3. En Authentication → Users cotejar el correo y UID de QA con el registro del operador. Guardar solo la identificación necesaria en custodia privada. No exportar secretos de Auth ni factores. La baja de la cuenta no se puede deshacer preservando sus autenticadores. Preservar el respaldo editorial y validar la copia de la ficha antes de habilitar B.
 
-1. Confirmar que la cuenta de GitHub ZonaHidalgo controla el origen `https://zonahidalgo.github.io`, sin dominios personalizados ni aplicaciones no confiables bajo ese origen. En Pages todas sus rutas comparten el almacenamiento del navegador y el alcance de CORS. El formulario será público. Sesión, PKCE y canal del SDK llevan un prefijo independiente. Esta separación previene colisiones accidentales, pero cualquier script del mismo origen merece la misma confianza. Usar una ventana de validación breve y un perfil de navegador de confianza. Si se necesita que incluso el formulario sea privado, no habilitar Pages.
-2. El repositorio público `ZonaHidalgo/zh-validacion` ya existe. Confirmar autorización y acceso de escritura al repositorio nuevo. No activar servicios de pago. La preparación local `dist-privada/zh-validacion` contiene exclusivamente el empaquetador y un workflow manual, en la rama `validacion`. Solo está autorizada la subida de esa rama al repositorio nuevo. No hay que subir cambios al repositorio principal.
-3. En el repositorio temporal, **Settings → Secrets and variables → Actions → Variables**. El operador ya configuró `PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Revisar solo si falla la compilación. Nunca usar una clave privada. Tras la primera subida, verificar la rama predeterminada validacion, seleccionar **Settings → Pages → Source → GitHub Actions** y comprobar HTTPS. En **Actions → Panel temporal → Run workflow** elegir validacion y habilitar. La acción lee el código de la candidata pública fijada por SHA. Solo sirve el panel y sus recursos. Usa un ejecutor estándar en el repositorio público. Si el plan indica cargos, detenerse.
-4. Confirmar que la ruta del panel contesta sin cambiar de dominio, la portada de mantenimiento sigue intacta y la raíz temporal no contiene el sitio. En **Supabase → Authentication → URL Configuration → Redirect URLs** agregar exactamente `https://zonahidalgo.github.io/zh-validacion/admin/`. No usar comodines ni cambiar Site URL. Evitar retornos de pruebas que ya no estén en uso. Conservar la plantilla de recuperación con `{{ .ConfirmationURL }}`. No cambiar JWT, origen de medios, políticas, MFA ni bucket.
-5. Comunicar al propietario solamente la dirección del panel. El propietario inicia la recuperación desde su equipo. No acceder a su correo ni interceptar el enlace. Verificar por MCP de lectura o con el SQL 03 existente que el resultado cambie a un administrador con TOTP, sin alteraciones de chat o Storage.
+### Respaldo y comprobación en Windows
+
+Utilizar una carpeta privada en una unidad cifrada fuera del repositorio y de carpetas sincronizadas. Con Node 24 y Git, ejecutar desde PowerShell. No enviar los archivos ni el UID al chat.
+
+```powershell
+$ErrorActionPreference = "Stop"
+$base = Join-Path $env:LOCALAPPDATA ("ZH-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $base | Out-Null
+git -c core.autocrlf=false clone --single-branch --branch fix/consolidar-panel-fase-6 https://github.com/ZonaHidalgo/zona-hidalgo.git "$base/repo"
+if ($LASTEXITCODE) { throw "No se pudo obtener la candidata" }
+Set-Location "$base/repo"
+$qa = "supabase/operaciones/qa"
+$copia = New-Item -ItemType Directory -Path "$base/copia"
+explorer.exe $copia.FullName
+Get-Content -Encoding UTF8 "$qa/estado.sql" -Raw | Set-Clipboard
+```
+
+Copiar cada consulta por separado al SQL Editor. Tras el control inicial, usar `Get-Content -Encoding UTF8 "$qa/copia-b.sql" -Raw | Set-Clipboard`. Guardar el contenido exacto de la única celda como copia.txt en la carpeta abierta. Si no hay fila, detenerse. La celda contiene la ficha privada codificada y los metadatos del respaldo. Base64 no cifra los datos. En Storage → zh-coberturas descargar los dos archivos originales como 1.webp y 2.webp en la misma carpeta, sin conversiones. Comprobar visualmente que son los de prueba.
+
+```powershell
+$uidQA = Read-Host "UID verificado de la cuenta de prueba"
+node scripts/qa/cierre.mjs $copia.FullName $uidQA
+if ($LASTEXITCODE) { throw "DETENER. Revisar respaldo" }
+Get-Content -Encoding UTF8 "$qa/02-pausar.sql" -Raw | Set-Clipboard
+```
+
+Conservar el manifiesto y una segunda copia privada verificada. El asistente exige correspondencia del UID, ficha, rutas, tamaños, contenedor WebP y ETag simple del proveedor. Registra SHA-256 localmente. Una copia alterada o un ETag incompatible impiden continuar. No saltar el control ejecutando la plantilla 03 directamente.
+
+### Ventana B y retirada de QA
+
+1. Dejar 02 listo en su propia pestaña. Con COPIA_QA_OK y ambas copias verificadas, copiar con `Get-Content -Encoding UTF8 "$base/copia/03-verificado.sql" -Raw | Set-Clipboard`. Ejecutar en pestaña nueva. El script compara la huella de la fila y metadatos antes de abrir. Confirmar QA_LIMPIEZA y la hora límite. Hay 30 minutos de escritura. El vencimiento no revoca permisos.
+2. Entrar al panel temporal con QA y segundo factor. Verificar las dos imágenes al reabrir QA-F6. Revisar las validaciones del resto sin guardar ni publicar. El panel QA y los cuatro disparadores bloquean la edición ajena. Comprobar que una ficha inválida conserva los datos y enfoca el primer error. La persistencia de los demás módulos se comprueba en aislamiento.
+3. Solo en QA-F6, cambiar las dos fotografías por las de prueba en orden inverso, guardar en borrador y reabrir. Confirmar dos imágenes, dos objetos y cero publicaciones. Eliminar exclusivamente esa ficha. Ante una discrepancia no repetir escrituras. Al terminar o ante cualquier fallo cerrar sesión y ejecutar 02 inmediatamente. Comprobar cero permisos, sesiones, fichas y objetos de QA. Si falla, detener la baja y conservar las copias.
+4. En Authentication → Users cotejar de nuevo correo y UID con el respaldo. Eliminar exclusivamente la cuenta temporal. Ejecutar `04-finalizar.sql` y exigir QA_CERRADA. Comprobar `00-copia-editorial.sql` frente a la huella de base anterior al ensayo. Si no existe la evidencia original, documentar la limitación y verificar los datos legítimos con el responsable. Nunca eliminar manualmente filas de auth ni de storage.
+5. En GitHub → zh-validacion → Actions → Panel temporal → Run workflow elegir validacion y **habilitar** para la activación del titular tras el cierre. Validar el acceso con la nueva revisión y el retorno. Solo el propietario inicia su recuperación, elige contraseña y registra sus factores. Seguir el [manual](manual-panel.md). Tras validar el panel definitivo, elegir **retirar**, comprobar el aviso, eliminar la redirección temporal y retirar las URLs locales que ya no se usan. Consultar el [control de salida](entrega-fase-6.md).
+
+## Aislamiento del origen
+
+Confirmar que la cuenta de GitHub ZonaHidalgo controla el origen `https://zonahidalgo.github.io`, sin dominios personalizados ni aplicaciones no confiables bajo ese origen. En Pages todas sus rutas comparten el almacenamiento del navegador y el alcance de CORS. El formulario será público. Sesión, PKCE y canal del SDK llevan un prefijo independiente. Esta separación previene colisiones accidentales, pero cualquier script del mismo origen merece la misma confianza. Usar una ventana de validación breve y un perfil de navegador de confianza. Si se necesita que incluso el formulario sea privado, no habilitar Pages.
 
 ## Propietario
 
@@ -27,12 +58,11 @@ Pulsa **Activar verificación**. Usa el QR con tu autenticador o **Usar clave ma
 
 ## Fotografías y cierre
 
-Solo con autorización para la prueba en la base real y respaldo verificado, crear una cobertura desechable con dos imágenes propias sin datos personales y un enlace de YouTube válido. Guardar **como borrador**, abrir de nuevo con el lápiz y comprobar ambas imágenes. Eliminar solo la ficha de prueba si se autorizó su limpieza. Verificar la retirada y que no haya objetos residuales. Un borrador no demuestra la lectura anónima de una foto publicada. Para esa comprobación se requiere contenido autorizado para publicación. El propietario debe cerrar sesión y cerrar las pestañas.
 
-El operador debe eliminar la URL temporal exacta de Supabase y ejecutar **Panel temporal → retirar**. Comprobar en un navegador limpio el aviso de cierre, la ausencia del JavaScript anterior y la portada de mantenimiento. Después usar **Settings → Pages → Unpublish site** si está disponible y retirar la variable pública temporal. Conservar repositorio y rama. El cierre es manual y no revoca sesiones por sí solo. Si hay un fallo de seguridad, detener el ensayo y gestionar las sesiones afectadas con autorización.
+El operador debe eliminar la URL temporal exacta de Supabase y ejecutar **Panel temporal → retirar**. Comprobar en un navegador limpio el aviso de cierre, la ausencia del JavaScript anterior y la portada pública vigente. Después usar **Settings → Pages → Unpublish site** si está disponible y retirar la variable pública temporal. Conservar repositorio y rama. El cierre es manual y no revoca sesiones por sí solo. Si hay un fallo de seguridad, detener el ensayo y gestionar las sesiones afectadas con autorización.
 
 ## Reproducción técnica
 
 La rama local de trabajo contiene `scripts/activacion/preparar.mjs` para crear una vez la copia Git independiente y sin remotos. El empaquetador exige la revisión 70464b300531d4baec91439bc04287e1119f5449 y un destino nuevo. La salida habilitada contiene ocho archivos, incluida la hoja de estilos de la precarga. Cualquier recurso adicional inesperado, clave de servidor o ruta de la portada debe bloquear la salida.
 
-En Linux ejecutar `npm run test:remoto` con los prerrequisitos del ensayo de titular. Prueba Chromium móvil, GoTrue, PostgreSQL, Mailpit, PostgREST, Deno y Storage efímeros. Se interceptan las URL de Pages y del proyecto. El código original de medios usa su regla de origen de Pages, con transporte de prueba limitado a loopback. El gateway alojado, TLS, Gmail, la configuración efectiva del dominio y la ejecución real de Actions quedan pendientes. No se habilitan excepciones en producción.
+En Linux ejecutar `npm run test:remoto` con los prerrequisitos del ensayo de titular. Prueba Chromium móvil, GoTrue, PostgreSQL, Mailpit, PostgREST, Deno y Storage efímeros. Se interceptan las URL de Pages y del proyecto. El código original de medios usa su regla de origen de Pages, con transporte de prueba limitado a loopback. Esta prueba aislada no verifica el gateway alojado, TLS, Gmail ni la configuración efectiva del dominio. Las evidencias HTTPS se enlazan al principio de esta guía. No se habilitan excepciones en producción.
