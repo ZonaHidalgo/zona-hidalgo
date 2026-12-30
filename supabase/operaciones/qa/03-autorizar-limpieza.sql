@@ -21,7 +21,7 @@ begin
         where bucket_id='zh-coberturas' and name in (c.foto1,c.foto2))=2)
     or (select count(*) from storage.objects where bucket_id='zh-coberturas')<>2
  then raise exception 'DETENER. Estado de limpieza no esperado'; end if;
- update zh_privado.prueba_f6 set pausada=false,limpieza=true,hasta=now()+interval '30 minutes';
+ update zh_privado.prueba_f6 set pausada=false,limpieza=true,hasta=now()+interval '30 minutes' where unico is true and prueba=estado.prueba and titular=estado.titular returning unico into strict estado.unico;
  insert into zh_privado.administradores(usuario,exigir_mfa) values(estado.prueba,true);
 end $limpieza$;
 commit;

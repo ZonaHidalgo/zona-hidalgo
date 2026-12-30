@@ -67,7 +67,7 @@ begin
  if tg_op='INSERT' then
    if estado.ficha is not null or estado.limpieza or new.foto1 is null or new.foto2 is null
    then raise exception 'QA: se requiere un único borrador con dos fotos'; end if;
-   update zh_privado.prueba_f6 set ficha=new.id;
+   update zh_privado.prueba_f6 set ficha=new.id where unico is true and prueba=estado.prueba and titular=estado.titular and ficha is null returning ficha into strict estado.ficha;
  elsif new.id is distinct from estado.ficha or not estado.limpieza then
    raise exception 'QA: cambios pendientes de autorización';
  end if;

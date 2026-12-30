@@ -8,7 +8,7 @@ begin
  select * into strict estado from zh_privado.prueba_f6 for update;
  if estado.prueba=estado.titular then raise exception 'DETENER. Identidad incompatible'; end if;
  delete from zh_privado.administradores where usuario=estado.prueba and usuario<>estado.titular;
- update zh_privado.prueba_f6 set pausada=true,hasta=clock_timestamp();
+ update zh_privado.prueba_f6 set pausada=true,hasta=clock_timestamp() where unico is true and prueba=estado.prueba and titular=estado.titular returning unico into strict estado.unico;
 end $pausa$;
 commit;
 select 'QA_SIN_PERMISO' as resultado,

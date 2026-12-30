@@ -27,7 +27,7 @@ begin
     or not exists(select from storage.buckets where id='zh-coberturas' and not public
       and file_size_limit=184320 and allowed_mime_types=array['image/webp'])
  then raise exception 'DETENER. No se cumple el estado de reanudación de A'; end if;
- update zh_privado.prueba_f6 set pausada=false,hasta=clock_timestamp()+interval '20 minutes';
+ update zh_privado.prueba_f6 set pausada=false,hasta=clock_timestamp()+interval '20 minutes' where unico is true and prueba=estado.prueba and titular=estado.titular returning unico into strict estado.unico;
  insert into zh_privado.administradores(usuario,exigir_mfa) values(estado.prueba,true);
 end $reanudar$;
 commit;
