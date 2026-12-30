@@ -18,7 +18,7 @@ assert.equal(
   '1',
 );
 assert.deepEqual(
-  await request('/contacto', 200, 'PATCH', token, { correo: 'prueba@example.invalid' }),
+  await request('/contacto?id=eq.true', 200, 'PATCH', token, { correo: 'prueba@example.invalid' }),
   [],
 );
 assert.equal(

@@ -57,6 +57,10 @@ try {
     }
     await btn('Nueva cobertura').click();
     await check('Editor');
+    await btn('Guardar borrador').click();
+    await expect(input('titulo')).toBeFocused();
+    await expect(page.locator('form [aria-invalid=true]')).toHaveCount(5);
+    await check('Validacion');
     await input('titulo').fill('Revisión de prueba');
     await input('fecha').fill('2026-12-12');
     await input('lugar').fill('Hidalgo');

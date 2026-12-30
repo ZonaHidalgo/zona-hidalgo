@@ -22,6 +22,10 @@ export async function flujo(name, ejecutar) {
   }
   await pulsar('Explorar el panel');
   await pulsar('Nueva cobertura');
+  await pulsar('Guardar borrador');
+  await esperar(
+    "document.querySelectorAll('[aria-invalid=true]').length===5 && document.activeElement.name==='titulo'",
+  );
   await esperar('document.querySelector("input[name=fecha]")');
   await ejecutar(`for(const [k,v] of Object.entries({titulo:'Prueba '+Date.now(),fecha:'2026-12-01',lugar:'Hidalgo',descripcion:'Texto de la prueba',video:'https://youtu.be/abcdefghijk'}))document.querySelector('[name='+k+']').value=v;
  const c=document.createElement('canvas');c.width=900;c.height=500;const ctx=c.getContext('2d');ctx.fillStyle='#943925';ctx.fillRect(0,0,c.width,c.height);

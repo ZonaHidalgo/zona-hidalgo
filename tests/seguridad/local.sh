@@ -102,6 +102,7 @@ test "$(sql -Atc "select count(*) from chat_messages,chat_settings where not is_
 fi
 sql < supabase/operaciones/verificar.sql > /dev/null
 echo "Permisos, RLS, publicación y bucket verificados."
+if [[ "${ZH_SAFEUPDATE:-}" == 1 ]]; then bash tests/seguridad/safeupdate.sh; fi
 stack up -d api
 for i in {1..30}; do curl -sf http://127.0.0.1:15431/ >/dev/null && break; sleep 1; done
 if [[ "${ZH_TITULAR:-}" == 1 && "${ZH_REMOTO:-}" != 1 ]]; then

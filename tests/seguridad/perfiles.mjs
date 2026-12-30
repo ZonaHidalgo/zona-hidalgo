@@ -41,13 +41,13 @@ export async function permisos() {
     await res.body?.cancel();
   }
   assert.equal((await request('/directorio', 200)).length, 3);
-  await request('/contacto', 401, 'PATCH', null, { correo: 'test@example.org' });
+  await request('/contacto?id=eq.true', 401, 'PATCH', null, { correo: 'test@example.org' });
   assert.deepEqual(
-    await request('/contacto', 200, 'PATCH', otro, { telefono: '521111111111' }),
+    await request('/contacto?id=eq.true', 200, 'PATCH', otro, { telefono: '521111111111' }),
     [],
   );
-  await request('/contacto', 403, 'PATCH', token, { version: 6 });
-  await request('/contacto', 403, 'DELETE', token);
+  await request('/contacto?id=eq.true', 403, 'PATCH', token, { version: 6 });
+  await request('/contacto?id=eq.true', 403, 'DELETE', token);
   for (const invalido of [
     { correo: 'x@.' },
     { telefono: '123' },
@@ -58,11 +58,13 @@ export async function permisos() {
     { facebook: 'https://facebook.com/a?x=<texto>' },
     { twitch: 'https://usuario@twitch.tv/test' },
   ])
-    await request('/contacto', 400, 'PATCH', token, invalido);
+    await request('/contacto?id=eq.true', 400, 'PATCH', token, invalido);
   for (const rol of [null, otro, token]) {
     await request('/directorio', rol ? 403 : 401, 'POST', rol, programa);
-    await request('/directorio', rol ? 403 : 401, 'DELETE', rol);
-    await request('/directorio', rol ? 403 : 401, 'PATCH', rol, { publicado: false });
+    await request('/directorio?clase=eq.persona', rol ? 403 : 401, 'DELETE', rol);
+    await request('/directorio?clase=eq.persona', rol ? 403 : 401, 'PATCH', rol, {
+      publicado: false,
+    });
   }
   await medios(null, programa, [401]);
   await medios(otro, programa, [403]);
@@ -111,7 +113,23 @@ export async function permisos() {
   await medios(token, null, [409], r);
   await medios(null, null, [200], null, q.replace('v=1', 'v=2'));
   await medios(token, null, [200], actual);
-  await medios(token, null, [200], p);
+  const actualizado = await medios(token, { ...programa, nombre: 'Otro programa' }, [200], p);
+  assert.equal(actualizado.version, 2);
+  await medios(token, null, [200], actualizado);
+  const sponsor = { ...persona, clase: 'patrocinador', foto1: null, enlace: null };
+  const inicioSponsor = await medios(token, sponsor, [200]);
+  assert.deepEqual(await request('/directorio?id=eq.' + inicioSponsor.id, 200), []);
+  const anuncio = await medios(
+    token,
+    { ...sponsor, publicado: true, enlace: 'https://example.org/' },
+    [200],
+    inicioSponsor,
+  );
+  assert.equal(
+    (await request('/directorio?id=eq.' + anuncio.id, 200))[0].enlace,
+    'https://example.org/',
+  );
+  await medios(token, null, [200], anuncio);
   assert.equal(sql('select count(*) from storage.objects'), '0');
   await medios(
     token,

@@ -51,6 +51,13 @@ assert.deepEqual(
 await request(filtro, 200, 'PATCH', token, { inicio: '2001-01-01T12:00' });
 assert.deepEqual(await request(eventos, 200), []);
 await request(filtro, 200, 'DELETE', token);
+const [clip] = await request(eventos, 201, 'POST', token, { ...video, publicado: false });
+const item = eventos + '?id=eq.' + clip.id;
+assert.deepEqual(await request(item, 200), []);
+await request(eventos, 409, 'POST', token, video);
+await request(item, 200, 'PATCH', token, { publicado: true, titulo: 'Video editado' });
+assert.equal((await request(item, 200))[0].titulo, 'Video editado');
+await request(item, 200, 'DELETE', token);
 for (let i = 0; i < 3; i++)
   await request(eventos, 201, 'POST', token, { ...video, video: 'abcdefghij' + i });
 await request(eventos, 400, 'POST', token, video);
@@ -88,6 +95,11 @@ try {
   await btn('Nueva cobertura').waitFor();
   await pausa(1750);
   await btn('Nueva cobertura').click();
+  await btn('Guardar borrador').click();
+  await expect(input('titulo')).toBeFocused();
+  await expect(page.locator('form [aria-invalid=true]')).toHaveCount(5);
+  if (process.env.ZH_EVIDENCIA)
+    await page.screenshot({ path: process.env.ZH_EVIDENCIA + '/Cobertura.png', fullPage: true });
   const escribir = async (campo, valor) => {
     if (dir) await input(campo).pressSequentially(valor, { delay: 36 });
     else await input(campo).fill(valor);
@@ -189,13 +201,34 @@ try {
   await btn('Nuevo evento').click();
   await input('titulo').fill('Prueba local de agenda');
   await input('lugar').fill('Tepeapulco');
+  await input('inicio').fill('2005-01-01T12:00');
+  await expect(page.getByText(/Este evento ya pasó/)).toBeVisible();
   await input('inicio').fill('2099-12-01T12:35');
+  await expect(page.getByText(/Este evento ya pasó/)).toHaveCount(0);
+  await page.route(
+    '**/rest/v1/cartelera*',
+    (r) =>
+      r.fulfill({
+        status: 400,
+        json: { code: 'P0001', message: 'QA: edición bloqueada', details: 'oculto' },
+      }),
+    { times: 1 },
+  );
+  await btn('Publicar').click();
+  await expect(page.getByText(/restringida durante las pruebas/)).toBeVisible();
+  await expect(input('titulo')).toHaveValue('Prueba local de agenda');
+  await expect(page.locator('form')).not.toContainText('oculto');
   await btn('Publicar').click();
   await page.getByText('Cambios publicados.').waitFor();
   await menu('Videos');
   await btn('Añadir video').click();
   await input('titulo').fill('Video de prueba');
-  await input('video').fill('https://youtu.be/abcdefghijk');
+  await input('video').fill('https://youtube.com.example.org/watch?v=abcdefghijk');
+  await btn('Publicar').click();
+  await expect(input('video')).toBeFocused();
+  if (process.env.ZH_EVIDENCIA)
+    await page.screenshot({ path: process.env.ZH_EVIDENCIA + '/Video.png', fullPage: true });
+  await input('video').fill('https://youtu.be/abcdefghijk?si=link');
   await btn('Publicar').click();
   await page.getByText('Cambios publicados.').waitFor();
   await page.goto(origen);
@@ -204,6 +237,12 @@ try {
     'href',
     'https://www.youtube.com/watch?v=abcdefghijk',
   );
+  await page.goto(origen + 'admin/');
+  await menu('Coberturas');
+  await page.getByTitle('Editar').click();
+  page.once('dialog', (d) => d.accept());
+  await btn('Eliminar').click();
+  await page.getByText('Cobertura eliminada.').waitFor();
   assert.deepEqual(errors, []);
   console.log('Agenda y destacados verificados en el panel móvil y la portada');
   await page.close();
