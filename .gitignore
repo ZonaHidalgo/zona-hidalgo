@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+playwright-report/
+test-results/
+.env
+.env.*
+supabase/functions/medios/codec.js
+dist-privada/
+!.env.example
+*.dump
+*.pem
+*.key
+*.log
+*.sql.gz
+supabase/.temp/

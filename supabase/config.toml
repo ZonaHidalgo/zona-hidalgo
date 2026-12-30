@@ -1,0 +1,3 @@
+[functions.medios]
+# Mantener el control del gateway además de Auth y la política MFA de es_editor.
+verify_jwt = true

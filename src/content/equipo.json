@@ -1,0 +1,15 @@
+[
+  {
+    "id": "argel",
+    "nombre": "Argel Jovanny Zamora Lozano",
+    "foto": "../assets/Argel.jpg",
+    "rotulo": true,
+    "bio": "Director de Zona Hidalgo Radio. Su trayectoria reúne la programación, el teatro, la locución y el doblaje."
+  },
+  {
+    "id": "jonatan",
+    "nombre": "Jonatan Espinoza Fernández",
+    "foto": "../assets/Jonatan.jpeg",
+    "bio": "Ingeniero en electrónica y telecomunicaciones con experiencia en radio y televisión. Le gustan el anime y los videojuegos."
+  }
+]
