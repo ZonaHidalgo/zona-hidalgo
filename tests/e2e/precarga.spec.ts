@@ -34,7 +34,7 @@ test('el trazado se repite y termina al cargar la portada en Navidad', async ({ 
   await expect(panel).toHaveRole('status');
   await expect(panel).toContainText('Cargando...');
   await expect(page.locator('.navidad')).toBeVisible();
-  await expect.poll(() => panel.locator('img').evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => panel.locator('img').evaluate(el => el instanceof HTMLImageElement ? el.naturalWidth : 0)).toBeGreaterThan(0);
   const fases = await panel.evaluate(async capa => {
     const trazo = capa.querySelector('path')!;
     const logo = capa.querySelector('img')!;
