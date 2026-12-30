@@ -1004,3 +1004,28 @@ footer .bloque {
 .programa + .programa { margin-top: 3rem; }
 .programa, .personas, #patrocinadores, .contactos { overflow-wrap: anywhere; }
 .retrato img.sin-retrato:first-child, #patrocinadores img { object-fit:contain; object-position:center; }
+
+/* Friso ilustrado integrado en el borde de la portada. */
+.panorama {
+  display:block;
+  width:100%;
+  height:clamp(145px,20vw,262px);
+  pointer-events:none;
+}
+.panorama + .portada { padding-top:clamp(20px,2.6vw,48px) }
+.hero.navidad[data-ambiente="dia"] {
+  background:linear-gradient(#4a88ae,#1b4162 32%,#12243b);
+}
+.hero[data-fiesta="nuevo"]{background:#141414}
+.reyes .huella {fill:#ffe48a;filter:drop-shadow(0 0 3px #ffb13b)}
+@media (prefers-reduced-motion:no-preference){
+  .reyes .huella { animation: rastro 1.9s infinite ease-out; }
+  .reyes .caravana use { animation: paso 1.35s ease-in-out infinite alternate; }
+  .reyes .caravana use:nth-of-type(2){ animation-delay:-.7s }
+  .reyes .caravana use:nth-of-type(3){ animation-delay:-1.4s }
+  .reyes .pata { animation: andar 1.35s ease-in-out infinite alternate; }
+  .reyes .en-pausa :is(.huella,.caravana use,.pata){animation-play-state:paused}
+}
+@keyframes rastro{from{translate:0;opacity:0}20%{opacity:1}to{translate:-38px 4px;opacity:0}}
+@keyframes paso{to{translate:0 -3px}}
+@keyframes andar{from{rotate:-8deg}to{rotate:10deg}}

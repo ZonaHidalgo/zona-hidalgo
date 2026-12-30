@@ -33,7 +33,7 @@
   <use href="#estrella" x="577" y="33" />
   <defs>
     <g id="rey-camello">
-      <path d="M-21 1Q-28 0-29 10L-33 15Q-28 16-27 10Q-26 4-21 4ZM-19 4L-25 14L-23 26H-17L-20 23L-21 16L-10 7ZM10 6L18 16L28 22H32L31 19L22 16L16 3Z"/>
+      <path class="pata" d="M-21 1Q-28 0-29 10L-33 15Q-28 16-27 10Q-26 4-21 4ZM-19 4L-25 14L-23 26H-17L-20 23L-21 16L-10 7ZM10 6L18 16L28 22H32L31 19L22 16L16 3Z"/>
       <path d="M-23 3Q-26-4-17-5C-10-5-12-15-3-14Q4-14 8-6C19 3 15-16 22-20L21-25L26-22Q30-24 33-20L39-18L38-15L28-16C24-14 27 2 18 6Q16 10 10 10L7 18L6 24L10 27H3L4 16L5 9Q-3 12-12 8L-13 15L-19 23L-16 26H-23L-17 14Z"/>
       <path d="M-2-23Q-9-21-13-14L-24-10L-14-9L-20-4L-5-6L4-7L8 2L13 2L11-11L4-14L3-18L10-14L15-17L14-19L10-18L4-23L5-28H-5Z"/>
       <path fill="#efb654" d="M-7-36L-3-33L0-39L3-33L7-36L5-29H-5Z"/>
@@ -64,6 +64,7 @@
       <circle cx="140" cy="-39" r="2" fill="#ff6642" />
     </g>
     <g class="caravana" transform="translate(0 -7)">
+      {Array.from({length:6},(_,i)=><ellipse class="huella" cx={-80-i*6} cy={32+i%2*5} rx="3.4" ry="1.65" style={`animation-delay:-${i*.31}s`}/>)}
       <use href="#rey-camello" transform="translate(-79 4) scale(.91)" />
       <use href="#rey-camello" transform="translate(8 -2)" />
       <use href="#rey-camello" transform="translate(98 1) scale(.96)" />

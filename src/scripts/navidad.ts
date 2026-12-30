@@ -133,7 +133,7 @@ function animar(canvas: HTMLCanvasElement, serie: SVGSVGElement, zona: HTMLEleme
     const matriz = cielo.getScreenCTM();
     if (!matriz?.a) return;
     const inicio = -matriz.e / matriz.a - 155;
-    const final = (ancho - matriz.e) / matriz.a + 122;
+    const final = (ancho - matriz.e) / matriz.a + (document.documentElement.classList.contains('reyes') ? 170 : 122);
     const texto = zona.querySelector<HTMLElement>('.presentacion')!;
     const limite = texto.getBoundingClientRect();
     const arriba =
