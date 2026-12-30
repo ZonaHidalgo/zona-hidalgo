@@ -35,6 +35,14 @@ import { estacion } from '../lib/estacion';
           <Icono nombre="youtube" /> Ver en YouTube
           <span class="sr-only">en otra pestaña</span>
         </a>
+        {conectado && (
+          <noscript>
+            <a class="boton" href={estacion.redes.YouTube} target="_blank" rel="noopener noreferrer">
+              <Icono nombre="youtube" /> Ver en YouTube
+              <span class="sr-only">en otra pestaña</span>
+            </a>
+          </noscript>
+        )}
         <a class="radio-portada" href={estacion.radio} target="_blank" rel="noopener noreferrer">
           <Icono nombre="play" /> Radio en vivo
           <span class="sr-only">en otra pestaña</span>
