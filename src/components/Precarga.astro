@@ -1,6 +1,9 @@
 ---
 import marca from '../../logo-radio.webp';
 
+interface Props { variante?: 'blanca' | 'negra' }
+const { variante = 'negra' } = Astro.props;
+
 // Contornos en la cuadrícula de 512 px del original. El último fotograma usa la imagen real.
 const trazos = [
   [
@@ -44,7 +47,7 @@ const trazos = [
 ];
 ---
 
-<div id="precarga" hidden role="status" aria-atomic="true">
+<div id="precarga" data-variante={variante} hidden role="status" aria-atomic="true">
   <div class="disco-carga" aria-hidden="true">
     <div class="surco"></div>
     <svg viewBox="0 0 512 512" fill="none" stroke="url(#oro)" stroke-linejoin="round">
@@ -56,8 +59,8 @@ const trazos = [
           <stop offset="1" stop-color="#ffb332" />
         </linearGradient>
       </defs>
-      {trazos.map((grupo, i) => (
-        <g style={`--inicio:${i * 250}ms`}>
+      {trazos.map((grupo) => (
+        <g>
           {grupo.map((d) => <path d={d} pathLength="1" />)}
         </g>
       ))}
@@ -69,7 +72,7 @@ const trazos = [
   </div>
 </div>
 
-<script is:inline>
+{variante === 'negra' && <script is:inline>
   (() => {
     const panel = document.getElementById('precarga');
     const logo = panel.querySelector('img');
@@ -114,7 +117,7 @@ const trazos = [
       img.addEventListener('error', listo, opciones);
     }
   })();
-</script>
+</script>}
 
 <style>
   #precarga:not([hidden]) {
@@ -131,6 +134,18 @@ const trazos = [
     color: #ffe2a2;
     transition: opacity 280ms ease;
   }
+  #precarga[data-variante="blanca"]:not([hidden]) {
+    z-index: 1000;
+    background: radial-gradient(ellipse, #fff6e5, white 65%);
+    color: #793e0a;
+  }
+  [data-variante="blanca"] svg { stroke: #ac6609; filter: drop-shadow(0 0 3px #ffba3a); }
+  [data-variante="blanca"] .surco { border-color: #ae670550; }
+  g:nth-of-type(2) { --inicio: 250ms; }
+  g:nth-of-type(3) { --inicio: 500ms; }
+  g:nth-of-type(4) { --inicio: 750ms; }
+  g:nth-of-type(5) { --inicio: 1000ms; }
+  g:nth-of-type(6) { --inicio: 1250ms; }
   .saliendo {
     opacity: 0;
     pointer-events: none;
@@ -221,7 +236,7 @@ const trazos = [
     path {
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      animation: dibujar 4.8s ease-in-out var(--inicio) infinite;
+      animation: dibujar 4.8s ease-in-out var(--inicio, 0ms) infinite;
     }
     svg {
       animation: contorno 4.8s ease infinite;

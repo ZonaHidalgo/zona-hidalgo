@@ -969,6 +969,14 @@ footer .bloque {
   pointer-events: none;
   z-index: 3;
 }
+
+.caravana, .belen, .reyes .santa { display: none; }
+.reyes .caravana, .reyes .belen { display: inline; }
+@media (prefers-reduced-motion: no-preference) {
+  .reyes .belen { animation: centelleo 4s ease-in-out infinite alternate; }
+  .en-pausa .belen { animation-play-state: paused; }
+}
+@keyframes centelleo { from { opacity: .7; } to { opacity: 1; } }
 .trineo {
   transform: translate(410px, 38px);
   filter: drop-shadow(0 0 1px #ffe3ad) drop-shadow(0 0 5px #ffcb7766);
@@ -993,3 +1001,6 @@ footer .bloque {
   0%, 100% { translate: 0 -5px; }
   50% { translate: 0 5px; }
 }
+.programa + .programa { margin-top: 3rem; }
+.programa, .personas, #patrocinadores, .contactos { overflow-wrap: anywhere; }
+.retrato img.sin-retrato:first-child, #patrocinadores img { object-fit:contain; object-position:center; }

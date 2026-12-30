@@ -40,12 +40,15 @@ describe('Parrilla en hora de Tepeapulco', () => {
 });
 describe('Estaciones', () => {
   it.each([
-    ['2026-12-01T05:59:59Z', false],
-    ['2026-12-01T06:00:00Z', true],
-    ['2027-01-07T05:59:59Z', true],
-    ['2027-01-07T06:00:00Z', false],
+    ['2026-12-01T05:59:59Z', undefined],
+    ['2026-12-01T06:00:00Z', 'navidad'],
+    ['2026-12-26T05:59:59Z', 'navidad'],
+    ['2026-12-26T06:00:00Z', 'reyes'],
+    ['2027-01-07T05:59:59Z', 'reyes'],
+    ['2028-01-01T06:00:00Z', 'reyes'],
+    ['2027-01-07T06:00:00Z', undefined],
   ] as const)('%s', (fecha, activa) => {
-    expect(temporadaActual(new Date(fecha))?.id === 'navidad').toBe(activa);
+    expect(temporadaActual(new Date(fecha))?.id).toBe(activa);
   });
   it('admite un intervalo dentro del año', () => {
     expect(enPeriodo('09-16', '09-01', '09-30')).toBe(true);

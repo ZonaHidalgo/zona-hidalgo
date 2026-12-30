@@ -3,19 +3,43 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=24.24.0 <25"
   },
   "scripts": {
     "dev": "astro dev",
+    "titular:alta": "node scripts/titular.mjs alta",
+    "titular:verificar": "node scripts/titular.mjs verificar",
+    "panel:local": "node scripts/previa/compilar.mjs --local && node dist-privada/scripts/previa/local.mjs",
     "build": "astro build",
+    "build:entrega": "astro build && node scripts/verificar-entrega.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "check:cadena": "node scripts/verificar-cadena.mjs",
     "test": "vitest run tests/unit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:claves": "node tests/seguridad/claves-modernas.mjs",
+    "test:seguridad": "bash tests/seguridad/local.sh",
+    "test:remoto": "ZH_INTEGRACION=1 ZH_TITULAR=1 ZH_REMOTO=1 bash tests/seguridad/local.sh",
+    "test:titular": "node tests/seguridad/asistente-titular.mjs && ZH_INTEGRACION=1 ZH_TITULAR=1 bash tests/seguridad/local.sh",
+    "test:reversion-pages": "node tests/seguridad/reversion.mjs && node tests/seguridad/reversion-pages.mjs",
+    "test:prepublicacion": "ZH_FOTOS=1 ZH_INTEGRACION=1 bash tests/seguridad/local.sh",
+    "test:panel": "ZH_UI=1 bash tests/seguridad/local.sh",
+    "test:actualizacion": "ZH_REVISION=1 ZH_UI=1 bash tests/seguridad/local.sh",
+    "demo": "node scripts/demo.mjs",
+    "preview:aislada": "ZH_VISTA=1 ZH_INTEGRACION=1 ZH_UI=1 bash tests/seguridad/local.sh",
+    "test:integracion": "ZH_INTEGRACION=1 ZH_UI=1 bash tests/seguridad/local.sh",
+    "test:continuidad": "ZH_CONTINUIDAD=1 bash tests/seguridad/local.sh",
+    "test:motores": "npm run demo && node tests/demo/navegadores.mjs",
+    "test:demo": "npm run demo && node tests/demo/verificar.mjs",
+    "test:directorio": "ZH_DIRECTORIO=1 ZH_UI=1 bash tests/seguridad/local.sh",
+    "test:respaldo": "ZH_RESPALDO=1 ZH_UI=1 bash tests/seguridad/local.sh"
   },
   "dependencies": {
+    "@jsquash/webp": "1.5.0",
+    "@supabase/supabase-js": "2.120.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.2",
+    "lucide": "1.93.0",
     "sharp": "0.35.6",
     "tailwindcss": "4.3.5"
   },
@@ -24,12 +48,14 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
   "overrides": {
     "svgo": {
-      "css-what": "8.1.0"
+      "css-what": "8.1.0",
+      "css-select": "7.0.0"
     }
   }
 }
