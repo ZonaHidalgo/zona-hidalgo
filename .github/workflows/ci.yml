@@ -31,3 +31,12 @@ jobs:
       - run: npm run test:e2e
         env:
           TODOS_LOS_NAVEGADORES: '1'
+      - name: Probar las rutas de entrega con credenciales sintéticas y red interceptada
+        env:
+          TODOS_LOS_NAVEGADORES: '1'
+          ZH_CI_PANEL: '1'
+        run: |
+          export PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_$(openssl rand -hex 15)"
+          export PUBLIC_SUPABASE_ANON_KEY=$(ZH_JWT=$(openssl rand -hex 32) ZH_FOTOS=1 node tests/seguridad/firma.mjs anon)
+          npm run build:entrega
+          npm run test:e2e -- tests/e2e/precarga.spec.ts --grep 'sin JavaScript|panel conectado'

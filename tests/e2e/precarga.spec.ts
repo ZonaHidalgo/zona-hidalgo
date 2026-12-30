@@ -29,21 +29,54 @@ test('el trazado se repite y termina al cargar la portada en Navidad', async ({ 
   await page.clock.setFixedTime(new Date('2026-12-25T18:00:00Z'));
   const liberar = await retenerPortada(page);
   const panel = page.locator('#precarga');
-  await expect(panel).toHaveCSS('opacity', '1');
+  // En renderizado por software se pueden omitir fotogramas completos durante
+  // la pausa del proceso. Medir las fases de las animaciones CSS originales.
   await expect(panel).toHaveRole('status');
   await expect(panel).toContainText('Cargando...');
   await expect(page.locator('.navidad')).toBeVisible();
-  const trazo = panel.locator('path').first();
-  await expect.poll(() => trazo.evaluate(el => parseFloat(getComputedStyle(el).strokeDashoffset)))
-    .toBeLessThan(0.9);
-  await expect.poll(
-    () => panel.locator('img').evaluate(el => getComputedStyle(el).opacity),
-    { intervals: [100], timeout: 5000 },
-  ).toBe('1');
-  await expect.poll(() => trazo.evaluate(el =>
-    el.getAnimations()[0].effect?.getComputedTiming().currentIteration)).toBe(1);
+  await expect.poll(() => panel.locator('img').evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+  const fases = await panel.evaluate(async capa => {
+    const trazo = capa.querySelector('path')!;
+    const logo = capa.querySelector('img')!;
+    const dibujo = trazo.getAnimations()[0];
+    const color = logo.getAnimations()[0];
+    await Promise.all([dibujo.ready, color.ready]);
+    const inicio = Number(dibujo.currentTime);
+    const entrada = capa.getAnimations().filter(a => a instanceof CSSTransition);
+    await Promise.all(entrada.map(a => a.finished));
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    const avanza = Number(dibujo.currentTime) > inicio;
+    const opacidad = getComputedStyle(capa).opacity;
+    const duracion = Number(dibujo.effect!.getTiming().duration);
+    dibujo.pause();
+    color.pause();
+    dibujo.currentTime = duracion * 0.5;
+    const linea = parseFloat(getComputedStyle(trazo).strokeDashoffset);
+    color.currentTime = duracion * 0.8;
+    const marca = getComputedStyle(logo).opacity;
+    // El navegador debe cruzar el límite por sí mismo y empezar otro ciclo.
+    dibujo.currentTime = duracion * 0.9;
+    const vuelta = dibujo.effect!.getComputedTiming().currentIteration;
+    dibujo.play();
+    color.play();
+    return { avanza, opacidad, linea, marca, vuelta };
+  });
+  expect(fases).toMatchObject({ avanza: true, opacidad: '1', marca: '1', vuelta: 0 });
+  expect(fases.linea).toBeLessThan(0.9);
+  await expect.poll(() => panel.locator('path').first().evaluate(el =>
+    el.getAnimations()[0].effect!.getComputedTiming().currentIteration)).toBe(1);
+  await expect(panel).toHaveCSS('opacity', '1');
+  await panel.evaluate(capa => {
+    const observer = new MutationObserver(() => {
+      if (!capa.classList.contains('saliendo')) return;
+      document.body.dataset.punteroSalida = getComputedStyle(capa).pointerEvents;
+      observer.disconnect();
+    });
+    observer.observe(capa, { attributes: true, attributeFilter: ['class'] });
+  });
   liberar();
   await expect(panel).toHaveCount(0, { timeout: 2000 });
+  await expect(page.locator('body')).toHaveAttribute('data-puntero-salida', 'none');
   await expect(page.locator('.radio-portada')).toBeVisible();
   await expect(page.locator('#nieve')).toBeVisible();
 });
@@ -85,7 +118,45 @@ test.describe('sin JavaScript', () => {
   test('la página sigue disponible desde el primer momento', async ({ page }) => {
     await page.goto('./');
     await expect(page.locator('#precarga')).toBeHidden();
-    await expect(page.locator('.acciones .boton')).toBeVisible();
+    const canal = page.locator('.acciones .boton:visible');
+    await expect(canal).toHaveCount(1);
+    await expect(canal).toHaveAttribute('href', 'https://www.youtube.com/@ZonaHidalgoRadio');
     await expect(page.locator('.radio-portada')).toBeVisible();
   });
 });
+
+if (process.env.ZH_CI_PANEL === '1') {
+  test('el panel conectado libera el formulario después de la recuperación simulada', async ({ page, baseURL }) => {
+    let liberar!: () => void;
+    let envios = 0;
+    const espera = new Promise<void>(resolve => { liberar = resolve; });
+    await page.route('**/*', async ruta => {
+      const req = ruta.request();
+      const url = new URL(req.url());
+      if (url.origin === new URL(baseURL!).origin) return ruta.continue();
+      if (url.pathname !== '/auth/v1/recover' || req.method() !== 'POST') return ruta.abort();
+      envios++;
+      await espera;
+      return ruta.fulfill({ json: {}, headers: { 'Access-Control-Allow-Origin': new URL(baseURL!).origin } });
+    });
+    await page.goto('./admin/');
+    await page.getByRole('button', { name: 'Olvidé mi contraseña' }).click();
+    const correo = page.locator('input[type=email]');
+    await correo.fill('prueba@example.invalid');
+    const boton = page.getByRole('button', { name: 'Enviar enlace' });
+    await boton.click();
+    const capa = page.locator('#precarga[data-variante=blanca]');
+    try {
+      await expect(capa).toBeVisible();
+      await expect(boton).toBeDisabled();
+      expect(envios).toBe(1);
+    } finally {
+      liberar();
+    }
+    await expect(capa).toBeHidden();
+    await expect(page.getByText(/Si la cuenta/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeEnabled();
+    await page.locator('input[type=email]').click();
+    await expect(page.locator('input[type=email]')).toBeFocused();
+  });
+}
