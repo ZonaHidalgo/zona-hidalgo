@@ -1,7 +1,9 @@
 // Solo servicios efímeros. El correo se captura en Mailpit y la restauración usa Storage local.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { verificar as verificarCopia } from '../../scripts/qa/cierre.mjs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, writeFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect } from '@playwright/test';
@@ -150,7 +152,23 @@ export async function prepararQA({ ejecutar: sql, post, uid, email, password }) 
       assert.equal(sql('select count(*) from auth.sessions'), '0');
       assert.throws(() => sql(fin), /Quedan datos/);
       assert.throws(() => sql(reanudar), /estado de reanudación/);
-      assert.match(sql(limpiar), /^QA_LIMPIEZA/);
+      writeFileSync(join(dir, 'copia.txt'), sql(leer('copia-b')));
+      const archivo = (ruta) =>
+        join(dir, 'original', createHash('sha256').update(ruta).digest('hex') + '.webp');
+      for (const ruta of originales) copyFileSync(archivo(ruta), join(dir, ruta.split('/').at(-1)));
+      assert.throws(() => verificarCopia(dir, uid));
+      const { apertura } = verificarCopia(dir, qa);
+      writeFileSync(join(dir, '1.webp'), 'truncado');
+      assert.throws(() => verificarCopia(dir, qa));
+      assert.throws(
+        () =>
+          sql(apertura.replace(/is distinct from '[a-f0-9]{64}'/, "is distinct from 'alterado'")),
+        /copia y el estado/,
+      );
+      assert.match(sql(apertura), /^QA_LIMPIEZA/);
+      console.log(
+        'Copia vinculada al UID y los dos WebP. Titular, truncado y estado distinto rechazados.',
+      );
       await entrar(respaldo);
       const editar = async () => {
         await p.getByTitle('Editar').click();
