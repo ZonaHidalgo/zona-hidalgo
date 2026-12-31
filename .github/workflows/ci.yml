@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.24.0'
@@ -31,6 +32,18 @@ jobs:
       - run: npm run test:e2e
         env:
           TODOS_LOS_NAVEGADORES: '1'
+      - name: Regresión de escenas, recuperación y copias sintéticas
+        run: |
+          sha256sum -c supabase/operaciones/migraciones.sha256
+          node scripts/temporadas/empaquetar.mjs
+          node scripts/temporadas/probar.mjs
+          node tests/seguridad/copias-cierre.mjs
+          node tests/seguridad/asistente-titular.mjs
+          npm run test:reversion-pages
+      - name: Validar SQL de interrupción y cierre de QA en PostgreSQL efímero
+        run: |
+          docker pull postgres:17-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+          bash tests/seguridad/interrupcion-qa.sh
       - name: Probar las rutas de entrega con credenciales sintéticas y red interceptada
         env:
           TODOS_LOS_NAVEGADORES: '1'
