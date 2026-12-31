@@ -65,12 +65,19 @@ export function paisaje(
   const fiesta = id === 'patrias';
   const jardin = id === 'madres' || id === 'primavera' || id === 'muertos';
   function fondoEscena() {
-    if (!canvas.isConnected || !canvas.clientHeight) return;
+    // ResizeObserver puede entregar una notificación pendiente después de ocultar la pestaña.
+    // No cambiar las dimensiones del lienzo durante la pausa: asignarlas borra sus píxeles.
+    if (document.hidden || !canvas.isConnected || !canvas.clientHeight || !canvas.clientWidth)
+      return false;
     const escala = (Math.min(bajo ? 1.25 : 1.75, devicePixelRatio) * canvas.clientHeight) / 220;
-    w = (220 * canvas.clientWidth) / canvas.clientHeight;
+    const ancho = (220 * canvas.clientWidth) / canvas.clientHeight;
+    const anchoFisico = Math.round(ancho * escala), altoFisico = Math.round(220 * escala);
+    if (w === ancho && canvas.width === anchoFisico && canvas.height === altoFisico)
+      return false;
+    w = ancho;
     x = w / 2;
-    canvas.width = fondo.width = Math.round(w * escala);
-    canvas.height = fondo.height = Math.round(220 * escala);
+    canvas.width = fondo.width = anchoFisico;
+    canvas.height = fondo.height = altoFisico;
     for (const ctx of [c, fondo.getContext('2d')!]) {
       ctx.scale(escala, escala);
       ctx.lineCap = 'round';
@@ -78,6 +85,7 @@ export function paisaje(
     }
     sierra(taller(fondo.getContext('2d')!), w, noche, id === 'padres');
     arrancar();
+    return true;
   }
   function cielo() {
     const colores = luzDia === 'natural' ? cielos[id] : noche ? cielos.feria : cielos.verano;
@@ -436,7 +444,9 @@ export function paisaje(
     arrancar();
   });
   vista.observe(canvas);
-  document.addEventListener('visibilitychange', arrancar, opts);
+  document.addEventListener('visibilitychange', () => {
+    if (!fondoEscena()) arrancar();
+  }, opts);
   reducida.addEventListener('change', arrancar, opts);
   window.addEventListener('pointermove', mover, opts);
   window.addEventListener('pointerdown', mover, opts);

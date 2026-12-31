@@ -81,11 +81,18 @@ try {
     });
     const pausa = await firma();
     await page.waitForTimeout(180);
-    assert.equal(pausa === (await firma()), true);
+    assert.equal(pausa === (await firma()), true, width + ' px: pausa sin cambios de lienzo');
+    // Una notificación de redimensionado pendiente tampoco debe borrar el cuadro oculto.
+    await page.setViewportSize({ width: width + 24, height: 920 });
+    await page.waitForTimeout(180);
+    assert.equal(pausa === (await firma()), true, width + ' px: pausa al redimensionar');
+    await page.setViewportSize({ width, height: 920 });
     await page.evaluate(() => {
       delete document.hidden;
       document.dispatchEvent(new Event('visibilitychange'));
     });
+    await page.waitForTimeout(240);
+    assert.notEqual(pausa === (await firma()), true, width + ' px: movimiento reanudado');
     await page.selectOption('#elegir', 'original');
     assert.equal(await page.locator('[data-fiesta=""]').count(), 1);
     await page.click('summary');

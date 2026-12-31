@@ -148,15 +148,21 @@ function animar(canvas: HTMLCanvasElement, serie: SVGSVGElement, zona: HTMLEleme
   function ajustar() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    if (!w || !h) return;
+    if (document.hidden || !w || !h) return;
+    const movil = w < 760;
+    const escala = Math.min(devicePixelRatio, movil ? 1.5 : 1.25);
+    if (ancho === w && alto === h && canvas.width === Math.round(w * escala) &&
+        canvas.height === Math.round(h * escala)) {
+      ruta();
+      iniciar();
+      return;
+    }
     if (ancho !== w) {
       ancho = w;
       guirnalda();
     }
     alto = h;
     ruta();
-    const movil = ancho < 760;
-    const escala = Math.min(devicePixelRatio, movil ? 1.5 : 1.25);
     canvas.width = Math.round(ancho * escala);
     canvas.height = Math.round(alto * escala);
     ctx?.scale(escala, escala);
@@ -188,7 +194,10 @@ function animar(canvas: HTMLCanvasElement, serie: SVGSVGElement, zona: HTMLEleme
   window.addEventListener('pointermove', mover, opciones);
   window.addEventListener('pointerdown', mover, opciones);
   window.addEventListener('resize', ajustar, opciones);
-  document.addEventListener('visibilitychange', iniciar, opciones);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) iniciar();
+    else ajustar();
+  }, opciones);
   reducir.addEventListener('change', iniciar, opciones);
   const observador = new ResizeObserver(ruta);
   observador.observe(cielo);
