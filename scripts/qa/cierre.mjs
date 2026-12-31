@@ -1,17 +1,29 @@
 // Preparación local. Nunca conecta a Supabase. Usar una carpeta privada fuera del repositorio.
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, realpathSync, lstatSync } from 'node:fs';
-import { join, relative, isAbsolute } from 'node:path';
+import {
+  readFileSync,
+  writeFileSync,
+  realpathSync,
+  lstatSync,
+  mkdirSync,
+  copyFileSync,
+  constants,
+} from 'node:fs';
+import { join, relative, isAbsolute, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 const hash = (b, algoritmo = 'sha256') => createHash(algoritmo).update(b).digest('hex');
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const sql = (n) => readFileSync(join(repo, 'supabase/operaciones/qa', n + '.sql'), 'utf8');
-export function verificar(dir, uid) {
+function externa(dir) {
   const ruta = realpathSync(dir);
   const rel = relative(repo, ruta);
   assert(isAbsolute(rel) || /^\.\.([/\\]|$)/.test(rel));
+  return ruta;
+}
+export function verificar(dir, uid) {
+  const ruta = externa(dir);
   function leer(n) {
     const path = join(ruta, n);
     const st = lstatSync(path);
@@ -61,17 +73,37 @@ end $control$;
     apertura: base.replace(marca, () => guardia + marca),
   };
 }
+// El operador elige una segunda ubicación privada. Nunca sobrescribir ni copiar el SQL de apertura.
+export function duplicar(dir, uid, destino) {
+  const original = verificar(dir, uid);
+  const ruta = resolve(destino);
+  const padre = externa(dirname(ruta));
+  const segunda = join(padre, basename(ruta));
+  mkdirSync(segunda, { mode: 0o700 });
+  for (const nombre of ['copia.txt', '1.webp', '2.webp']) {
+    copyFileSync(join(dir, nombre), join(segunda, nombre), constants.COPYFILE_EXCL);
+  }
+  assert.deepEqual(verificar(segunda, uid), original);
+  const { apertura, ...manifest } = original;
+  writeFileSync(join(segunda, 'manifest.json'), JSON.stringify(manifest, null, 2), {
+    flag: 'wx',
+    mode: 0o600,
+  });
+  return original;
+}
+
 if (import.meta.main) {
   try {
-    const [dir, uid] = process.argv.slice(2);
-    const { apertura, ...manifest } = verificar(dir, uid);
+    const [dir, uid, destino] = process.argv.slice(2);
+    const { apertura, ...manifest } = destino ? duplicar(dir, uid, destino) : verificar(dir, uid);
     const guardar = (n, s) => writeFileSync(join(dir, n), s, { flag: 'wx', mode: 0o600 });
     guardar('manifest.json', JSON.stringify(manifest, null, 2));
     guardar('03-verificado.sql', apertura);
+    if (destino) console.log('SEGUNDA_COPIA_VERIFICADA');
     console.log('COPIA_QA_OK. Apertura preparada en 03-verificado.sql. No se ha ejecutado.');
   } catch {
     console.error(
-      'DETENER. Comprueba carpeta privada nueva, UID de pruebas, copia completa y ambos WebP originales con ETag simple. No abras la ventana.',
+      'DETENER. Comprueba carpetas privadas nuevas, UID de pruebas, copia completa y ambos WebP originales con ETag simple. No abras la ventana.',
     );
     process.exitCode = 1;
   }

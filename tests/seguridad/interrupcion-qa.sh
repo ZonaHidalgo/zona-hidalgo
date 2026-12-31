@@ -53,6 +53,27 @@ select id,'QA-F6',current_date,'Hidalgo','Interno','abcdefghijk',
 insert into storage.objects(name,bucket_id) select unnest(array[foto1,foto2]),'zh-coberturas' from public.coberturas;
 SQL
 for i in 1 2; do consulta < "$qa/02-pausar.sql" | grep -q '^QA_SIN_PERMISO|1|0|1|1|2$'; done
+# Probar B sin copias con el mismo borrador. Revertir también el caso positivo.
+sinteticos() { sed "s/PEGAR_UID_QA/$1/" "$qa/03b-solo-sinteticos.sql"; }
+rechazar() {
+  if { echo "begin; $1"; sinteticos "$2" | sed '/^begin;$/d'; } | consulta 2>/dev/null; then exit 1; fi
+}
+consulta -c "insert into auth.mfa_factors select '$uid','verified','totp' from generate_series(1,2)"
+rechazar '' "$uid"
+consulta -c "delete from auth.sessions where user_id='$uid'"
+rechazar '' "$(consulta -c 'select titular from zh_privado.prueba_f6')"
+rechazar "delete from auth.mfa_factors where user_id='$uid'" "$uid"
+rechazar "update storage.buckets set public=true where id='zh-coberturas'" "$uid"
+rechazar "update storage.objects set name='otra' where name like '%/1.webp'" "$uid"
+rechazar "alter trigger zh_valida_f6 on public.contacto rename to otro" "$uid"
+rechazar "update zh_privado.prueba_f6 set ficha=gen_random_uuid() where unico" "$uid"
+rechazar "update zh_privado.prueba_f6 set limpieza=true where unico" "$uid"
+test "$(consulta -c 'select pausada and not limpieza and (select count(*) from zh_privado.administradores)=1 from zh_privado.prueba_f6')" = t
+{
+  sinteticos "$uid" | sed '/^commit;$/d'
+  echo "delete from public.coberturas where id=(select ficha from zh_privado.prueba_f6) and titulo='QA-F6' and not publicado returning 'BAJA_OK'; rollback;"
+} | consulta | grep -E '^QA_LIMPIEZA\||^BAJA_OK$' | cut -d'|' -f1 | diff - <(printf 'QA_LIMPIEZA\nBAJA_OK\n')
+echo 'B sintética verificada con ocho rechazos y baja aislada revertida.'
 # Un objeto ausente al final no debe causar una liberación parcial.
 consulta -c 'alter trigger zh_valida_f6 on public.contacto rename to nombre_inesperado'
 if salida 2>/dev/null; then exit 1; fi

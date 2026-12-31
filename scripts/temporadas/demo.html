@@ -1,0 +1,49 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-HUELLA'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'">
+<title>Hidalgo en trece escenas · Zona Hidalgo Radio</title>
+<style>ESTILOS
+body{background:#141414}
+#mesa{background:#fffaf0;color:#211920;border-top:5px solid #bd2918;padding:16px 0 18px;position:relative;z-index:12}
+#mesa .fila{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#mesa h2{font-size:clamp(20px,2.35vw,32px);letter-spacing:-.04em}
+#mesa .nota{font-weight:700;font-size:11px;color:#982819;text-transform:uppercase;letter-spacing:.11em}
+#mesa label,#mesa summary{font-size:14px;font-weight:650}
+#mesa select,#mesa input,#mesa button{font:550 15px Archivo,system-ui;min-height:44px;padding:8px 14px;border:1px solid #bdafa0;border-radius:12px;background:#fff;color:#211920;max-width:100%;min-width:0}
+#mesa select,#mesa input{display:block;width:100%;margin-top:4px;appearance:auto}
+#mesa button[aria-pressed=true]{color:white;background:#a62518;border-color:#a62518}
+#mesa button[aria-pressed=true]:before{content:'● ';color:#ffdfa0}
+#mesa .controles{display:grid;grid-template-columns:2fr 1.25fr auto auto;align-items:end;gap:12px;margin-top:9px}
+#mesa summary{display:inline-block;margin-top:12px;color:#912613}
+#mesa summary:before{content:'+ '}
+#mesa details[open] summary:before{content:'− '}
+#mesa .simular{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:7px}
+#mesa :focus-visible{outline:3px solid #9d2517;outline-offset:2px}
+#mesa button:hover{border-color:#a62518}
+#mesa .nota, #mesa output{display:block}
+#mesa output{font-weight:650;color:#9b2c22;font-size:15px;text-align:right}
+@media(max-width:720px){
+ #mesa{padding:12px 0}
+ #mesa .ancho{width:92%}
+ #mesa .controles{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px}
+ #mesa select,#mesa input,#mesa button{padding:7px;font-size:16px}
+ #mesa output{font-size:13px;max-width:40%}
+ #mesa label{min-width:0}
+ #mesa summary{margin-top:7px;font-size:13px}
+ .hero.navidad .portada{padding-top:30px}
+}
+</style></head><body>
+<section id="mesa" aria-label="Controles de demostración"><div class="ancho">
+<div class="fila"><div><span class="nota">Zona Hidalgo Radio</span><h2>Hidalgo en trece escenas</h2></div><output id="actual" aria-live="polite"></output></div>
+<div class="controles">
+<label>Temporada<select id="elegir"><option value="auto">Calendario automático</option><option value="original">Diseño original</option></select></label>
+<label>Ambiente<select id="luz"><option value="natural">Natural</option><option value="dia">Día</option><option value="noche">Noche</option></select></label>
+<button id="temporada">Efectos</button><button id="reiniciar">Reiniciar</button>
+</div>
+<details><summary>Simular fecha y hora · Ciudad de México</summary>
+<div class="simular"><label>Inicio de la simulación<input type="datetime-local" step="1" id="fecha" min="2023-01-01T00:00" max="2099-12-31T23:59:59"></label>
+<button id="medianoche">Fin de año en 5 s</button><button id="reloj">Volver al reloj real</button></div>
+</details></div></section>
+<main>PORTADA</main>
+<script>CONTROL</script></body></html>
